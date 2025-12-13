@@ -1,111 +1,99 @@
-import Image from 'next/image'
+'use client';
+
+import { useEffect, useState } from 'react';
+import Pusher from 'pusher-js';
+
+// 1. Definiamo la struttura del messaggio
+interface MessageData {
+  text: string;
+  timestamp: string;
+}
+
+// 2. Definiamo la struttura dell'errore di Pusher (per evitare errori di accesso alle proprietà)
+interface PusherError {
+  error?: {
+    data?: {
+      code?: string;
+    };
+  };
+}
 
 export default function Home() {
+  const [status, setStatus] = useState<string>('Disconnesso 🔴');
+  const [messages, setMessages] = useState<MessageData[]>([]);
+
+  useEffect(() => {
+    // --- 1. CONFIGURAZIONE ---
+    const pusher = new Pusher(process.env.NEXT_PUBLIC_SOKETI_KEY!, {
+      wsHost: process.env.NEXT_PUBLIC_SOKETI_HOST!,
+      wsPort: Number(process.env.NEXT_PUBLIC_SOKETI_PORT!),
+      wssPort: Number(process.env.NEXT_PUBLIC_SOKETI_PORT!),
+      forceTLS: process.env.NEXT_PUBLIC_USE_TLS === 'true',
+      disableStats: true,
+      enabledTransports: ['ws', 'wss'],
+      cluster: ''
+    });
+
+    // --- 2. MONITORAGGIO STATO ---
+    pusher.connection.bind('connected', () => setStatus('Connesso a Railway Soketi! 🟢'));
+    pusher.connection.bind('disconnected', () => setStatus('Disconnesso 🔴'));
+    pusher.connection.bind('failed', () => setStatus('Errore Connessione ⚠️'));
+
+    // Gestione errore con tipizzazione corretta
+    pusher.connection.bind('error', (err: PusherError) => {
+        console.error("Errore Pusher:", err);
+        const errorCode = err?.error?.data?.code || 'Generico';
+        setStatus(`Errore: ${errorCode}`);
+    });
+
+    // --- 3. SOTTOSCRIZIONE ---
+    const channel = pusher.subscribe('test-channel');
+
+    // Qui specifichiamo che 'data' rispetta l'interfaccia MessageData
+    channel.bind('test-event', (data: MessageData) => {
+      console.log('Evento ricevuto:', data);
+      setMessages((prev) => [...prev, data]);
+    });
+
+    // --- 4. CLEANUP (Quando esci dalla pagina) ---
+    return () => {
+      pusher.unsubscribe('test-channel');
+      pusher.disconnect();
+    };
+  }, []);
+
+  const sendPing = async () => {
+    try {
+      await fetch('/api/trigger', {
+        method: 'POST',
+        body: JSON.stringify({ message: 'Ping da Next.js! ' + new Date().toLocaleTimeString() }),
+      });
+    } catch (e) {
+      console.error("Errore invio:", e);
+    }
+  };
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex">
-        <p className="fixed left-0 top-0 flex w-full justify-center border-b border-gray-300 bg-linear-to-b from-zinc-200 pb-6 pt-8 backdrop-blur-2xl dark:border-neutral-800 dark:bg-zinc-800/30 dark:from-inherit lg:static lg:w-auto  lg:rounded-xl lg:border lg:bg-gray-200 lg:p-4 lg:dark:bg-zinc-800/30">
-          Deployed on Railway.app
-        </p>
-        <div className="fixed bottom-0 left-0 flex h-48 w-full items-end justify-center bg-linear-to-t from-white via-white dark:from-black dark:via-black lg:static lg:h-auto lg:w-auto lg:bg-none">
-          <a
-            className="pointer-events-none flex place-items-center gap-2 p-8 lg:pointer-events-auto lg:p-0"
-            href="https://vercel.com?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              src="/next.svg"
-              alt="Vercel Logo"
-              className="dark:invert"
-              width={150}
-              height={48}
-              priority
-            />
-          </a>
-        </div>
+    <div style={{ padding: '50px', fontFamily: 'sans-serif' }}>
+      <h1>Test Soketi su Railway 🚆</h1>
+      
+      <h3>Stato: {status}</h3>
+      
+      <button 
+        onClick={sendPing} 
+        style={{ padding: '10px 20px', cursor: 'pointer', fontSize: '16px' }}
+      >
+        INVIA PING
+      </button>
+
+      <div style={{ marginTop: '20px', borderTop: '1px solid #eee', paddingTop: '20px' }}>
+        {messages.map((msg, i) => (
+          <div key={i} style={{ borderBottom: '1px solid #ccc', padding: '5px' }}>
+            <strong>{msg.timestamp}:</strong> {msg.text}
+          </div>
+        ))}
+        {messages.length === 0 && <p style={{ color: '#888' }}>Nessun messaggio ricevuto...</p>}
       </div>
-
-      <div className="relative flex place-items-center before:absolute before:h-[300px] before:w-[480px] before:-translate-x-1/2 before:rounded-full before:bg-gradient-radial before:from-white before:to-transparent before:blur-2xl before:content-[''] after:absolute after:-z-20 after:h-[180px] after:w-[240px] after:translate-x-1/3 after:bg-gradient-conic after:from-sky-200 after:via-blue-200 after:blur-2xl after:content-[''] dark:before:bg-linear-to-br dark:before:from-transparent dark:before:to-blue-700 dark:before:opacity-10 dark:after:from-sky-900 dark:after:via-[#0141ff] dark:after:opacity-40 lg:before:h-[360px]">
-        <Image
-          className="relative rounded-full dark:drop-shadow-[0_0_0.3rem_#ffffff70] dark:invert"
-          src="/railway-logo-dark.png"
-          alt="Next.js Logo"
-          width={180}
-          height={37}
-          priority
-        />
-      </div>
-
-      <div className="mb-32 grid text-center lg:mb-0 lg:grid-cols-4 lg:text-left">
-        <a
-          href="https://docs.railway.app/"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className={`mb-3 text-2xl font-semibold`}>
-            Railway Docs{' '}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className={`m-0 max-w-[30ch] text-sm opacity-50`}>
-            Find in-depth information about Next.js features and API.
-          </p>
-        </a>
-
-        <a
-          href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className={`mb-3 text-2xl font-semibold`}>
-            NextJS Docs{' '}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className={`m-0 max-w-[30ch] text-sm opacity-50`}>
-            Find in-depth information about Next.js features and API.
-          </p>
-        </a>
-
-        <a
-          href="https://ui.shadcn.com"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className={`mb-3 text-2xl font-semibold`}>
-          shadcn/ui
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className={`m-0 max-w-[30ch] text-sm opacity-50`}>
-          Beautifully designed components that you can copy and paste into your apps.
-          </p>
-        </a>
-
-        <a
-          href="https://tailwindcss.com/"
-          className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/30"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2 className={`mb-3 text-2xl font-semibold`}>
-            TailwindCSS{' '}
-            <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-              -&gt;
-            </span>
-          </h2>
-          <p className={`m-0 max-w-[30ch] text-sm opacity-50`}>
-          Rapidly build modern websites without ever leaving your HTML.
-          </p>
-        </a>
-      </div>
-    </main>
-  )
+    </div>
+  );
 }

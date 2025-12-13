@@ -7,13 +7,12 @@
       "esnext"
     ],
     "allowJs": true,
-    "skipLibCheck": true,
+    "skipLibCheck": true, // <--- IMPORTANTE: Metti questo a true
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
@@ -38,5 +37,5 @@
   ],
   "exclude": [
     "node_modules"
-  ]
+  ] // <--- IMPORTANTE: Assicurati che ci sia questo
 }
