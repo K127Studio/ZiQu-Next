@@ -119,10 +119,8 @@ export default function JoinPage({ params }: JoinPageProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ channelName, playerId, answerId, points }),
             });
-            // Optionally update local score if it's correct
-            if (points > 0) {
-                setScore(prev => prev + points);
-            }
+            // Always update local score (handles negative points like -25)
+            setScore(prev => prev + points);
         } catch (err) {
             console.error(err);
             setIsSubmitting(false);
@@ -135,7 +133,7 @@ export default function JoinPage({ params }: JoinPageProps) {
         return (
             <div className="min-h-screen bg-slate-50 flex flex-col items-center">
                 {quizData?.bannerImage && (
-                    <div className="w-full h-32 md:h-48 relative overflow-hidden mb-8 shadow-lg">
+                    <div className="w-full h-48 md:h-48 relative overflow-hidden mb-8 shadow-lg">
                         <img
                             src={`/api/quiz/image?quizId=${quizData.id}&t=${new Date(quizData.updatedAt).getTime()}`}
                             alt="Banner"
@@ -273,22 +271,24 @@ export default function JoinPage({ params }: JoinPageProps) {
                             )}
 
                             <div className="grid grid-cols-1 gap-4 pt-4">
-                                {question.answers.map((ans: any, idx: number) => (
-                                    <button
-                                        key={ans.id}
-                                        onClick={() => submitAnswer(ans.id, ans.points)}
-                                        disabled={selectedAnswer !== null}
-                                        className={cn(
-                                            "w-full p-6 h-20 rounded-2xl font-black uppercase text-sm tracking-widest border-4 transition-all flex items-center justify-between",
-                                            "bg-slate-800 border-slate-700 text-slate-400 active:scale-95"
-                                        )}
-                                    >
-                                        <div className="flex items-center gap-4">
-                                            <span className="opacity-50 text-xs">0{idx + 1}</span>
-                                            <span className="truncate">{ans.text}</span>
-                                        </div>
-                                    </button>
-                                ))}
+                                {question.answers
+                                    .filter((ans: any) => ans.text && ans.text.trim() !== "")
+                                    .map((ans: any, idx: number) => (
+                                        <button
+                                            key={ans.id}
+                                            onClick={() => submitAnswer(ans.id, ans.points)}
+                                            disabled={selectedAnswer !== null}
+                                            className={cn(
+                                                "w-full p-4 md:p-6 min-h-[5rem] rounded-2xl font-black uppercase text-sm tracking-widest border-4 transition-all flex items-center justify-between",
+                                                "bg-slate-800 border-slate-700 text-slate-400 active:scale-95"
+                                            )}
+                                        >
+                                            <div className="flex items-center gap-4 text-left">
+                                                <span className="opacity-50 text-xs shrink-0">0{idx + 1}</span>
+                                                <span className="break-words">{ans.text}</span>
+                                            </div>
+                                        </button>
+                                    ))}
                             </div>
                         </>
                     )}
@@ -305,9 +305,30 @@ export default function JoinPage({ params }: JoinPageProps) {
         const myAnswer = question?.answers?.find((a: any) => a.id === selectedAnswer);
         const isCorrect = myAnswer?.points > 0;
 
+        const getResultBgColor = () => {
+            if (isFinal) return "bg-amber-500";
+            if (!selectedAnswer) return "bg-red-600";
+            const pts = myAnswer?.points || 0;
+            const type = question.scoringType;
+
+            if (type === 'SINGLE') {
+                return pts > 0 ? "bg-emerald-600" : "bg-red-600";
+            }
+            if (type === 'PENALTY') {
+                if (pts > 0) return "bg-emerald-600";
+                if (pts < 0) return "bg-red-600";
+                return "bg-slate-600";
+            }
+            // SEMI (Gradual)
+            if (pts >= 100) return "bg-emerald-600";
+            if (pts >= 75) return "bg-amber-500";
+            if (pts >= 50) return "bg-orange-500";
+            if (pts >= 25) return "bg-orange-600";
+            return "bg-red-600";
+        };
+
         return (
-            <div className={cn("min-h-screen p-6 flex flex-col items-center justify-center text-center space-y-8",
-                isFinal ? "bg-amber-500" : (isCorrect ? "bg-emerald-600" : "bg-red-600"))}>
+            <div className={cn("min-h-screen p-6 flex flex-col items-center justify-center text-center space-y-8 transition-colors duration-1000", getResultBgColor())}>
 
                 <div className="animate-in zoom-in duration-700">
                     {isFinal ? (

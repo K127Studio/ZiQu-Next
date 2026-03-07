@@ -198,52 +198,77 @@ export default function HostPage({ params }: HostPageProps) {
     if (gameState === 'LOBBY') {
         return (
             <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex flex-col items-center">
-                {quizData?.bannerImage && (
-                    <div className="w-full h-48 md:h-64 relative overflow-hidden mb-8 shadow-2xl">
-                        <img
-                            src={`/api/quiz/image?quizId=${quizData.id}&t=${new Date(quizData.updatedAt).getTime()}`}
-                            alt="Banner"
-                            className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
-                    </div>
-                )}
-                <header className={cn(
-                    "w-full max-w-6xl flex justify-between items-center px-8 flex-shrink-0 animate-in slide-in-from-top duration-700",
-                    !quizData?.bannerImage && "mt-12 mb-12"
-                )}>
-                    <div className="flex items-center gap-6">
-                        {quizData?.host?.id && (
-                            <div className="w-16 h-16 rounded-2xl bg-white p-2 shadow-2xl shrink-0 border-2 border-white/20">
-                                <img src={`/api/host/image?type=logo&userId=${quizData.host.userId}`} alt="Logo" className="w-full h-full object-contain" />
+                <div className="w-full h-[300px] relative overflow-hidden mb-4 group shrink-0">
+                    {quizData?.bannerImage ? (
+                        <>
+                            <img
+                                src={`/api/quiz/image?quizId=${quizData.id}&t=${new Date(quizData.updatedAt).getTime()}`}
+                                alt="Banner"
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            />
+                            {/* Overlay and Blur */}
+                            <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px]" />
+                            {/* Bottom Fade */}
+                            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-indigo-900 via-indigo-900/80 to-transparent" />
+                        </>
+                    ) : (
+                        <div className="w-full h-full bg-indigo-900/50" />
+                    )}
+
+                    {/* Content Overlaid on Banner */}
+                    <div className="absolute inset-0 flex flex-col p-6 md:p-12">
+                        {/* Top Row: Host Info and Status */}
+                        <div className="flex justify-between items-start w-full">
+                            <div className="flex items-center gap-4 animate-in slide-in-from-left duration-700">
+                                {quizData?.host?.id && (
+                                    <div className="w-12 h-12 md:w-20 md:h-20 rounded-2xl bg-white p-2 shadow-2xl shrink-0 border-2 border-white/20">
+                                        <img
+                                            src={`/api/host/image?type=logo&userId=${quizData.host.userId}`}
+                                            alt="Logo"
+                                            className="w-full h-full object-contain"
+                                        />
+                                    </div>
+                                )}
+                                <div className="hidden sm:block">
+                                    <p className="text-indigo-200 font-black uppercase tracking-[0.2em] text-[10px] opacity-70">Hosted by</p>
+                                    <p className="text-white font-black uppercase tracking-tight text-xl md:text-2xl drop-shadow-md">
+                                        {quizData?.host?.user?.name}
+                                    </p>
+                                </div>
                             </div>
-                        )}
-                        <div>
-                            <h1 className="text-4xl font-black text-white uppercase tracking-tighter drop-shadow-2xl">{quizData?.title}</h1>
-                            <p className="text-indigo-200 font-bold uppercase tracking-widest text-sm opacity-80">Host: {quizData?.host?.user?.name}</p>
-                        </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                        <div className="bg-emerald-500/20 backdrop-blur-md px-6 py-2 rounded-full border border-emerald-500/30 flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                            <span className="text-emerald-400 font-black text-xs uppercase tracking-widest">Waiting</span>
-                        </div>
-                    </div>
-                </header>
 
-                <main className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-12 flex-1">
-                    <div className="flex flex-col items-center lg:items-start space-y-8 animate-in zoom-in duration-500">
-                        <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl border-8 border-white/10 group active:scale-95 transition-transform cursor-pointer">
-                            <img src={qrCodeUrl} alt="QR" className="w-64 h-64 md:w-80 md:h-80 rounded-2xl" />
+                            <div className="bg-emerald-500/20 backdrop-blur-md me-8 px-6 py-2 rounded-full border border-emerald-500/30 flex items-center gap-2 animate-in slide-in-from-right duration-700">
+                                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                                <span className="text-emerald-400 font-black text-xs uppercase tracking-widest">Waiting Players</span>
+                            </div>
                         </div>
-                        <div className="bg-black/20 p-6 rounded-[2rem] border border-white/10 backdrop-blur-md max-w-xs">
-                            <h3 className="text-white font-black uppercase text-sm mb-2">How to join:</h3>
-                            <p className="text-indigo-200 text-sm leading-relaxed">Scan the code or visit the link in your browser to join the challenge!</p>
+
+                        {/* Center Piece: Quiz Title */}
+                        <div className="flex-1 flex flex-col items-center justify-center animate-in zoom-in duration-1000">
+                            <h1 className="text-5xl md:text-8xl lg:text-9xl font-black text-white uppercase tracking-tighter drop-shadow-[0_10px_50px_rgba(0,0,0,0.5)] text-center leading-[0.85]">
+                                {quizData?.title}
+                            </h1>
+                            <div className="mt-8 w-24 h-2 bg-pink-500 rounded-full shadow-[0_0_30px_rgba(236,72,153,0.8)]" />
                         </div>
                     </div>
+                </div>
 
-                    <div className="lg:col-span-2 space-y-6">
-                        <div className="flex justify-between items-end border-b-2 border-white/10 pb-6">
+                <main className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-4 gap-16 flex-1 px-8 pb-12">
+                    <div className="lg:col-span-1 flex flex-col items-center lg:items-start animate-in zoom-in duration-500">
+                        <div className="flex items-center gap-3 border-b-2 border-white/10 pb-6 mb-8 w-full h-[88px] items-end">
+                            <Gamepad2 className="text-pink-400" size={32} />
+                            <h2 className="text-4xl font-black text-white uppercase italic">Join</h2>
+                        </div>
+                        <div className="p-4 bg-white rounded-[3rem] shadow-2xl border-[12px] border-white/5 group active:scale-95 transition-all duration-500 cursor-pointer w-full max-w-[280px] lg:max-w-full">
+                            <img src={qrCodeUrl} alt="QR" className="w-full aspect-square rounded-[1.5rem]" />
+                        </div>
+                        <p className="mt-2 text-indigo-200/50 font-black uppercase text-[10px] tracking-[0.2em] text-center w-full">
+                            Scan with your smartphone <br /> to enter the challenge
+                        </p>
+                    </div>
+
+                    <div className="lg:col-span-3 space-y-8">
+                        <div className="flex justify-between items-end border-b-2 border-white/10 pb-6 h-[88px]">
                             <div className="flex items-center gap-3">
                                 <Users className="text-pink-400" size={32} />
                                 <h2 className="text-4xl font-black text-white uppercase italic">Players</h2>
@@ -318,27 +343,70 @@ export default function HostPage({ params }: HostPageProps) {
                     )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full pt-12">
-                        {currentQuestion.answers.map((ans: any, idx: number) => (
-                            <div
-                                key={ans.id}
-                                className={cn(
-                                    "p-8 rounded-[2rem] border-4 transition-all duration-500 flex items-center justify-between group",
-                                    isReveal
-                                        ? (ans.points > 0 ? "bg-emerald-500/20 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.2)]" : "bg-slate-800/20 border-slate-800 opacity-30 scale-95")
-                                        : "bg-slate-800/40 border-slate-700 hover:border-indigo-500 hover:bg-slate-800 active:scale-95"
-                                )}
-                            >
-                                <div className="flex items-center gap-6">
-                                    <span className={cn("w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl",
-                                        isReveal && ans.points > 0 ? "bg-emerald-500 text-white" : "bg-slate-700 text-slate-400")}>
-                                        {String.fromCharCode(65 + idx)}
-                                    </span>
-                                    <span className="text-2xl font-bold text-white uppercase tracking-tight">{ans.text}</span>
-                                </div>
-                                {isReveal && ans.points > 0 && <CheckCircle2 className="text-emerald-500" size={32} />}
-                                {isReveal && ans.points < 0 && <AlertCircle className="text-red-500" size={32} />}
-                            </div>
-                        ))}
+                        {currentQuestion.answers
+                            .filter((ans: any) => ans.text && ans.text.trim() !== "")
+                            .map((ans: any, idx: number) => {
+                                const getRevealColor = (type: string, pts: number) => {
+                                    if (type === 'SINGLE') {
+                                        return pts > 0
+                                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.2)]"
+                                            : "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_30px_rgba(239,68,68,0.2)]";
+                                    }
+                                    if (type === 'PENALTY') {
+                                        if (pts > 0) return "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.2)]";
+                                        if (pts < 0) return "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_30px_rgba(239,68,68,0.2)]";
+                                        return "border-slate-500 bg-slate-500/10 text-slate-400 shadow-none";
+                                    }
+                                    // SEMI (Gradual)
+                                    if (pts >= 100) return "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.2)]";
+                                    if (pts >= 75) return "border-amber-500 bg-amber-500/10 text-amber-500 shadow-[0_0_30px_rgba(245,158,11,0.2)]";
+                                    if (pts >= 50) return "border-orange-500 bg-orange-500/10 text-orange-500 shadow-[0_0_30px_rgba(249,115,22,0.2)]";
+                                    if (pts >= 25) return "border-orange-700 bg-orange-700/10 text-orange-600 shadow-[0_0_30px_rgba(194,65,12,0.2)]";
+                                    return "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_30px_rgba(239,68,68,0.2)]";
+                                };
+
+                                const getIconBgColor = (type: string, pts: number) => {
+                                    if (type === 'SINGLE') {
+                                        return pts > 0 ? "bg-emerald-500 text-white" : "bg-red-500 text-white";
+                                    }
+                                    if (type === 'PENALTY') {
+                                        if (pts > 0) return "bg-emerald-500 text-white";
+                                        if (pts < 0) return "bg-red-500 text-white";
+                                        return "bg-slate-500 text-white";
+                                    }
+                                    // SEMI (Gradual)
+                                    if (pts >= 100) return "bg-emerald-500 text-white";
+                                    if (pts >= 75) return "bg-amber-500 text-white";
+                                    if (pts >= 50) return "bg-orange-500 text-white";
+                                    if (pts >= 25) return "bg-orange-700 text-white";
+                                    return "bg-red-500 text-white";
+                                };
+
+                                const revealStyles = isReveal ? getRevealColor(currentQuestion.scoringType, ans.points) : "bg-slate-800/40 border-slate-700 hover:border-indigo-500 hover:bg-slate-800 active:scale-95 text-white";
+                                const iconStyles = isReveal ? getIconBgColor(currentQuestion.scoringType, ans.points) : "bg-slate-700 text-slate-400";
+
+                                return (
+                                    <div
+                                        key={ans.id}
+                                        className={cn(
+                                            "p-4 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border-2 md:border-4 transition-all duration-500 flex items-center justify-between group",
+                                            revealStyles,
+                                            isReveal && ans.points <= 0 && currentQuestion.scoringType !== "SEMI" && "opacity-40 scale-95"
+                                        )}
+                                    >
+                                        <div className="flex items-center gap-4 md:gap-6 min-w-0">
+                                            <span className={cn("w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center font-black text-lg md:text-xl shrink-0 transition-colors duration-500", iconStyles)}>
+                                                {String.fromCharCode(65 + idx)}
+                                            </span>
+                                            <span className="text-lg md:text-2xl font-bold uppercase tracking-tight break-words">
+                                                {ans.text}
+                                            </span>
+                                        </div>
+                                        {isReveal && ans.points > 0 && <CheckCircle2 className="shrink-0" size={32} />}
+                                        {isReveal && ans.points < 0 && <AlertCircle className="shrink-0" size={32} />}
+                                    </div>
+                                );
+                            })}
                     </div>
                 </main>
 

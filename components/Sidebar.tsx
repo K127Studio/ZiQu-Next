@@ -67,7 +67,7 @@ export function Sidebar() {
                         </Link>
                     );
                 })}
-                   <div className="mt-auto flex items-center justify-between px-4 py-3 mb-4 bg-slate-50 dark:bg-slate-900 rounded-2xl transition-colors">
+                   <div className="mt-auto flex items-center justify-between ps-4 py-3 mb-4 bg-slate-50 dark:bg-slate-900 rounded-2xl transition-colors">
                     <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Theme</span>
                     <div className="flex bg-white dark:bg-slate-800 p-1 rounded-xl shadow-inner border border-slate-100 dark:border-slate-700">
                         <button
