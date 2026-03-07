@@ -19,7 +19,7 @@ interface PusherError {
 }
 
 export default function Home() {
-  const [status, setStatus] = useState<string>('Disconnesso 🔴');
+  const [status, setStatus] = useState<string>('Disconnected 🔴');
   const [messages, setMessages] = useState<MessageData[]>([]);
 
   useEffect(() => {
@@ -35,15 +35,15 @@ export default function Home() {
     });
 
     // --- 2. MONITORAGGIO STATO ---
-    pusher.connection.bind('connected', () => setStatus('Connesso a Railway Soketi! 🟢'));
-    pusher.connection.bind('disconnected', () => setStatus('Disconnesso 🔴'));
-    pusher.connection.bind('failed', () => setStatus('Errore Connessione ⚠️'));
+    pusher.connection.bind('connected', () => setStatus('Connected to Railway Soketi! 🟢'));
+    pusher.connection.bind('disconnected', () => setStatus('Disconnected 🔴'));
+    pusher.connection.bind('failed', () => setStatus('Connection Error ⚠️'));
 
     // Gestione errore con tipizzazione corretta
     pusher.connection.bind('error', (err: PusherError) => {
-        console.error("Errore Pusher:", err);
-        const errorCode = err?.error?.data?.code || 'Generico';
-        setStatus(`Errore: ${errorCode}`);
+      console.error("Pusher Error:", err);
+      const errorCode = err?.error?.data?.code || 'Generic';
+      setStatus(`Error: ${errorCode}`);
     });
 
     // --- 3. SOTTOSCRIZIONE ---
@@ -51,7 +51,7 @@ export default function Home() {
 
     // Qui specifichiamo che 'data' rispetta l'interfaccia MessageData
     channel.bind('test-event', (data: MessageData) => {
-      console.log('Evento ricevuto:', data);
+      console.log('Event received:', data);
       setMessages((prev) => [...prev, data]);
     });
 
@@ -75,15 +75,15 @@ export default function Home() {
 
   return (
     <div style={{ padding: '50px', fontFamily: 'sans-serif' }}>
-      <h1>Test Soketi su Railway 🚆</h1>
-      
-      <h3>Stato: {status}</h3>
-      
-      <button 
-        onClick={sendPing} 
+      <h1>Soketi Test on Railway 🚆</h1>
+
+      <h3>Status: {status}</h3>
+
+      <button
+        onClick={sendPing}
         style={{ padding: '10px 20px', cursor: 'pointer', fontSize: '16px' }}
       >
-        INVIA PING
+        SEND PING
       </button>
 
       <div style={{ marginTop: '20px', borderTop: '1px solid #eee', paddingTop: '20px' }}>
@@ -92,7 +92,7 @@ export default function Home() {
             <strong>{msg.timestamp}:</strong> {msg.text}
           </div>
         ))}
-        {messages.length === 0 && <p style={{ color: '#888' }}>Nessun messaggio ricevuto...</p>}
+        {messages.length === 0 && <p style={{ color: '#888' }}>No messages received...</p>}
       </div>
     </div>
   );

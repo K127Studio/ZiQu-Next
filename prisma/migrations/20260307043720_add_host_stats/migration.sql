@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "QuizHost" ADD COLUMN     "bestScore" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "totalPlayers" INTEGER NOT NULL DEFAULT 0;
