@@ -41,10 +41,7 @@ async function main() {
       password: hashedHostPassword,
       role: "QUIZ_HOST",
       hostProfile: {
-        create: {
-          logo: "https://api.dicebear.com/7.x/initials/svg?seed=TH",
-          banner: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000",
-        },
+        create: {},
       },
     },
     include: {
