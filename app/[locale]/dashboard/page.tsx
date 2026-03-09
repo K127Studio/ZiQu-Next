@@ -12,13 +12,17 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+import { getTranslations } from "next-intl/server";
+
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     const session = await getServerSession(authOptions);
+    const t = await getTranslations('Dashboard');
 
     if (!session) {
-        redirect("/login");
+        redirect(`/${locale}/login`);
     }
 
     const user = session.user as any;
@@ -43,14 +47,18 @@ export default async function DashboardPage() {
         return (
             <div className="space-y-8">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white uppercase transition-colors">Superuser Dashboard</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">Global system management</p>
+                    <h1 className="text-3xl font-black text-slate-900 dark:text-white uppercase transition-colors">
+                        {t('superuser.title')}
+                    </h1>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">
+                        {t('superuser.subtitle')}
+                    </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <StatCard icon={Users} label="Quiz Hosts" value="24" color="indigo" />
-                    <StatCard icon={Gamepad2} label="Total Quizzes" value="156" color="pink" />
-                    <StatCard icon={Trophy} label="Participants" value="1.2k" color="emerald" />
+                    <StatCard icon={Users} label={t('superuser.hosts')} value="24" color="indigo" />
+                    <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value="156" color="pink" />
+                    <StatCard icon={Trophy} label={t('superuser.participants')} value="1.2k" color="emerald" />
                 </div>
             </div>
         );
@@ -82,30 +90,30 @@ export default async function DashboardPage() {
                                 "text-4xl font-black uppercase tracking-tight transition-colors",
                                 bannerUrl ? "text-white" : "text-slate-900 dark:text-white"
                             )}>
-                                Welcome, {hostProfile?.user?.name || user.name}
+                                {t('welcome', { name: hostProfile?.user?.name || user.name })}
                             </h1>
                             <p className={cn(
                                 "font-medium italic transition-colors",
                                 bannerUrl ? "text-slate-100/80" : "text-slate-500 dark:text-slate-400"
                             )}>
-                                Here's what's happening with your quizzes today
+                                {t('subtitle')}
                             </p>
                         </div>
                         <div className="flex gap-3">
                             <Link
-                                href="/dashboard/create"
+                                href={`/${locale}/dashboard/create`}
                                 className="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-700 transition-all shadow-lg active:scale-95 flex items-center gap-2"
                             >
-                                <Plus size={16} /> Create New Quiz
+                                <Plus size={16} /> {t('createBtn')}
                             </Link>
                         </div>
                     </div>
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <StatCard icon={Gamepad2} label="My Quizzes" value={quizCount.toString()} color="indigo" isGlass={!!bannerUrl} />
-                        <StatCard icon={Users} label="Total Players" value={(hostProfile?.totalPlayers || 0).toString()} color="pink" isGlass={!!bannerUrl} />
-                        <StatCard icon={Trophy} label="Best Score" value={hostProfile?.bestScore ? hostProfile.bestScore.toString() : "-"} color="emerald" isGlass={!!bannerUrl} />
+                        <StatCard icon={Gamepad2} label={t('stats.myQuizzes')} value={quizCount.toString()} color="indigo" isGlass={!!bannerUrl} />
+                        <StatCard icon={Users} label={t('stats.players')} value={(hostProfile?.totalPlayers || 0).toString()} color="pink" isGlass={!!bannerUrl} />
+                        <StatCard icon={Trophy} label={t('stats.bestScore')} value={hostProfile?.bestScore ? hostProfile.bestScore.toString() : "-"} color="emerald" isGlass={!!bannerUrl} />
                     </div>
                 </div>
             </div>
@@ -114,7 +122,7 @@ export default async function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-6">
                     <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-800 transition-colors">
-                        <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6">Host Information</h2>
+                        <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6">{t('hostInfo')}</h2>
                         <div className="flex flex-col md:flex-row gap-8 items-start">
                             {hostProfile?.logo && (
                                 <div className="w-24 h-24 rounded-3xl overflow-hidden border-2 border-slate-100 shadow-sm shrink-0">
@@ -123,16 +131,16 @@ export default async function DashboardPage() {
                             )}
                             <div className="space-y-4 flex-1">
                                 <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">Business Name</p>
+                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('businessName')}</p>
                                     <p className="text-xl font-bold text-slate-900 dark:text-white transition-colors">{hostProfile?.user?.name || user.name}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">Contact Email</p>
+                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('contactEmail')}</p>
                                     <p className="font-bold text-slate-600 dark:text-slate-300 transition-colors">{user.email}</p>
                                 </div>
                                 {hostProfile?.phone && (
                                     <div>
-                                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">Phone</p>
+                                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('phone')}</p>
                                         <p className="font-bold text-slate-600 dark:text-slate-300 transition-colors">{hostProfile.phone}</p>
                                     </div>
                                 )}
@@ -145,10 +153,10 @@ export default async function DashboardPage() {
                 <div className="space-y-6">
                     <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 p-6 rounded-[2.5rem] transition-colors">
                         <h3 className="text-indigo-900 dark:text-indigo-400 font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
-                            Subscription <ExternalLink size={14} />
+                            {t('subscription')} <ExternalLink size={14} />
                         </h3>
-                        <p className="text-indigo-600 dark:text-indigo-300 font-bold transition-colors">Standard Plan</p>
-                        <p className="text-[10px] text-indigo-400 dark:text-indigo-500 font-bold uppercase mt-1 transition-colors">Renewal: 04/01/2026</p>
+                        <p className="text-indigo-600 dark:text-indigo-300 font-bold transition-colors">{t('standardPlan')}</p>
+                        <p className="text-[10px] text-indigo-400 dark:text-indigo-500 font-bold uppercase mt-1 transition-colors">{t('renewal')}: 04/01/2026</p>
                     </div>
                 </div>
             </div>

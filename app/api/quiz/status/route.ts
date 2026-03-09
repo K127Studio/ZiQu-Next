@@ -3,17 +3,16 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const { channelName, state, questionIndex, question } = await req.json();
+    const body = await req.json();
+    const { channelName } = body;
 
-    if (!channelName || !state) {
+    if (!channelName) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
     // Broadcast the status change to all players in the channel
     await pusherServer.trigger(channelName, "status-update", {
-      state,
-      questionIndex,
-      question
+      ...body
     });
 
     return NextResponse.json({ success: true });

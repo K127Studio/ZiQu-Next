@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
-import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '@/lib/navigation';
 import {
     LayoutDashboard,
     PlusCircle,
@@ -23,6 +23,7 @@ export function Sidebar() {
     const pathname = usePathname();
     const { theme, setTheme } = useTheme();
     const [mounted, setMounted] = React.useState(false);
+    const t = useTranslations('Sidebar');
 
     // Avoid hydration mismatch
     React.useEffect(() => {
@@ -32,19 +33,23 @@ export function Sidebar() {
     const user = session?.user as any;
 
     const navItems = [
-        { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-        { name: 'Create Quiz', href: '/dashboard/create', icon: PlusCircle },
-        { name: 'My Quizzes', href: '/dashboard/quizzes', icon: Library },
-        { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+        { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
+        { name: t('create'), href: '/dashboard/create', icon: PlusCircle },
+        { name: t('quizzes'), href: '/dashboard/quizzes', icon: Library },
+        { name: t('settings'), href: '/dashboard/settings', icon: Settings },
     ];
 
     return (
         <div className="w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-colors duration-300">
             <div className="flex justify-center items-center p-8">
-                <Image src="/logo.png" alt="ZiQu Logo" width={50} height={50} />
-                <h1 className="ps-2 text-4xl font-black text-indigo-600y tracking-tighter">
-                    ZiQu
-                </h1>
+                <Link href="/">
+                    <div className="flex items-center">
+                        <Image src="/logo.png" alt="ZiQu Logo" width={50} height={50} />
+                        <h1 className="ps-2 text-4xl font-black text-indigo-600y tracking-tighter">
+                            ZiQu
+                        </h1>
+                    </div>
+                </Link>
             </div>
 
             <nav className="flex flex-col flex-1 px-4 space-y-2">
@@ -54,7 +59,7 @@ export function Sidebar() {
                     return (
                         <Link
                             key={item.href}
-                            href={item.href}
+                            href={item.href as any}
                             className={cn(
                                 "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all",
                                 isActive
@@ -67,8 +72,8 @@ export function Sidebar() {
                         </Link>
                     );
                 })}
-                   <div className="mt-auto flex items-center justify-between ps-4 py-3 mb-4 bg-slate-50 dark:bg-slate-900 rounded-2xl transition-colors">
-                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Theme</span>
+                <div className="mt-auto flex items-center justify-between ps-4 py-3 mb-4 bg-slate-50 dark:bg-slate-900 rounded-2xl transition-colors">
+                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest">{t('theme')}</span>
                     <div className="flex bg-white dark:bg-slate-800 p-1 rounded-xl shadow-inner border border-slate-100 dark:border-slate-700">
                         <button
                             onClick={() => setTheme('light')}
@@ -98,7 +103,7 @@ export function Sidebar() {
 
             <div className="p-4 mt-auto border-t border-slate-100 dark:border-slate-800">
                 {/* Dark Mode Toggle (Placeholder/UI only) */}
-             
+
 
                 {/* User Profile Info */}
                 <div className="flex items-center gap-3 px-4 py-4 mb-2">
@@ -124,7 +129,7 @@ export function Sidebar() {
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="text-sm font-black text-slate-900 dark:text-white truncate uppercase tracking-tight transition-colors">
-                            {user?.name || 'Quiz Host'}
+                            {user?.name || t('quizHost')}
                         </p>
                     </div>
                 </div>
@@ -135,7 +140,7 @@ export function Sidebar() {
                     className="w-full flex items-center gap-3 px-4 py-3 text-red-500 dark:text-red-400 font-bold hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-all"
                 >
                     <LogOut size={20} />
-                    <span>Logout</span>
+                    <span>{t('logout')}</span>
                 </button>
             </div>
         </div>

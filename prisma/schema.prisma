@@ -66,6 +66,7 @@ model VerificationToken {
 enum QuestionType {
   TEXT
   IMAGE
+  PRESSURE
 }
 
 enum ScoringType {
@@ -88,14 +89,15 @@ model QuizHost {
 }
 
 model Quiz {
-  id          String     @id @default(cuid())
-  title       String
-  bannerImage Bytes?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  hostId      String
-  host        QuizHost   @relation(fields: [hostId], references: [id], onDelete: Cascade)
-  questions   Question[]
+  id               String     @id @default(cuid())
+  title            String
+  bannerImage      Bytes?
+  questionDuration Int        @default(60)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  hostId           String
+  host             QuizHost   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  questions        Question[]
 }
 
 model Question {

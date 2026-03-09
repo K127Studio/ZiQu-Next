@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/navigation';
 import {
     Plus,
     Trash2,
@@ -12,8 +12,9 @@ import {
     AlertCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
-type QuestionType = 'TEXT' | 'IMAGE';
+type QuestionType = 'TEXT' | 'IMAGE' | 'PRESSURE';
 type ScoringType = 'SINGLE' | 'SEMI' | 'PENALTY';
 
 interface Answer {
@@ -37,6 +38,7 @@ interface QuizFormProps {
         id?: string;
         title: string;
         bannerImage: string;
+        questionDuration: number;
         questions: Question[];
     };
     mode?: 'CREATE' | 'EDIT';
@@ -44,7 +46,11 @@ interface QuizFormProps {
 
 export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
     const router = useRouter();
+    const t = useTranslations('QuizForm');
+    const tCommon = useTranslations('Common');
+
     const [title, setTitle] = useState(initialData?.title || '');
+    const [questionDuration, setQuestionDuration] = useState(initialData?.questionDuration || 60);
     const [bannerImage, setBannerImage] = useState<File | string | null>(
         initialData?.id && initialData.bannerImage ? `/api/quiz/image?quizId=${initialData.id}&t=${Date.now()}` : null
     );
@@ -129,8 +135,8 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
     };
 
     const handleSave = async () => {
-        if (!title) return alert('Please enter a title');
-        if (questions.length === 0) return alert('Add at least one question');
+        if (!title) return alert(t('errors.titleRequired'));
+        if (questions.length === 0) return alert(t('errors.questionRequired'));
 
         setLoading(true);
         try {
@@ -139,6 +145,7 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
 
             const formData = new FormData();
             formData.append('title', title);
+            formData.append('questionDuration', questionDuration.toString());
 
             // Append questions as JSON but without the image data (which is sent separately)
             const questionsToSubmit = questions.map((q, idx) => ({
@@ -172,11 +179,11 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                 router.push('/dashboard/quizzes');
             } else {
                 const data = await res.json();
-                alert(data.error || 'Error during save');
+                alert(data.error || t('errors.saveError'));
             }
         } catch (err) {
             console.error(err);
-            alert('Connection error');
+            alert(t('errors.connectionError'));
         } finally {
             setLoading(false);
         }
@@ -188,16 +195,18 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
             <div className="flex justify-between sticky top-0 z-10 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md py-4 border-b border-slate-200 dark:border-slate-800 -mx-4 px-4 transition-all duration-300">
                 <div>
                     <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">
-                        {mode === 'CREATE' ? 'Create New Quiz' : 'Edit Quiz'}
+                        {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">Configure your challenges</p>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">
+                        {t('configure')}
+                    </p>
                 </div>
                 <div className="flex gap-4">
                     <button
                         onClick={() => router.back()}
                         className="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-slate-300 dark:hover:bg-slate-700 transition-all flex items-center gap-2"
                     >
-                        <X size={16} /> Cancel
+                        <X size={16} /> {t('cancel')}
                     </button>
                     <button
                         onClick={handleSave}
@@ -205,27 +214,39 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                         className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 disabled:opacity-50"
                     >
                         <Save size={16} />
-                        {loading ? 'Saving...' : 'Save Quiz'}
+                        {loading ? t('saving') : t('save')}
                     </button>
                 </div>
             </div>
 
             {/* General Info */}
             <section className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-800 space-y-6 transition-colors">
-                <h2 className="text-xs font-black uppercase tracking-widest text-slate-400">General Details</h2>
+                <h2 className="text-xs font-black uppercase tracking-widest text-slate-400">{t('generalDetails')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">Quiz Title</label>
+                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">{t('quizTitle')}</label>
                         <input
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="e.g.: Beer Quiz"
+                            placeholder={t('titlePlaceholder')}
                             className="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all outline-none"
                         />
                     </div>
-                    <div className="space-y-4">
-                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">Quiz Banner</label>
+                    <div className="space-y-2">
+                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">{t('questionDuration')}</label>
+                        <input
+                            type="number"
+                            min="5"
+                            max="300"
+                            value={questionDuration}
+                            onChange={(e) => setQuestionDuration(parseInt(e.target.value) || 60)}
+                            placeholder={t('durationPlaceholder')}
+                            className="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all outline-none tabular-nums"
+                        />
+                    </div>
+                    <div className="space-y-4 md:col-span-2">
+                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">{t('quizBanner')}</label>
                         <div className="flex flex-col gap-4">
                             {bannerImage && (
                                 <div className="relative w-full h-32 rounded-2xl overflow-hidden border-2 border-slate-100 dark:border-slate-800 group">
@@ -245,7 +266,9 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                             {!bannerImage && (
                                 <label className="w-full h-32 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-600 transition-all group">
                                     <ImageIcon className="text-slate-300 group-hover:text-indigo-400 transition-colors" size={32} />
-                                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest group-hover:text-indigo-400">Upload Banner</span>
+                                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest group-hover:text-indigo-400">
+                                        {t('uploadBanner')}
+                                    </span>
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -265,12 +288,14 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
             {/* Questions List */}
             <div className="space-y-8">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">Questions ({questions.length}/30)</h2>
+                    <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">
+                        {t('questions')} ({questions.length}/30)
+                    </h2>
                     <button
                         onClick={addQuestion}
                         className="text-indigo-600 dark:text-indigo-400 font-black uppercase text-xs tracking-widest flex items-center gap-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 px-4 py-2 rounded-xl transition-all"
                     >
-                        <Plus size={16} /> Add Question
+                        <Plus size={16} /> {t('addQuestion')}
                     </button>
                 </div>
 
@@ -292,7 +317,7 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                                     type="text"
                                     value={q.text}
                                     onChange={(e) => updateQuestion(q.id || '', { text: e.target.value })}
-                                    placeholder="Write your question here..."
+                                    placeholder={t('questionPlaceholder')}
                                     className="w-full border-b-2 border-slate-100 dark:border-slate-800 focus:border-indigo-600 dark:focus:border-indigo-400 text-xl font-bold p-2 transition-all outline-none text-slate-900 dark:text-white bg-transparent"
                                 />
                             </div>
@@ -301,21 +326,28 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                         {/* Question Settings Tabs */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="space-y-4">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Question Type</label>
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t('questionType')}</label>
                                 <div className="flex gap-2 p-1 bg-slate-50 dark:bg-slate-800 rounded-2xl w-fit transition-colors">
                                     <button
                                         onClick={() => updateQuestion(q.id || '', { type: 'TEXT' })}
                                         className={cn("px-4 py-2 rounded-xl text-xs font-black uppercase transition-all flex items-center gap-2",
                                             q.type === 'TEXT' ? "bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-slate-400")}
                                     >
-                                        <Type size={14} /> Text Only
+                                        <Type size={14} /> {t('textOnly')}
                                     </button>
                                     <button
                                         onClick={() => updateQuestion(q.id || '', { type: 'IMAGE' })}
                                         className={cn("px-4 py-2 rounded-xl text-xs font-black uppercase transition-all flex items-center gap-2",
                                             q.type === 'IMAGE' ? "bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-slate-400")}
                                     >
-                                        <ImageIcon size={14} /> With Image
+                                        <ImageIcon size={14} /> {t('withImage')}
+                                    </button>
+                                    <button
+                                        onClick={() => updateQuestion(q.id || '', { type: 'PRESSURE' })}
+                                        className={cn("px-4 py-2 rounded-xl text-xs font-black uppercase transition-all flex items-center gap-2",
+                                            q.type === 'PRESSURE' ? "bg-white dark:bg-slate-900 shadow-sm text-red-600 dark:text-red-400" : "text-slate-400")}
+                                    >
+                                        <AlertCircle size={14} /> {t('pressure')}
                                     </button>
                                 </div>
                                 {q.type === 'IMAGE' && (
@@ -338,7 +370,9 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                                         {!q.image && (
                                             <label className="w-full h-40 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-600 transition-all group/upload">
                                                 <ImageIcon className="text-slate-300 group-hover/upload:text-indigo-400 transition-colors" size={32} />
-                                                <span className="text-xs font-black uppercase text-slate-400 tracking-widest group-hover/upload:text-indigo-400">Upload Question Image</span>
+                                                <span className="text-xs font-black uppercase text-slate-400 tracking-widest group-hover/upload:text-indigo-400">
+                                                    {t('uploadQuestionImage')}
+                                                </span>
                                                 <input
                                                     type="file"
                                                     accept="image/*"
@@ -355,15 +389,15 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                             </div>
 
                             <div className="space-y-4">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Scoring Mode</label>
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t('scoringMode')}</label>
                                 <select
                                     value={q.scoringType}
                                     onChange={(e) => resetScoring(q.id || '', e.target.value as ScoringType)}
                                     className="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-4 py-2 text-sm font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all outline-none appearance-none cursor-pointer"
                                 >
-                                    <option value="SINGLE" className="dark:bg-slate-900">Simple (One correct)</option>
-                                    <option value="SEMI" className="dark:bg-slate-900">Variable Scores (0-25-50-75-100)</option>
-                                    <option value="PENALTY" className="dark:bg-slate-900">Wrong Penalty (-25)</option>
+                                    <option value="SINGLE" className="dark:bg-slate-900">{t('scoringTypes.SINGLE')}</option>
+                                    <option value="SEMI" className="dark:bg-slate-900">{t('scoringTypes.SEMI')}</option>
+                                    <option value="PENALTY" className="dark:bg-slate-900">{t('scoringTypes.PENALTY')}</option>
                                 </select>
                             </div>
                         </div>
@@ -371,9 +405,13 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                         {/* Answers */}
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Answers ({q.answers.length}/6)</label>
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    {t('answers')} ({q.answers.length}/6)
+                                </label>
                                 {q.answers.length < 6 && (
-                                    <button onClick={() => addAnswer(q.id || '')} className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400 hover:underline">+ Add Answer</button>
+                                    <button onClick={() => addAnswer(q.id || '')} className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        + {t('addAnswer')}
+                                    </button>
                                 )}
                             </div>
 
@@ -391,7 +429,7 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                                                 type="text"
                                                 value={a.text}
                                                 onChange={(e) => updateAnswer(q.id || '', a.id || '', { text: e.target.value })}
-                                                placeholder={`Answer ${aIndex + 1}`}
+                                                placeholder={`${t('answerPlaceholder')} ${aIndex + 1}`}
                                                 className="flex-1 bg-transparent border-none font-bold text-slate-900 dark:text-white outline-none placeholder:text-slate-300 dark:placeholder:text-slate-600 transition-colors"
                                             />
 
@@ -402,12 +440,12 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                                                         onChange={(e) => updateAnswer(q.id || '', a.id || '', { points: parseInt(e.target.value) })}
                                                         className="bg-white dark:bg-slate-800 rounded-lg text-[10px] font-black px-2 py-1 border border-slate-200 dark:border-slate-700 dark:text-white outline-none transition-colors"
                                                     >
-                                                        {[0, 25, 50, 75, 100].map(p => <option key={p} value={p} className="dark:bg-slate-900">{p} PT</option>)}
+                                                        {[0, 25, 50, 75, 100].map(p => <option key={p} value={p} className="dark:bg-slate-900">{p} {tCommon('points')}</option>)}
                                                     </select>
                                                 ) : (
                                                     <span className={cn("text-[10px] font-black uppercase px-2 py-1 rounded-lg",
                                                         a.points === 100 ? "bg-emerald-500 text-white" : (a.points === 0 ? "bg-slate-200 text-slate-500" : "bg-red-500 text-white"))}>
-                                                        {a.points} PT
+                                                        {a.points} {tCommon('points')}
                                                     </span>
                                                 )}
 
@@ -426,7 +464,7 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                 {questions.length === 0 && (
                     <div className="py-24 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2.5rem] flex flex-col items-center justify-center text-slate-400 dark:text-slate-600 gap-4 transition-colors">
                         <AlertCircle size={48} className="opacity-20" />
-                        <p className="font-bold italic">No questions added. Start by clicking the button above!</p>
+                        <p className="font-bold italic">{t('noQuestions')}</p>
                     </div>
                 )}
             </div>

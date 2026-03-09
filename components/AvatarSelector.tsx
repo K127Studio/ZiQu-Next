@@ -3,6 +3,7 @@
 import { AVAILABLE_AVATARS } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 interface AvatarSelectorProps {
     selectedAvatar: string;
@@ -10,6 +11,8 @@ interface AvatarSelectorProps {
 }
 
 export function AvatarSelector({ selectedAvatar, onSelect }: AvatarSelectorProps) {
+    const t = useTranslations('Join');
+
     return (
         <div className="grid grid-cols-4 gap-4 max-w-sm mx-auto">
             {AVAILABLE_AVATARS.map((avatar) => (
@@ -26,7 +29,7 @@ export function AvatarSelector({ selectedAvatar, onSelect }: AvatarSelectorProps
                 >
                     <img
                         src={avatar}
-                        alt="Avatar option"
+                        alt={t('avatar')}
                         className="w-full h-full object-cover"
                     />
                 </button>

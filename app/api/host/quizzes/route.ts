@@ -15,6 +15,8 @@ export async function POST(req: Request) {
     const title = formData.get("title") as string;
     const bannerFile = formData.get("banner") as File | null;
     const questionsJSON = formData.get("questions") as string;
+    const durationStr = formData.get("questionDuration") as string;
+    const questionDuration = durationStr ? parseInt(durationStr) : 60;
     const questions = JSON.parse(questionsJSON);
 
     // Trova l'id del QuizHost associato all'utente
@@ -48,6 +50,7 @@ export async function POST(req: Request) {
       data: {
         title,
         bannerImage: bannerBuffer as any,
+        questionDuration,
         hostId: host.id,
         questions: {
           create: processedQuestions.map((q: any, index: number) => ({
@@ -98,6 +101,7 @@ export async function GET(req: Request) {
       select: {
         id: true,
         title: true,
+        questionDuration: true,
         createdAt: true,
         updatedAt: true,
         bannerImage: true, // We'll keep it as a flag check in business logic if needed, but select only necessary

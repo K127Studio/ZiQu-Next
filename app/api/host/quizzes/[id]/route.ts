@@ -48,6 +48,8 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     const title = formData.get("title") as string;
     const bannerFile = formData.get("banner") as File | null;
     const questionsJSON = formData.get("questions") as string;
+    const durationStr = formData.get("questionDuration") as string;
+    const questionDuration = durationStr ? parseInt(durationStr) : 60;
     const questions = JSON.parse(questionsJSON);
 
     // Verify ownership
@@ -96,6 +98,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         where: { id },
         data: {
           title,
+          questionDuration,
           ...(bannerBuffer !== undefined && { bannerImage: bannerBuffer }),
           questions: {
             create: processedQuestions.map((q: any, index: number) => ({

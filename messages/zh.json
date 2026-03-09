@@ -1,0 +1,209 @@
+{
+  "Landing": {
+    "brandSubtitle": "下一代互动体验",
+    "features": {
+      "ultraFast": {
+        "title": "极速响应",
+        "desc": "由 Sockets 驱动，实现实时互动和零延迟。"
+      },
+      "easySetup": {
+        "title": "轻松设置",
+        "desc": "在 2 分钟内创建并发布您的第一个测验。"
+      },
+      "interactive": {
+        "title": "互动性强",
+        "desc": "现代化的 UI 设计，让您的观众沉浸其中。"
+      }
+    },
+    "footer": "© 2026 ZiQu - 高级互动测验平台"
+  },
+  "Home": {
+    "title": "创新测验平台",
+    "subtitle": "通过互动挑战吸引您的听众",
+    "getStarted": "现在开始",
+    "login": "登录"
+  },
+  "Common": {
+    "save": "保存",
+    "saving": "保存中...",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "loading": "加载中...",
+    "search": "搜索",
+    "noResults": "未找到结果",
+    "error": "发生错误",
+    "errorDeletion": "删除时出错",
+    "errorConnection": "连接错误",
+    "points": "分"
+  },
+  "Dashboard": {
+    "title": "仪表板",
+    "welcome": "欢迎，{name}",
+    "subtitle": "这是您今天测验的情况",
+    "createBtn": "创建新测验",
+    "stats": {
+      "myQuizzes": "我的测验",
+      "players": "总玩家数",
+      "bestScore": "最佳分数"
+    },
+    "hostInfo": "主办方信息",
+    "businessName": "企业名称",
+    "contactEmail": "联系邮箱",
+    "phone": "电话",
+    "subscription": "订阅",
+    "standardPlan": "标准方案",
+    "renewal": "续订",
+    "superuser": {
+      "title": "超级用户仪表板",
+      "subtitle": "全局系统管理",
+      "hosts": "测验主持人",
+      "quizzes": "测验总数",
+      "participants": "参与者"
+    }
+  },
+  "Settings": {
+    "title": "设置",
+    "subtitle": "管理您的主办方个人资料和业务信息",
+    "saveBtn": "保存更改",
+    "saved": "已保存！",
+    "publicProfile": "公开资料",
+    "businessName": "企业名称",
+    "contactPhone": "联系电话",
+    "phonePlaceholder": "+39 123 456 7890",
+    "language": {
+      "title": "应用语言",
+      "subtitle": "为仪表板选择您的首选语言"
+    },
+    "branding": {
+      "title": "品牌资产",
+      "subtitle": "自定义您的品牌在平台上的显示方式",
+      "logo": "企业徽标",
+      "logoHint": "正方形，透明 PNG (512x512px)",
+      "banner": "个人资料横幅",
+      "bannerHint": "横向，建议 16:9（最小 1920x400px）",
+      "upload": "上传",
+      "change": "更改"
+    }
+  },
+  "Quizzes": {
+    "title": "我的测验",
+    "subtitle": "管理您的挑战库",
+    "newQuiz": "新建测验",
+    "questions": "问题",
+    "launch": "启动测验",
+    "noQuizzes": "暂无测验",
+    "noQuizzesSubtitle": "您尚未创建任何挑战。点击“新建测验”开始。",
+    "startNow": "现在开始",
+    "deleteTitle": "删除测验？",
+    "deleteConfirm": "您确定要删除“{title}”吗？此操作无法撤销。",
+    "cancel": "不，取消",
+    "confirmDelete": "是，删除",
+    "quizNotFound": "未找到测验"
+  },
+  "Login": {
+    "title": "登录",
+    "subtitle": "登录到您的仪表板",
+    "email": "电子邮件",
+    "password": "密码",
+    "loginBtn": "登录",
+    "loggingIn": "登录中...",
+    "invalidCredentials": "凭据无效",
+    "errorOccurred": "发生错误",
+    "emailPlaceholder": "admin@ziqu.com",
+    "passwordPlaceholder": "••••••••"
+  },
+  "Join": {
+    "title": "加入挑战",
+    "subtitle": "加入测验",
+    "platform": "ZiQu 互动平台",
+    "nickname": "选择您的昵称",
+    "placeholder": "例如：Gamer99",
+    "avatar": "选择您的头像",
+    "joinBtn": "立即加入",
+    "waiting": "等待主持人...",
+    "answerSent": "回答已发送！",
+    "stayTuned": "请稍候...",
+    "correct": "正确！",
+    "wrong": "错误！",
+    "timeExpired": "时间到！",
+    "correctAnswerWas": "正确答案是：",
+    "totalScore": "您的总分",
+    "setRecord": "你创下了记录！",
+    "waitNext": "等待下一个...",
+    "exit": "比赛结束",
+    "youAreIn": "你进来了！"
+  },
+  "Host": {
+    "hostedBy": "主持人：",
+    "waitingPlayers": "正在等待玩家",
+    "join": "加入",
+    "scanToEnter": "用手机扫描二维码加入挑战",
+    "players": "玩家",
+    "startQuiz": "开始测验",
+    "question": "问题",
+    "of": "/",
+    "topScore": "最高分",
+    "haveAnswered": "人已回答",
+    "nextQuestion": "下一题",
+    "finalRankings": "最终排名",
+    "championship": "ZiQu 锦标赛",
+    "newRecord": "新纪录！",
+    "backToLobby": "返回大厅",
+    "pause": "暂停",
+    "resume": "继续",
+    "pauseTitle": "饮料时间到了！",
+    "pauseSubtitle": "休息一下... 我们马上回来！",
+    "terminateGame": "终止游戏",
+    "terminateConfirm": "您确定要结束游戏吗？最终排名将被显示。"
+  },
+  "Sidebar": {
+    "dashboard": "仪表板",
+    "create": "创建测验",
+    "quizzes": "我的测验",
+    "settings": "设置",
+    "logout": "登出",
+    "planLine": "您当前的方案",
+    "theme": "主题",
+    "quizHost": "测验主持人"
+  },
+  "QuizForm": {
+    "createTitle": "创建新测验",
+    "editTitle": "编辑测验",
+    "configure": "配置您的挑战",
+    "save": "保存测验",
+    "saving": "正在保存...",
+    "cancel": "取消",
+    "generalDetails": "一般详情",
+    "quizTitle": "测验标题",
+    "titlePlaceholder": "例如：啤酒测验",
+    "questionDuration": "问题持续时间 (秒)",
+    "durationPlaceholder": "例: 60",
+    "quizBanner": "测验横幅",
+    "uploadBanner": "上传横幅",
+    "questions": "问题",
+    "addQuestion": "添加问题",
+    "questionPlaceholder": "在这里输入您的问题...",
+    "questionType": "问题类型",
+    "textOnly": "仅文本",
+    "withImage": "包含图片",
+    "pressure": "压力",
+    "uploadQuestionImage": "上传问题图片",
+    "scoringMode": "评分模式",
+    "scoringTypes": {
+      "SINGLE": "简单（一个正确）",
+      "SEMI": "可变分值 (0-25-50-75-100)",
+      "PENALTY": "错误惩罚 (-25)"
+    },
+    "answers": "回答",
+    "addAnswer": "添加回答",
+    "answerPlaceholder": "回答",
+    "noQuestions": "尚未添加问题。点击上方按钮开始！",
+    "errors": {
+      "titleRequired": "请输入标题",
+      "questionRequired": "至少添加一个问题",
+      "saveError": "保存时出错",
+      "connectionError": "连接错误"
+    }
+  }
+}

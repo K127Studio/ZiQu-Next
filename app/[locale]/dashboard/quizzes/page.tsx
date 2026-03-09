@@ -1,20 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
     Plus,
     Gamepad2,
     Calendar,
-    ChevronRight,
+    Pencil,
     Trash2,
-    X,
     AlertCircle,
     Play,
     Loader2
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/lib/navigation';
 
 export default function MyQuizzesPage() {
     const { data: session } = useSession();
@@ -25,6 +24,8 @@ export default function MyQuizzesPage() {
         quizId: null,
         quizTitle: ''
     });
+    const t = useTranslations('Quizzes');
+    const commonT = useTranslations('Common');
 
     const storeName = (session?.user as any)?.name?.toLowerCase().replace(/ /g, '-') || '';
 
@@ -55,11 +56,11 @@ export default function MyQuizzesPage() {
                 setQuizzes(quizzes.filter(q => q.id !== deleteModal.quizId));
                 setDeleteModal({ isOpen: false, quizId: null, quizTitle: '' });
             } else {
-                alert('Error during deletion');
+                alert(commonT('errorDeletion'));
             }
         } catch (err) {
             console.error(err);
-            alert('Connection error');
+            alert(commonT('errorConnection'));
         }
     };
 
@@ -75,21 +76,21 @@ export default function MyQuizzesPage() {
         <div className="space-y-10">
             <div className="flex justify-between">
                 <div>
-                    <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">My Quizzes</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">Manage your challenge library</p>
+                    <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">{t('subtitle')}</p>
                 </div>
                 <Link
                     href="/dashboard/create"
                     className="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-700 transition-all flex items-center gap-2"
                 >
-                    <Plus size={18} /> New Quiz
+                    <Plus size={18} /> {t('newQuiz')}
                 </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {quizzes.map((quiz) => {
                     const quizSlug = quiz.title.toLowerCase().replace(/ /g, '-');
-                    const launchUrl = `/${storeName}/${quizSlug}`;
+                    const launchUrl = `/${storeName}/${quizSlug}?fresh=true`;
 
                     return (
                         <div key={quiz.id} className="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden group hover:shadow-xl dark:hover:shadow-indigo-900/10 transition-all border-b-4 border-b-indigo-500/0 hover:border-b-indigo-500 flex flex-col">
@@ -114,27 +115,30 @@ export default function MyQuizzesPage() {
                                     </button>
                                 </div>
                             </div>
-                            <Link href={`/dashboard/quizzes/${quiz.id}`} className="p-6 space-y-4 flex-1">
+                            <div className="p-4 space-y-4 flex-1">
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase truncate mb-1 transition-colors">{quiz.title}</h3>
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase truncate mb-1 transition-colors">{quiz.title}</h3>
+                                        <Link href={`/dashboard/quizzes/${quiz.id}` as any} className="p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-xl shadow-sm text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                                            <Pencil size={16} />
+                                        </Link>
+                                    </div>
+
                                     <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest transition-colors">
-                                        <span className="flex items-center gap-1"><Gamepad2 size={12} /> {quiz._count?.questions || 0} Questions</span>
+                                        <span className="flex items-center gap-1"><Gamepad2 size={12} /> {quiz._count?.questions || 0} {t('questions')}</span>
                                         <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(quiz.createdAt).toLocaleDateString()}</span>
                                     </div>
                                 </div>
                                 <div className="flex gap-2 pt-2">
                                     <Link
-                                        href={launchUrl}
+                                        href={launchUrl as any}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="flex-1 bg-emerald-50 text-emerald-600 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-100 transition-all flex items-center justify-center gap-2"
+                                        className="flex-1 bg-emerald-50 text-emerald-600 mx-2 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-100 transition-all flex items-center justify-center gap-2"
                                     >
-                                        <Play size={12} /> Launch Quiz
+                                        <Play size={12} /> {t('launch')}
                                     </Link>
-                                    <div className="p-3 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 rounded-xl hover:text-slate-900 dark:hover:text-white transition-colors">
-                                        <ChevronRight size={20} />
-                                    </div>
                                 </div>
-                            </Link>
+                            </div>
                         </div>
                     );
                 })}
@@ -142,13 +146,13 @@ export default function MyQuizzesPage() {
                 {quizzes.length === 0 && (
                     <div className="col-span-full py-24 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] flex flex-col items-center justify-center text-slate-400 text-center px-6 transition-colors">
                         <Gamepad2 size={64} className="mb-4 opacity-10" />
-                        <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase mb-2">No Quizzes Yet</h3>
-                        <p className="max-w-xs font-medium italic mb-8">You haven't created any challenges yet. To start, click on "New Quiz".</p>
+                        <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase mb-2">{t('noQuizzes')}</h3>
+                        <p className="max-w-xs font-medium italic mb-8">{t('noQuizzesSubtitle')}</p>
                         <Link
                             href="/dashboard/create"
                             className="text-indigo-600 dark:text-indigo-400 font-bold uppercase text-xs tracking-widest border-2 border-indigo-100 dark:border-indigo-900/50 px-8 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all"
                         >
-                            Start Now
+                            {t('startNow')}
                         </Link>
                     </div>
                 )}
@@ -165,21 +169,23 @@ export default function MyQuizzesPage() {
                                 <AlertCircle size={32} />
                             </div>
                             <div className="space-y-2">
-                                <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">Delete Quiz?</h3>
-                                <p className="text-slate-500 dark:text-slate-400 font-medium transition-colors">Are you sure you want to delete <span className="text-slate-900 dark:text-white font-black italic transition-colors">"{deleteModal.quizTitle}"</span>? This action cannot be undone.</p>
+                                <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">{t('deleteTitle')}</h3>
+                                <p className="text-slate-500 dark:text-slate-400 font-medium transition-colors">
+                                    {t('deleteConfirm', { title: deleteModal.quizTitle })}
+                                </p>
                             </div>
                             <div className="flex gap-4 pt-2">
                                 <button
                                     onClick={() => setDeleteModal({ isOpen: false, quizId: null, quizTitle: '' })}
                                     className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
                                 >
-                                    No, Cancel
+                                    {t('cancel')}
                                 </button>
                                 <button
                                     onClick={handleDelete}
                                     className="flex-1 bg-red-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-red-700 transition-all flex items-center justify-center gap-2"
                                 >
-                                    Yes, Delete
+                                    {t('confirmDelete')}
                                 </button>
                             </div>
                         </div>

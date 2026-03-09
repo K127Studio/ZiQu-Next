@@ -3,10 +3,14 @@
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "./ThemeProvider";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+import { NextIntlClientProvider } from 'next-intl';
+
+export function Providers({ children, locale, messages }: { children: React.ReactNode; locale: string, messages: any }) {
     return (
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-            <SessionProvider>{children}</SessionProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                <SessionProvider>{children}</SessionProvider>
+            </ThemeProvider>
+        </NextIntlClientProvider>
     );
 }

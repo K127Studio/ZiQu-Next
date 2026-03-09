@@ -1,5 +1,6 @@
 import { Player } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 interface PlayerListProps {
     players: Player[];
@@ -7,6 +8,9 @@ interface PlayerListProps {
 }
 
 export function PlayerList({ players, className }: PlayerListProps) {
+    const tHost = useTranslations('Host');
+    const tCommon = useTranslations('Common');
+
     return (
         <div className={cn("grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6", className)}>
             {players.map((player) => (
@@ -21,7 +25,7 @@ export function PlayerList({ players, className }: PlayerListProps) {
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-[10px] py-0.5 text-center font-bold">
-                            {player.score} PTS
+                            {player.score} {tCommon('points')}
                         </div>
                     </div>
                     <span className="font-bold text-lg text-white drop-shadow-md truncate max-w-full">
@@ -31,7 +35,7 @@ export function PlayerList({ players, className }: PlayerListProps) {
             ))}
             {players.length === 0 && (
                 <div className="col-span-full py-12 text-center text-white/60 italic text-xl">
-                    Waiting for players...
+                    {tHost('waitingPlayers')}...
                 </div>
             )}
         </div>

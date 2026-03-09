@@ -1,0 +1,209 @@
+{
+  "Landing": {
+    "brandSubtitle": "次世代のインタラクティブ体験",
+    "features": {
+      "ultraFast": {
+        "title": "超高速",
+        "desc": "Socketによるリアルタイムなエンゲージメントと遅延ゼロの体験。"
+      },
+      "easySetup": {
+        "title": "かんたん設定",
+        "desc": "2分以内に最初のクイズを作成して開始できます。"
+      },
+      "interactive": {
+        "title": "インタラクティブ",
+        "desc": "オーディエンスを飽きさせないモダンなUIデザイン。"
+      }
+    },
+    "footer": "© 2026 ZiQu - 高度なインタラクティブクイズプラットフォーム"
+  },
+  "Home": {
+    "title": "革新的なクイズプラットフォーム",
+    "subtitle": "インタラクティブなチャレンジで視聴者を魅了しましょう",
+    "getStarted": "今すぐ開始",
+    "login": "ログイン"
+  },
+  "Common": {
+    "save": "保存",
+    "saving": "保存中...",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "edit": "編集",
+    "loading": "読み込み中...",
+    "search": "検索",
+    "noResults": "結果が見つかりません",
+    "error": "エラーが発生しました",
+    "errorDeletion": "削除中にエラーが発生しました",
+    "errorConnection": "接続エラー",
+    "points": "PT"
+  },
+  "Dashboard": {
+    "title": "ダッシュボード",
+    "welcome": "{name}さん、ようこそ",
+    "subtitle": "今日のクイズの状況はこちらです",
+    "createBtn": "新しいクイズを作成",
+    "stats": {
+      "myQuizzes": "マイ・クイズ",
+      "players": "合計プレイヤー",
+      "bestScore": "ベストスコア"
+    },
+    "hostInfo": "ホスト情報",
+    "businessName": "会社名",
+    "contactEmail": "連絡先メールアドレス",
+    "phone": "電話番号",
+    "subscription": "サブスクリプション",
+    "standardPlan": "スタンダードプラン",
+    "renewal": "更新",
+    "superuser": {
+      "title": "スーパーユーザーダッシュボード",
+      "subtitle": "グローバルシステム管理",
+      "hosts": "クイズホスト",
+      "quizzes": "合計クイズ数",
+      "participants": "参加者"
+    }
+  },
+  "Settings": {
+    "title": "設定",
+    "subtitle": "ホストプロフィールとビジネス情報を管理します",
+    "saveBtn": "変更を保存",
+    "saved": "保存しました！",
+    "publicProfile": "公開プロフィール",
+    "businessName": "会社名",
+    "contactPhone": "電話番号",
+    "phonePlaceholder": "+39 123 456 7890",
+    "language": {
+      "title": "アプリの言語",
+      "subtitle": "ダッシュボードの優先言語を選択してください"
+    },
+    "branding": {
+      "title": "ブランディングアセット",
+      "subtitle": "プラットフォーム上でのブランドの表示方法をカスタマイズします",
+      "logo": "会社ロゴ",
+      "logoHint": "正方形、透明PNG (512x512px)",
+      "banner": "プロフィールバナー",
+      "bannerHint": "横長、16:9推奨 (最小 1920x400px)",
+      "upload": "アップロード",
+      "change": "変更"
+    }
+  },
+  "Quizzes": {
+    "title": "マイ・クイズ",
+    "subtitle": "チャレンジライブラリを管理します",
+    "newQuiz": "新規クイズ",
+    "questions": "質問",
+    "launch": "クイズを開始",
+    "noQuizzes": "クイズがまだありません",
+    "noQuizzesSubtitle": "まだチャレンジを作成していません。「新規クイズ」をクリックして開始してください。",
+    "startNow": "今すぐ開始",
+    "deleteTitle": "クイズを削除しますか？",
+    "deleteConfirm": "\"{title}\"を削除してもよろしいですか？この操作は取り消せません。",
+    "cancel": "いいえ、キャンセル",
+    "confirmDelete": "はい、削除します",
+    "quizNotFound": "クイズが見つかりません"
+  },
+  "Login": {
+    "title": "ログイン",
+    "subtitle": "ダッシュボードにログイン",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "loginBtn": "ログイン",
+    "loggingIn": "ログイン中...",
+    "invalidCredentials": "認証情報が無効です",
+    "errorOccurred": "エラーが発生しました",
+    "emailPlaceholder": "admin@ziqu.com",
+    "passwordPlaceholder": "••••••••"
+  },
+  "Join": {
+    "title": "チャレンジに参加",
+    "subtitle": "クイズに参加",
+    "platform": "ZiQu インタラクティブ・プラットフォーム",
+    "nickname": "ニックネームを選択",
+    "placeholder": "例：Gamer99",
+    "avatar": "アバターを選択",
+    "joinBtn": "今すぐ参加",
+    "waiting": "ホストを待っています...",
+    "answerSent": "回答送信済み！",
+    "stayTuned": "そのままお待ちください...",
+    "correct": "正解！",
+    "wrong": "不正解！",
+    "timeExpired": "タイムアップ！",
+    "correctAnswerWas": "正解は：",
+    "totalScore": "合計スコア",
+    "setRecord": "あなたが記録を更新しました！",
+    "waitNext": "次をお待ちください...",
+    "exit": "試合終了",
+    "youAreIn": "参加完了！"
+  },
+  "Host": {
+    "hostedBy": "ホスト：",
+    "waitingPlayers": "プレイヤーを待機中",
+    "join": "参加",
+    "scanToEnter": "スマートフォンでスキャンしてチャレンジに参加",
+    "players": "プレイヤー",
+    "startQuiz": "クイズ開始",
+    "question": "問題",
+    "of": "/",
+    "topScore": "トップスコア",
+    "haveAnswered": "人が回答済み",
+    "nextQuestion": "次の問題へ",
+    "finalRankings": "最終ランキング",
+    "championship": "ZiQu チャンピオンシップ",
+    "newRecord": "新記録達成！",
+    "backToLobby": "ロビーに戻る",
+    "pause": "一時停止",
+    "resume": "再開",
+    "pauseTitle": "ドリンクタイムです！",
+    "pauseSubtitle": "ちょっと休憩中... すぐに戻ります！",
+    "terminateGame": "ゲームを終了する",
+    "terminateConfirm": "本当にゲームを終了しますか？最終順位が表示されます。"
+  },
+  "Sidebar": {
+    "dashboard": "ダッシュボード",
+    "create": "クイズ作成",
+    "quizzes": "マイ・クイズ",
+    "settings": "設定",
+    "logout": "ログアウト",
+    "planLine": "現在のプラン",
+    "theme": "テーマ",
+    "quizHost": "クイズホスト"
+  },
+  "QuizForm": {
+    "createTitle": "新規クイズ作成",
+    "editTitle": "クイズ編集",
+    "configure": "チャレンジを設定する",
+    "save": "クイズを保存",
+    "saving": "保存中...",
+    "cancel": "キャンセル",
+    "generalDetails": "一般設定",
+    "quizTitle": "クイズのタイトル",
+    "titlePlaceholder": "例：ビールクイズ",
+    "questionDuration": "質問時間 (秒)",
+    "durationPlaceholder": "例: 60",
+    "quizBanner": "クイズバナー",
+    "uploadBanner": "バナーをアップロード",
+    "questions": "質問",
+    "addQuestion": "質問を追加",
+    "questionPlaceholder": "ここに質問を入力してください...",
+    "questionType": "質問のタイプ",
+    "textOnly": "テキストのみ",
+    "withImage": "画像付き",
+    "pressure": "プレッシャー",
+    "uploadQuestionImage": "質問画像をアップロード",
+    "scoringMode": "スコアモード",
+    "scoringTypes": {
+      "SINGLE": "シンプル（正解1つ）",
+      "SEMI": "変動スコア（0-25-50-75-100）",
+      "PENALTY": "ペナルティあり（-25）"
+    },
+    "answers": "回答",
+    "addAnswer": "回答を追加",
+    "answerPlaceholder": "回答",
+    "noQuestions": "質問が追加されていません。上のボタンをクリックして開始してください！",
+    "errors": {
+      "titleRequired": "タイトルを入力してください",
+      "questionRequired": "少なくとも1つの質問を追加してください",
+      "saveError": "保存中にエラーが発生しました",
+      "connectionError": "接続エラー"
+    }
+  }
+}

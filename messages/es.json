@@ -1,0 +1,209 @@
+{
+  "Landing": {
+    "brandSubtitle": "Experiencia Interactiva de Nueva Generación",
+    "features": {
+      "ultraFast": {
+        "title": "Ultra Rápido",
+        "desc": "Impulsado por Sockets para una interacción en tiempo real y latencia cero."
+      },
+      "easySetup": {
+        "title": "Configuración Fácil",
+        "desc": "Crea y lanza tu primer quiz en menos de 2 minutos."
+      },
+      "interactive": {
+        "title": "Interactivo",
+        "desc": "UI moderna diseñada para mantener a tu audiencia enganchada y emocionada."
+      }
+    },
+    "footer": "© 2026 ZiQu - Plataforma de Quiz Interactiva Avanzada"
+  },
+  "Home": {
+    "title": "Plataforma de Cuestionarios Innovadora",
+    "subtitle": "Atrae a tu audiencia con desafíos interactivos",
+    "getStarted": "Empezar Ahora",
+    "login": "Iniciar Sesión"
+  },
+  "Common": {
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "loading": "Cargando...",
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "error": "Ocurrió un error",
+    "errorDeletion": "Error al eliminar",
+    "errorConnection": "Error de conexión",
+    "points": "PT"
+  },
+  "Dashboard": {
+    "title": "Panel de Control",
+    "welcome": "Bienvenido, {name}",
+    "subtitle": "Esto es lo que está pasando con tus cuestionarios hoy",
+    "createBtn": "Crear Nuevo Cuestionario",
+    "stats": {
+      "myQuizzes": "Mis Cuestionarios",
+      "players": "Jugadores Totales",
+      "bestScore": "Mejor Puntuación"
+    },
+    "hostInfo": "Información del Anfitrión",
+    "businessName": "Nombre de la Empresa",
+    "contactEmail": "Correo de Contacto",
+    "phone": "Teléfono",
+    "subscription": "Suscripción",
+    "standardPlan": "Plan Estándar",
+    "renewal": "Renovación",
+    "superuser": {
+      "title": "Panel de Superusuario",
+      "subtitle": "Gestión global del sistema",
+      "hosts": "Anfitriones de Quiz",
+      "quizzes": "Cuestionarios Totales",
+      "participants": "Participantes"
+    }
+  },
+  "Settings": {
+    "title": "Configuración",
+    "subtitle": "Gestiona tu perfil de anfitrión e información comercial",
+    "saveBtn": "Guardar Cambios",
+    "saved": "¡Guardado!",
+    "publicProfile": "Perfil Público",
+    "businessName": "Nombre de la Empresa",
+    "contactPhone": "Teléfono de Contacto",
+    "phonePlaceholder": "+39 123 456 7890",
+    "language": {
+      "title": "Idioma de la Aplicación",
+      "subtitle": "Elige tu idioma preferido para el panel de control"
+    },
+    "branding": {
+      "title": "Recursos de Marca",
+      "subtitle": "Personaliza cómo aparece tu marca en la plataforma",
+      "logo": "Logo de la Empresa",
+      "logoHint": "Cuadrado, PNG transparente (512x512px)",
+      "banner": "Banner del Perfil",
+      "bannerHint": "Horizontal, recomendado 16:9 (mín. 1920x400px)",
+      "upload": "Subir",
+      "change": "Cambiar"
+    }
+  },
+  "Quizzes": {
+    "title": "Mis Cuestionarios",
+    "subtitle": "Gestiona tu biblioteca de desafíos",
+    "newQuiz": "Nuevo Cuestionario",
+    "questions": "Preguntas",
+    "launch": "Lanzar Cuestionario",
+    "noQuizzes": "Aún no hay Cuestionarios",
+    "quizNotFound": "Cuestionario no encontrado",
+    "noQuizzesSubtitle": "Aún no has creado ningún desafío. Para empezar, haz clic en \"Nuevo Cuestionario\".",
+    "startNow": "Empezar Ahora",
+    "deleteTitle": "¿Eliminar Cuestionario?",
+    "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{title}\"? Esta acción no se puede deshacer.",
+    "cancel": "No, Cancelar",
+    "confirmDelete": "Sí, Eliminar"
+  },
+  "Login": {
+    "title": "Iniciar Sesión",
+    "subtitle": "Inicia sesión en tu panel",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "loginBtn": "Iniciar Sesión",
+    "loggingIn": "Iniciando sesión...",
+    "invalidCredentials": "Credenciales no válidas",
+    "errorOccurred": "Ocurrió un error",
+    "emailPlaceholder": "admin@ziqu.com",
+    "passwordPlaceholder": "••••••••"
+  },
+  "Join": {
+    "title": "Únete al Desafío",
+    "subtitle": "Únete al Cuestionario",
+    "platform": "Plataforma Interactiva ZiQu",
+    "nickname": "Elige tu apodo",
+    "placeholder": "ej.: Gamer99",
+    "avatar": "Elige tu Avatar",
+    "joinBtn": "Unirse Ahora",
+    "waiting": "Esperando al Anfitrión...",
+    "answerSent": "¡Respuesta Enviada!",
+    "stayTuned": "Mantente sintonizado...",
+    "correct": "¡Correcto!",
+    "wrong": "¡Incorrecto!",
+    "timeExpired": "¡Tiempo Agotado!",
+    "correctAnswerWas": "La respuesta correcta era:",
+    "totalScore": "Tu Puntuación Total",
+    "setRecord": "¡ESTABLECISTE EL RÉCORD!",
+    "waitNext": "Espera la siguiente...",
+    "exit": "Partida Terminada",
+    "youAreIn": "¡Estás dentro!"
+  },
+  "Host": {
+    "hostedBy": "Organizado por",
+    "waitingPlayers": "Esperando Jugadores",
+    "join": "Unirse",
+    "scanToEnter": "Escanea con tu smartphone para entrar al desafío",
+    "players": "Jugadores",
+    "startQuiz": "Empezar Cuestionario",
+    "question": "Pregunta",
+    "of": "de",
+    "topScore": "MÁXIMA PUNTUACIÓN",
+    "haveAnswered": "HAN RESPONDIDO",
+    "nextQuestion": "Siguiente Pregunta",
+    "finalRankings": "Clasificaciones Finales",
+    "championship": "Campeonato ZiQu",
+    "newRecord": "¡NUEVO RÉCORD!",
+    "backToLobby": "Volver al Lobby",
+    "pause": "Pausa",
+    "resume": "Reanudar",
+    "pauseTitle": "¡ES HORA DE UNA BEBIDA!",
+    "pauseSubtitle": "Tomando un pequeño descanso... ¡volveremos en un momento!",
+    "terminateGame": "Terminar Juego",
+    "terminateConfirm": "¿Estás seguro de que quieres terminar el juego? Si lo haces, se mostrará la clasificación final."
+  },
+  "Sidebar": {
+    "dashboard": "Panel de Control",
+    "create": "Crear Quiz",
+    "quizzes": "Mis Cuestionarios",
+    "settings": "Configuración",
+    "logout": "Cerrar Sesión",
+    "planLine": "Tu plan actual",
+    "theme": "Tema",
+    "quizHost": "Anfitrión del Quiz"
+  },
+  "QuizForm": {
+    "createTitle": "Crear Nuevo Quiz",
+    "editTitle": "Editar Quiz",
+    "configure": "Configura tus desafíos",
+    "save": "Guardar Quiz",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "generalDetails": "Detalles Generales",
+    "quizTitle": "Título del Quiz",
+    "titlePlaceholder": "ej.: Quiz de Cerveza",
+    "questionDuration": "Duración de la Pregunta (seg)",
+    "durationPlaceholder": "ej.: 60",
+    "quizBanner": "Banner del Quiz",
+    "uploadBanner": "Subir Banner",
+    "questions": "Preguntas",
+    "addQuestion": "Añadir Pregunta",
+    "questionPlaceholder": "Escribe tu pregunta aquí...",
+    "questionType": "Tipo de Pregunta",
+    "textOnly": "Solo Texto",
+    "withImage": "Con Imagen",
+    "pressure": "Pressure",
+    "uploadQuestionImage": "Subir Imagen de Pregunta",
+    "scoringMode": "Modo de Puntuación",
+    "scoringTypes": {
+      "SINGLE": "Simple (Una correcta)",
+      "SEMI": "Puntuaciones Variables (0-25-50-75-100)",
+      "PENALTY": "Penalización por Error (-25)"
+    },
+    "answers": "Respuestas",
+    "addAnswer": "Añadir Respuesta",
+    "answerPlaceholder": "Respuesta",
+    "noQuestions": "No se han añadido preguntas. ¡Empieza haciendo clic en el botón de arriba!",
+    "errors": {
+      "titleRequired": "Por favor, introduce un título",
+      "questionRequired": "Añade al menos una pregunta",
+      "saveError": "Error al guardar",
+      "connectionError": "Error de conexión"
+    }
+  }
+}

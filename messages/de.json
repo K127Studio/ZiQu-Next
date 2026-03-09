@@ -1,0 +1,209 @@
+{
+  "Landing": {
+    "brandSubtitle": "Interaktive Erfahrung der nächsten Generation",
+    "features": {
+      "ultraFast": {
+        "title": "Ultraschnell",
+        "desc": "Unterstützt durch Sockets für Echtzeit-Engagement und null Latenz."
+      },
+      "easySetup": {
+        "title": "Einfache Einrichtung",
+        "desc": "Erstellen und starten Sie Ihr erstes Quiz in weniger als 2 Minuten."
+      },
+      "interactive": {
+        "title": "Interaktiv",
+        "desc": "Moderne Benutzeroberfläche, die Ihr Publikum begeistert."
+      }
+    },
+    "footer": "© 2026 ZiQu - Fortgeschrittene interaktive Quiz-Plattform"
+  },
+  "Home": {
+    "title": "Innovative Quiz-Plattform",
+    "subtitle": "Begeistern Sie Ihr Publikum mit interaktiven Challenges",
+    "getStarted": "Jetzt starten",
+    "login": "Anmelden"
+  },
+  "Common": {
+    "save": "Speichern",
+    "saving": "Speichern...",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "loading": "Laden...",
+    "search": "Suchen",
+    "noResults": "Keine Ergebnisse gefunden",
+    "error": "Ein Fehler ist aufgetreten",
+    "errorDeletion": "Fehler beim Löschen",
+    "errorConnection": "Verbindungsfehler",
+    "points": "PKT"
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Willkommen, {name}",
+    "subtitle": "Hier ist der aktuelle Stand Ihrer Quiz heute",
+    "createBtn": "Neues Quiz erstellen",
+    "stats": {
+      "myQuizzes": "Meine Quiz",
+      "players": "Spieler insgesamt",
+      "bestScore": "Höchstpunktzahl"
+    },
+    "hostInfo": "Host-Informationen",
+    "businessName": "Unternehmensname",
+    "contactEmail": "Kontakt-E-Mail",
+    "phone": "Telefon",
+    "subscription": "Abonnement",
+    "standardPlan": "Standard-Plan",
+    "renewal": "Verlängerung",
+    "superuser": {
+      "title": "Superuser Dashboard",
+      "subtitle": "Globale Systemverwaltung",
+      "hosts": "Quiz-Hosts",
+      "quizzes": "Quiz insgesamt",
+      "participants": "Teilnehmer"
+    }
+  },
+  "Settings": {
+    "title": "Einstellungen",
+    "subtitle": "Verwalten Sie Ihr Host-Profil und Ihre Geschäftsinformationen",
+    "saveBtn": "Änderungen speichern",
+    "saved": "Gespeichert!",
+    "publicProfile": "Öffentliches Profil",
+    "businessName": "Unternehmensname",
+    "contactPhone": "Kontakttelefon",
+    "phonePlaceholder": "+39 123 456 7890",
+    "language": {
+      "title": "App-Sprache",
+      "subtitle": "Wählen Sie Ihre bevorzugte Sprache für das Dashboard"
+    },
+    "branding": {
+      "title": "Branding-Assets",
+      "subtitle": "Anpassen, wie Ihre Marke auf der Plattform erscheint",
+      "logo": "Unternehmenslogo",
+      "logoHint": "Quadratisch, transparentes PNG (512x512px)",
+      "banner": "Profil-Banner",
+      "bannerHint": "Landschaft, 16:9 empfohlen (min 1920x400px)",
+      "upload": "Hochladen",
+      "change": "Ändern"
+    }
+  },
+  "Quizzes": {
+    "title": "Meine Quiz",
+    "subtitle": "Verwalten Sie Ihre Challenge-Bibliothek",
+    "newQuiz": "Neues Quiz",
+    "questions": "Fragen",
+    "launch": "Quiz starten",
+    "noQuizzes": "Noch keine Quiz",
+    "noQuizzesSubtitle": "Sie haben noch keine Challenges erstellt. Klicken Sie auf \"Neues Quiz\", um zu beginnen.",
+    "startNow": "Jetzt starten",
+    "deleteTitle": "Quiz löschen?",
+    "deleteConfirm": "Sind Sie sicher, dass Sie \"{title}\" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "cancel": "Nein, Abbrechen",
+    "confirmDelete": "Ja, Löschen",
+    "quizNotFound": "Quiz nicht gefunden"
+  },
+  "Login": {
+    "title": "Anmelden",
+    "subtitle": "Melden Sie sich in Ihrem Dashboard an",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "loginBtn": "Anmelden",
+    "loggingIn": "Anmeldung läuft...",
+    "invalidCredentials": "Ungültige Zugangsdaten",
+    "errorOccurred": "Ein Fehler ist aufgetreten",
+    "emailPlaceholder": "admin@ziqu.com",
+    "passwordPlaceholder": "••••••••"
+  },
+  "Join": {
+    "title": "Tritt der Challenge bei",
+    "subtitle": "Tritt dem Quiz bei",
+    "platform": "ZiQu Interaktive Plattform",
+    "nickname": "Wähle deinen Spitznamen",
+    "placeholder": "z.B.: Gamer99",
+    "avatar": "Wähle deinen Avatar",
+    "joinBtn": "Jetzt beitreten",
+    "waiting": "Warten auf den Host...",
+    "answerSent": "Antwort gesendet!",
+    "stayTuned": "Bleib dran...",
+    "correct": "Richtig!",
+    "wrong": "Falsch!",
+    "timeExpired": "Zeit abgelaufen!",
+    "correctAnswerWas": "Die richtige Antwort war:",
+    "totalScore": "Deine Gesamtpunktzahl",
+    "setRecord": "DU HAST DEN REKORD AUFGESTELLT!",
+    "waitNext": "Warte auf die nächste...",
+    "exit": "Spiel Beendet",
+    "youAreIn": "Du bist dabei!"
+  },
+  "Host": {
+    "hostedBy": "Hostet von",
+    "waitingPlayers": "Warten auf Spieler",
+    "join": "Beitreten",
+    "scanToEnter": "Scannen Sie mit Ihrem Smartphone, um an der Challenge teilzunehmen",
+    "players": "Spieler",
+    "startQuiz": "Quiz starten",
+    "question": "Frage",
+    "of": "von",
+    "topScore": "REKORD",
+    "haveAnswered": "HABEN GEANTWORTET",
+    "nextQuestion": "Nächste Frage",
+    "finalRankings": "Endrangliste",
+    "championship": "ZiQu-Meisterschaft",
+    "newRecord": "NEUER REKORD!",
+    "backToLobby": "Zurück zur Lobby",
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "pauseTitle": "ZEIT FÜR EINEN DRINK!",
+    "pauseSubtitle": "Wir machen eine kurze Pause... wir sind gleich wieder da!",
+    "terminateGame": "Spiel beenden",
+    "terminateConfirm": "Sind Sie sicher, dass Sie das Spiel beenden wollen? Die endgültige Rangliste wird angezeigt."
+  },
+  "Sidebar": {
+    "dashboard": "Dashboard",
+    "create": "Quiz erstellen",
+    "quizzes": "Meine Quiz",
+    "settings": "Einstellungen",
+    "logout": "Abmelden",
+    "planLine": "Ihr aktueller Plan",
+    "theme": "Thema",
+    "quizHost": "Quiz-Host"
+  },
+  "QuizForm": {
+    "createTitle": "Neues Quiz Erstellen",
+    "editTitle": "Quiz Bearbeiten",
+    "configure": "Konfigurieren Sie Ihre Herausforderungen",
+    "save": "Quiz Speichern",
+    "saving": "Speichern...",
+    "cancel": "Abbrechen",
+    "generalDetails": "Allgemeine Details",
+    "quizTitle": "Quiz-Titel",
+    "titlePlaceholder": "z.B.: Bier-Quiz",
+    "questionDuration": "Frage-Dauer (sek)",
+    "durationPlaceholder": "z.B.: 60",
+    "quizBanner": "Quiz-Banner",
+    "uploadBanner": "Banner Hochladen",
+    "questions": "Fragen",
+    "addQuestion": "Frage Hinzufügen",
+    "questionPlaceholder": "Schreiben Sie Ihre Frage hier...",
+    "questionType": "Fragetyp",
+    "textOnly": "Nur Text",
+    "withImage": "Mit Bild",
+    "pressure": "Pressure",
+    "uploadQuestionImage": "Fragenbild Hochladen",
+    "scoringMode": "Punktemodus",
+    "scoringTypes": {
+      "SINGLE": "Einfach (Eine richtig)",
+      "SEMI": "Variable Punktzahlen (0-25-50-75-100)",
+      "PENALTY": "Fehlerabzug (-25)"
+    },
+    "answers": "Antworten",
+    "addAnswer": "Antwort Hinzufügen",
+    "answerPlaceholder": "Antwort",
+    "noQuestions": "Keine Fragen hinzugefügt. Beginnen Sie mit einem Klick auf die Schaltfläche oben!",
+    "errors": {
+      "titleRequired": "Bitte geben Sie einen Titel ein",
+      "questionRequired": "Fügen Sie mindestens eine Frage hinzu",
+      "saveError": "Fehler beim Speichern",
+      "connectionError": "Verbindungsfehler"
+    }
+  }
+}

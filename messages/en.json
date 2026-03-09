@@ -1,0 +1,209 @@
+{
+  "Landing": {
+    "brandSubtitle": "Next Generation Interactive Experience",
+    "features": {
+      "ultraFast": {
+        "title": "Ultra Fast",
+        "desc": "Powered by Sockets for real-time engagement and zero latency."
+      },
+      "easySetup": {
+        "title": "Easy Setup",
+        "desc": "Create and launch your first quiz in less than 2 minutes."
+      },
+      "interactive": {
+        "title": "Interactive",
+        "desc": "Modern UI designed to keep your audience hooked and excited."
+      }
+    },
+    "footer": "© 2026 ZiQu - Advanced Interactive Quiz Platform"
+  },
+  "Home": {
+    "title": "Innovative Quiz Platform",
+    "subtitle": "Engage your audience with interactive challenges",
+    "getStarted": "Get Started",
+    "login": "Login"
+  },
+  "Common": {
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "search": "Search",
+    "noResults": "No results found",
+    "error": "An error occurred",
+    "errorDeletion": "Error during deletion",
+    "errorConnection": "Connection error",
+    "points": "PTS"
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
+    "subtitle": "Here's what's happening with your quizzes today",
+    "createBtn": "Create New Quiz",
+    "stats": {
+      "myQuizzes": "My Quizzes",
+      "players": "Total Players",
+      "bestScore": "Best Score"
+    },
+    "hostInfo": "Host Information",
+    "businessName": "Business Name",
+    "contactEmail": "Contact Email",
+    "phone": "Phone",
+    "subscription": "Subscription",
+    "standardPlan": "Standard Plan",
+    "renewal": "Renewal",
+    "superuser": {
+      "title": "Superuser Dashboard",
+      "subtitle": "Global system management",
+      "hosts": "Quiz Hosts",
+      "quizzes": "Total Quizzes",
+      "participants": "Participants"
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "subtitle": "Manage your host profile and business information",
+    "saveBtn": "Save Changes",
+    "saved": "Saved!",
+    "publicProfile": "Public Profile",
+    "businessName": "Business Name",
+    "contactPhone": "Contact Phone",
+    "phonePlaceholder": "+39 123 456 7890",
+    "language": {
+      "title": "Application Language",
+      "subtitle": "Choose your preferred language for the dashboard"
+    },
+    "branding": {
+      "title": "Branding Assets",
+      "subtitle": "Customize how your brand appears across the platform",
+      "logo": "Business Logo",
+      "logoHint": "Square, transparent PNG (512x512px)",
+      "banner": "Profile Banner",
+      "bannerHint": "Landscape, 16:9 recommended (min 1920x400px)",
+      "upload": "Upload",
+      "change": "Change"
+    }
+  },
+  "Quizzes": {
+    "title": "My Quizzes",
+    "subtitle": "Manage your challenge library",
+    "newQuiz": "New Quiz",
+    "questions": "Questions",
+    "launch": "Launch Quiz",
+    "noQuizzes": "No Quizzes Yet",
+    "noQuizzesSubtitle": "You haven't created any challenges yet. To start, click on \"New Quiz\".",
+    "startNow": "Start Now",
+    "deleteTitle": "Delete Quiz?",
+    "deleteConfirm": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+    "cancel": "No, Cancel",
+    "confirmDelete": "Yes, Delete",
+    "quizNotFound": "Quiz not found"
+  },
+  "Login": {
+    "title": "Login",
+    "subtitle": "Log in to your dashboard",
+    "email": "Email",
+    "password": "Password",
+    "loginBtn": "Login",
+    "loggingIn": "Logging in...",
+    "invalidCredentials": "Invalid credentials",
+    "errorOccurred": "An error occurred",
+    "emailPlaceholder": "admin@ziqu.com",
+    "passwordPlaceholder": "••••••••"
+  },
+  "Join": {
+    "title": "Join the Challenge",
+    "subtitle": "Join the Quiz",
+    "platform": "ZiQu Interactive Platform",
+    "nickname": "Choose your nickname",
+    "placeholder": "e.g.: Gamer99",
+    "avatar": "Choose your Avatar",
+    "joinBtn": "Join Now",
+    "waiting": "Waiting for Host...",
+    "answerSent": "Answer Sent!",
+    "stayTuned": "Stay tuned...",
+    "correct": "Correct!",
+    "wrong": "Wrong!",
+    "timeExpired": "Time Expired!",
+    "correctAnswerWas": "The correct answer was:",
+    "totalScore": "Your Total Score",
+    "setRecord": "YOU SET THE RECORD!",
+    "waitNext": "Wait for the next one...",
+    "exit": "Match Ended",
+    "youAreIn": "You're in!"
+  },
+  "Host": {
+    "hostedBy": "Hosted by",
+    "waitingPlayers": "Waiting Players",
+    "join": "Join",
+    "scanToEnter": "Scan with your smartphone to enter the challenge",
+    "players": "Players",
+    "startQuiz": "Start Quiz",
+    "question": "Question",
+    "of": "of",
+    "topScore": "TOP SCORE",
+    "haveAnswered": "HAVE ANSWERED",
+    "nextQuestion": "Next Question",
+    "finalRankings": "Final Rankings",
+    "championship": "ZiQu Championship",
+    "newRecord": "NEW RECORD!",
+    "backToLobby": "Back to Lobby",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseTitle": "IT'S TIME FOR A DRINK!",
+    "pauseSubtitle": "Taking a quick break... we'll be back in a moment!",
+    "terminateGame": "Terminate Game",
+    "terminateConfirm": "Are you sure you want to end the game? Final rankings will be shown."
+  },
+  "Sidebar": {
+    "dashboard": "Dashboard",
+    "create": "Create Quiz",
+    "quizzes": "My Quizzes",
+    "settings": "Settings",
+    "logout": "Logout",
+    "planLine": "Your current plan",
+    "theme": "Theme",
+    "quizHost": "Quiz Host"
+  },
+  "QuizForm": {
+    "createTitle": "Create New Quiz",
+    "editTitle": "Edit Quiz",
+    "configure": "Configure your challenges",
+    "save": "Save Quiz",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "generalDetails": "General Details",
+    "quizTitle": "Quiz Title",
+    "titlePlaceholder": "e.g.: Beer Quiz",
+    "questionDuration": "Question Duration (sec)",
+    "durationPlaceholder": "e.g.: 60",
+    "quizBanner": "Quiz Banner",
+    "uploadBanner": "Upload Banner",
+    "questions": "Questions",
+    "addQuestion": "Add Question",
+    "questionPlaceholder": "Write your question here...",
+    "questionType": "Question Type",
+    "textOnly": "Text Only",
+    "withImage": "With Image",
+    "pressure": "Pressure",
+    "uploadQuestionImage": "Upload Question Image",
+    "scoringMode": "Scoring Mode",
+    "scoringTypes": {
+      "SINGLE": "Simple (One correct)",
+      "SEMI": "Variable Scores (0-25-50-75-100)",
+      "PENALTY": "Wrong Penalty (-25)"
+    },
+    "answers": "Answers",
+    "addAnswer": "Add Answer",
+    "answerPlaceholder": "Answer",
+    "noQuestions": "No questions added. Start by clicking the button above!",
+    "errors": {
+      "titleRequired": "Please enter a title",
+      "questionRequired": "Add at least one question",
+      "saveError": "Error during save",
+      "connectionError": "Connection error"
+    }
+  }
+}
