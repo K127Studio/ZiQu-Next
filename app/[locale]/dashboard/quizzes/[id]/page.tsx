@@ -43,6 +43,7 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
                 id: quiz.id,
                 title: quiz.title,
                 bannerImage: quiz.bannerImage || '',
+                questionDuration: quiz.questionDuration || 60,
                 questions: quiz.questions
             }}
         />
