@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 interface JoinPageProps {
     params: Promise<{
         locale: string;
-        storeName: string;
+        hostName: string;
         quizName: string;
     }>;
 }
@@ -27,7 +27,7 @@ interface JoinPageProps {
 type LocalState = 'JOIN' | 'WAITING' | 'PLAYING' | 'RESULTS';
 
 export default function JoinPage({ params }: JoinPageProps) {
-    const { locale, storeName, quizName } = use(params);
+    const { locale, hostName, quizName } = use(params);
     const router = useRouter();
     const t = useTranslations('Join');
     const tCommon = useTranslations('Common');
@@ -59,7 +59,7 @@ export default function JoinPage({ params }: JoinPageProps) {
     const [loading, setLoading] = useState(true);
     const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    const channelName = `quiz-${storeName}-${quizName}`;
+    const channelName = `quiz-${hostName}-${quizName}`;
 
     // 1. Join Quiz
     const handleJoin = async () => {
@@ -69,7 +69,7 @@ export default function JoinPage({ params }: JoinPageProps) {
         const response = await fetch('/api/join', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, avatar, id, storeName, quizName }),
+            body: JSON.stringify({ name, avatar, id, hostName, quizName }),
         });
 
         if (response.ok) {
@@ -87,19 +87,10 @@ export default function JoinPage({ params }: JoinPageProps) {
 
     // 1.5 Fetch Quiz Metadata
     useEffect(() => {
-        const urlId = new URLSearchParams(window.location.search).get('id');
-
-        fetch(`/api/quiz/public?storeName=${storeName}&quizName=${quizName}`)
+        fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}`)
             .then(res => res.json())
             .then(data => {
                 if (data.error) return;
-
-                // Security check: documentId (which is 'id' in Prisma) must match the query param
-                if (data.id !== urlId) {
-                    console.error("Security mismatch: URL ID does not match Quiz ID");
-                    setSecurityError(true);
-                    return;
-                }
 
                 setQuizData(data);
                 setLoading(false);
@@ -108,7 +99,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                 console.error("Failed to fetch quiz metadata:", err);
                 setLoading(false);
             });
-    }, [storeName, quizName]);
+    }, [hostName, quizName]);
 
     // 2. Real-time Listeners
     useEffect(() => {
@@ -292,7 +283,7 @@ export default function JoinPage({ params }: JoinPageProps) {
 
     // --- RENDER ---
     if (loading) return (
-        <div className="min-h-screen bg-indigo-950 flex flex-col items-center justify-center p-8 space-y-6">
+        <div className="min-h-screen bg-custom-dark flex flex-col items-center justify-center p-8 space-y-6">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center animate-pulse border border-white/20">
                 <Gamepad2 className="text-white/40" size={32} />
             </div>
@@ -307,7 +298,7 @@ export default function JoinPage({ params }: JoinPageProps) {
         <div className="min-h-screen relative overflow-hidden">
             {/* SECURITY ERROR OVERLAY */}
             {securityError && (
-                <div className="fixed inset-0 z-[200] bg-slate-950 flex flex-col items-center justify-center p-8 text-center">
+                <div className="fixed inset-0 z-200 bg-custom-dark flex flex-col items-center justify-center p-8 text-center">
                     <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mb-8 border border-red-500/50">
                         <Lock className="text-red-500" size={40} />
                     </div>
@@ -322,14 +313,14 @@ export default function JoinPage({ params }: JoinPageProps) {
 
             {/* GLOBAL PAUSE OVERLAY */}
             {isPaused && currentView !== 'JOIN' && (
-                <div className="fixed inset-0 z-[100] bg-indigo-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
-                    <div className="w-20 h-20 bg-pink-500 rounded-full flex items-center justify-center mb-8 animate-bounce shadow-[0_0_30px_rgba(236,72,153,0.5)]">
+                <div className="fixed inset-0 z-100 bg-custom-dark/95 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
+                    <div className="w-20 h-20 bg-custom-pink rounded-full flex items-center justify-center mb-8 animate-bounce shadow-[0_0_30px_rgba(251,100,182,0.5)]">
                         <Gamepad2 className="text-white" size={40} />
                     </div>
                     <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
                         {tHost('pauseTitle')}
                     </h2>
-                    <p className="text-sm font-black text-indigo-300 uppercase italic tracking-widest opacity-80">
+                    <p className="text-sm font-black text-custom-cyan uppercase italic tracking-widest opacity-80">
                         {tHost('pauseSubtitle')}
                     </p>
                 </div>
@@ -337,7 +328,7 @@ export default function JoinPage({ params }: JoinPageProps) {
 
             {/* UI - Render Join Form */}
             {currentView === 'JOIN' && (
-                <div className="min-h-screen bg-slate-50 flex flex-col items-center">
+                <div className="min-h-screen bg-custom-cream flex flex-col items-center">
                     {quizData?.bannerImage && (
                         <div className="w-full h-48 md:h-48 relative overflow-hidden mb-8 shadow-lg">
                             <img
@@ -345,7 +336,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                                 alt="Banner"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]" />
+                            <div className="absolute inset-0 bg-custom-dark/40 backdrop-blur-[1px]" />
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
                                 <h1 className="text-2xl md:text-3xl font-black text-white uppercase italic drop-shadow-lg">{quizData.title}</h1>
                                 <p className="text-white/80 font-bold uppercase text-[10px] tracking-[0.3em]">{t('title')}</p>
@@ -355,35 +346,35 @@ export default function JoinPage({ params }: JoinPageProps) {
 
                     {!quizData?.bannerImage && (
                         <div className="text-center pt-12 pb-4 space-y-2">
-                            <h1 className="text-4xl font-black text-slate-900 uppercase italic">{t('subtitle')}</h1>
-                            <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em]">{t('platform')}</p>
+                            <h1 className="text-4xl font-black text-custom-dark uppercase italic">{t('subtitle')}</h1>
+                            <p className="text-custom-dark/60 font-bold uppercase text-[10px] tracking-[0.3em]">{t('platform')}</p>
                         </div>
                     )}
 
                     <div className={cn(
-                        "w-full max-w-sm bg-white p-8 rounded-[2.5rem] shadow-xl space-y-8 border border-slate-100",
-                        quizData?.bannerImage && "mt-[-2rem] relative z-10 mx-6"
+                        "w-full max-w-sm bg-white p-8 rounded-4xl shadow-xl space-y-8 border border-custom-dark/10",
+                        quizData?.bannerImage && "-mt-8 relative z-10 mx-6"
                     )}>
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">{t('nickname')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1">{t('nickname')}</label>
                             <input
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder={t('placeholder')}
-                                className="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 font-bold text-slate-900 focus:ring-4 focus:ring-indigo-100 transition-all outline-none"
+                                className="w-full bg-custom-cream border-none rounded-2xl px-6 py-4 font-bold text-custom-dark focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                             />
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1 text-center block">{t('avatar')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1 text-center block">{t('avatar')}</label>
                             <AvatarSelector onSelect={setAvatar} selectedAvatar={avatar} />
                         </div>
 
                         <button
                             onClick={handleJoin}
                             disabled={!name || !avatar}
-                            className="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-indigo-700 disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2"
+                            className="w-full bg-custom-purple text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-custom-cyan disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2"
                         >
                             {t('joinBtn')} <ArrowRight size={16} />
                         </button>
@@ -393,7 +384,7 @@ export default function JoinPage({ params }: JoinPageProps) {
 
             {/* UI - Waiting Room */}
             {currentView === 'WAITING' && (
-                <div className="min-h-screen bg-indigo-600 flex flex-col items-center relative overflow-hidden">
+                <div className="min-h-screen bg-custom-purple flex flex-col items-center relative overflow-hidden">
                     {quizData?.bannerImage && (
                         <div className="w-full h-32 md:h-48 relative overflow-hidden mb-8 shadow-lg">
                             <img
@@ -401,7 +392,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                                 alt="Banner"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[1px]" />
+                            <div className="absolute inset-0 bg-custom-dark/60 backdrop-blur-[1px]" />
                         </div>
                     )}
 
@@ -410,13 +401,13 @@ export default function JoinPage({ params }: JoinPageProps) {
                         <Trophy size={300} className="absolute -bottom-20 -right-20 -rotate-12" />
                     </div>
 
-                    <div className={cn("flex flex-col items-center justify-center flex-1 space-y-8 z-10", quizData?.bannerImage && "mt-[-3rem]")}>
+                    <div className={cn("flex flex-col items-center justify-center flex-1 space-y-8 z-10", quizData?.bannerImage && "-mt-12")}>
                         <div className="w-24 h-24 rounded-full bg-white/20 border-4 border-white/30 flex items-center justify-center animate-bounce shadow-2xl overflow-hidden">
                             <img src={avatar} className="w-full h-full object-contain" />
                         </div>
 
                         <div className="space-y-4">
-                            <h1 className="text-xs font-black uppercase tracking-[0.5em] text-indigo-200">{t('youAreIn')}</h1>
+                            <h1 className="text-xs font-black uppercase tracking-[0.5em] text-custom-cream/60">{t('youAreIn')}</h1>
                             <p className="text-5xl font-black text-white uppercase italic drop-shadow-xl">{name}</p>
                         </div>
 
@@ -432,44 +423,25 @@ export default function JoinPage({ params }: JoinPageProps) {
             {currentView === 'PLAYING' && (
                 <div className={cn(
                     "min-h-screen p-4 flex flex-col relative overflow-hidden transition-colors duration-1000",
-                    quizStatus?.question?.type === 'PRESSURE' ? "animate-pressure" : "bg-slate-900"
+                    quizStatus?.question?.type === 'PRESSURE' ? "animate-pressure-combined" : "bg-custom-dark"
                 )}>
-                    {quizStatus?.question?.type === 'PRESSURE' && (
-                        <style jsx global>{`
-                            @keyframes pressure-pulse {
-                                0% { scale: 1; filter: brightness(1); background-color: rgb(0, 0, 0); }
-                                50% { scale: 1.05; filter: brightness(1.3) drop-shadow(0 0 15px rgba(220, 38, 38, 0.6)); background-color: rgb(69, 10, 10); }
-                                100% { scale: 1; filter: brightness(1); background-color: rgb(0, 0, 0); }
-                            }
-                            @keyframes pressure-vibrate {
-                                0% { translate: 0; }
-                                25% { translate: 1px -1px; }
-                                50% { translate: -1px 1px; }
-                                75% { translate: 1px 1px; }
-                                100% { translate: 0; }
-                            }
-                            .animate-pressure {
-                                animation: pressure-pulse 0.4s infinite ease-in-out, pressure-vibrate 0.08s infinite linear;
-                            }
-                        `}</style>
-                    )}
                     {/* Question Reveal / Wait Overlay */}
                     {selectedAnswer && !isPaused && (
-                        <div className="absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
-                            <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center mb-8 animate-pulse shadow-[0_0_30px_rgba(79,70,229,0.5)]">
+                        <div className="absolute inset-0 z-40 bg-custom-dark/60 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
+                            <div className="w-20 h-20 bg-custom-purple rounded-full flex items-center justify-center mb-8 animate-pulse shadow-[0_0_30px_rgba(194,122,255,0.5)]">
                                 <CheckCircle2 className="text-white" size={40} />
                             </div>
                             <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
                                 {t('answerSent')}
                             </h2>
-                            <p className="text-sm font-black text-slate-400 uppercase italic tracking-widest opacity-80">
+                            <p className="text-sm font-black text-custom-cream/60 uppercase italic tracking-widest opacity-80">
                                 {t('stayTuned')}
                             </p>
                         </div>
                     )}
 
                     {/* Timebar */}
-                    <div className="absolute top-0 left-0 w-full h-2 bg-slate-800 z-30 shadow-lg">
+                    <div className="absolute top-0 left-0 w-full h-2 bg-custom-dark z-30 shadow-lg">
                         <div
                             className={cn(
                                 "h-full transition-all duration-1000 ease-linear rounded-r-full",
@@ -488,8 +460,8 @@ export default function JoinPage({ params }: JoinPageProps) {
 
                     {/* Header Small */}
                     <header className="flex justify-between items-center py-4 px-2 mt-2 z-10 relative">
-                        <div className="bg-slate-800 px-4 py-2 rounded-xl border border-white/5">
-                            <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
+                        <div className="bg-custom-dark px-4 py-2 rounded-xl border border-custom-cream/5">
+                            <span className="text-custom-cream/40 font-bold uppercase text-[10px] tracking-widest">
                                 Q{(quizStatus?.questionIndex || 0) + 1}
                             </span>
                         </div>
@@ -503,20 +475,20 @@ export default function JoinPage({ params }: JoinPageProps) {
                             </div>
                         )}
 
-                        <div className="bg-pink-500/20 px-4 py-2 rounded-xl border border-pink-500/30">
-                            <span className="text-pink-400 font-bold text-xs tabular-nums">{score} {tCommon('points')}</span>
+                        <div className="bg-custom-pink/20 px-4 py-2 rounded-xl border border-custom-pink/30">
+                            <span className="text-custom-pink font-bold text-xs tabular-nums">{score} {tCommon('points')}</span>
                         </div>
                     </header>
 
                     <div className="flex-1 flex flex-col justify-center space-y-8 animate-in fade-in duration-500">
                         {selectedAnswer ? (
                             <div className="text-center space-y-6">
-                                <div className="w-24 h-24 bg-indigo-600 rounded-full flex items-center justify-center mx-auto shadow-2xl animate-bounce">
+                                <div className="w-24 h-24 bg-custom-purple rounded-full flex items-center justify-center mx-auto shadow-2xl animate-bounce">
                                     <CheckCircle2 size={48} className="text-white" />
                                 </div>
                                 <div className="space-y-2">
                                     <h2 className="text-3xl font-black text-white uppercase italic">{t('answerSent')}</h2>
-                                    <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.2em]">{t('stayTuned')}</p>
+                                    <p className="text-custom-cream/40 font-bold uppercase text-[10px] tracking-[0.2em]">{t('stayTuned')}</p>
                                 </div>
                             </div>
                         ) : (
@@ -531,7 +503,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                                         </h2>
 
                                         {quizStatus.question.image && (
-                                            <div className="w-full max-w-sm aspect-video rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-700 mx-auto animate-in zoom-in-95 duration-500">
+                                            <div className="w-full max-w-sm aspect-video rounded-3xl overflow-hidden shadow-2xl border-2 border-custom-dark/60 mx-auto animate-in zoom-in-95 duration-500">
                                                 <img
                                                     src={`/api/quiz/image?questionId=${quizStatus.question.id}&t=${Date.now()}`}
                                                     className="w-full h-full object-cover"
@@ -549,14 +521,14 @@ export default function JoinPage({ params }: JoinPageProps) {
                                                         onClick={() => submitAnswer(ans.id, ans.points)}
                                                         disabled={selectedAnswer !== null}
                                                         className={cn(
-                                                            "w-full p-4 md:p-6 min-h-[5rem] rounded-2xl font-black uppercase text-sm tracking-widest border-4 transition-all flex items-center justify-between",
-                                                            isPressure ? "bg-red-950/20 border-red-900/50 text-red-500 hover:border-red-600" : "bg-slate-800 border-slate-700 text-slate-400 active:scale-95",
-                                                            isPressure && !selectedAnswer && "animate-pressure"
+                                                            "w-full p-4 md:p-6 min-h-20 rounded-2xl font-black uppercase text-sm tracking-widest border-4 transition-all flex items-center justify-between",
+                                                            isPressure ? "bg-red-950/20 border-red-900/50 text-red-500 hover:border-red-600" : "bg-custom-dark border-custom-purple text-white active:scale-95",
+                                                            isPressure && !selectedAnswer && "animate-pressure-combined"
                                                         )}
                                                     >
                                                         <div className="flex items-center gap-4 text-left">
                                                             <span className="opacity-50 text-xs shrink-0">0{idx + 1}</span>
-                                                            <span className="break-words">{ans.text}</span>
+                                                            <span className="wrap-break-word">{ans.text}</span>
                                                         </div>
                                                     </button>
                                                 ))}
@@ -619,7 +591,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                         )}
                     </div>
 
-                    <div className="bg-black/20 p-8 rounded-[2rem] border border-white/10 w-full max-w-xs transition-all duration-1000 relative overflow-hidden">
+                    <div className="bg-black/20 p-8 rounded-4xl border border-white/10 w-full max-w-xs transition-all duration-1000 relative overflow-hidden">
                         {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.isNewRecord && quizStatus?.recordWinnerId === playerId && (
                             <div className="absolute top-0 right-0 bg-white text-amber-600 px-4 py-1 rounded-bl-2xl font-black text-[10px] tracking-widest animate-pulse shadow-xl">
                                 {t('newRecord')}
@@ -633,6 +605,30 @@ export default function JoinPage({ params }: JoinPageProps) {
                             </div>
                         )}
                     </div>
+
+                    {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.players && (
+                        <div className="w-full max-w-sm mt-8 space-y-3">
+                            <h3 className="text-white font-black uppercase text-xs tracking-[0.2em] mb-4">{tHost('finalRankings')}</h3>
+                            {quizStatus.players.slice(0, 10).map((p: any, i: number) => (
+                                <div key={p.id} className={cn(
+                                    "p-4 rounded-2xl flex items-center justify-between border transition-all",
+                                    p.id === playerId ? "bg-white/20 border-white/40 scale-105" : "bg-black/20 border-white/5"
+                                )}>
+                                    <div className="flex items-center gap-4">
+                                        <span className={cn("text-xl font-black italic w-6",
+                                            i === 0 ? "text-amber-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-orange-400" : "text-white/20")}>
+                                            #{i + 1}
+                                        </span>
+                                        <div className="w-8 h-8 rounded-lg bg-custom-purple overflow-hidden">
+                                            {p.avatar && <img src={p.avatar} className="w-full h-full object-cover" />}
+                                        </div>
+                                        <span className="text-sm font-bold text-white uppercase truncate max-w-[120px]">{p.name}</span>
+                                    </div>
+                                    <span className="text-custom-pink font-black text-sm">{p.score || 0}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     {quizStatus?.state !== 'FINAL_RESULTS' && (
                         <div className="bg-white/10 px-6 py-3 rounded-2xl animate-pulse">

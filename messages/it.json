@@ -70,7 +70,24 @@
     "publicProfile": "Profilo Pubblico",
     "businessName": "Nome Azienda",
     "contactPhone": "Telefono di Contatto",
+    "subscription": "Abbonamento",
+    "standardPlan": "Piano Standard",
+    "renewal": "Rinnovo",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "Indirizzo / Via",
+    "streetPlaceholder": "es. Via Roma, 12",
+    "city": "Città",
+    "cityPlaceholder": "es. Milano",
+    "zipCode": "CAP",
+    "zipCodePlaceholder": "es. 20121",
+    "country": "Paese",
+    "selectCountry": "Seleziona Paese",
+    "invalidPhone": "Il numero di telefono può contenere solo cifre, spazi e simboli (+, -, (, ))",
+    "fieldRequired": "Questo campo è obbligatorio",
+    "language": {
+      "title": "Lingua dell'Applicazione",
+      "subtitle": "Scegli la lingua preferita per il dashboard"
+    },
     "branding": {
       "title": "Asset di Branding",
       "subtitle": "Personalizza come il tuo brand appare sulla piattaforma",
@@ -79,7 +96,8 @@
       "banner": "Banner del Profilo",
       "bannerHint": "Orizzontale, consigliato 16:9 (min 1920x400px)",
       "upload": "Carica",
-      "change": "Cambia"
+      "change": "Cambia",
+      "deleteBanner": "Elimina Banner"
     }
   },
   "Quizzes": {
@@ -107,7 +125,39 @@
     "invalidCredentials": "Credenziali non valide",
     "errorOccurred": "Si è verificato un errore",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "Non sei ancora registrato?",
+    "registerNow": "Registrati ora"
+  },
+  "Register": {
+    "title": "Registrazione",
+    "subtitle": "Unisciti alla rivoluzione dei quiz",
+    "email": "Email",
+    "hostName": "Nome Host / Azienda",
+    "phone": "Telefono (Opzionale)",
+    "street": "Indirizzo / Via",
+    "city": "Città",
+    "zipCode": "CAP",
+    "country": "Paese",
+    "password": "Password",
+    "confirmPassword": "Conferma Password",
+    "registerBtn": "Registrati",
+    "registering": "Registrazione in corso...",
+    "alreadyHaveAccount": "Hai già un account? Accedi",
+    "passwordsDoNotMatch": "Le password non corrispondono",
+    "errorOccurred": "Si è verificato un errore durante la registrazione",
+    "success": "Registrazione completata con successo!",
+    "selectCountry": "Seleziona Paese",
+    "emailPlaceholder": "es. host@esempio.it",
+    "hostNamePlaceholder": "es. Giochi Galattici",
+    "phonePlaceholder": "es. +39 123 456 7890",
+    "streetPlaceholder": "es. Via Roma, 12",
+    "cityPlaceholder": "es. Milano",
+    "zipCodePlaceholder": "es. 20121",
+    "invalidEmail": "Inserisci un indirizzo email valido",
+    "invalidPhone": "Il numero di telefono può contenere solo cifre, spazi e simboli (+, -, (, ))",
+    "fieldRequired": "Questo campo è obbligatorio",
+    "passwordTooWeak": "La password deve essere lunga almeno 8 caratteri e includere maiuscole, minuscole, un numero e un simbolo"
   },
   "Join": {
     "title": "Partecipa alla Sfida",

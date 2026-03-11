@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from '@/lib/navigation';
+import { useRouter, Link } from '@/lib/navigation';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -38,11 +38,11 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 transition-colors">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 shadow-2xl transition-colors">
+        <div className="min-h-screen bg-custom-dark flex items-center justify-center p-6 transition-colors font-sans">
+            <div className="w-full max-w-md bg-custom-cream dark:bg-custom-dark/80 backdrop-blur-md rounded-2xl p-10 shadow-2xl border border-custom-dark/10 dark:border-custom-cream/10 transition-colors">
                 <div className="text-center mb-10">
-                    <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">{t('subtitle')}</p>
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
+                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -53,25 +53,25 @@ export default function LoginPage() {
                     )}
 
                     <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">{t('email')}</label>
+                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('email')}</label>
                         <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={t('emailPlaceholder')}
-                            className="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all outline-none"
+                            className="w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                             required
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">{t('password')}</label>
+                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('password')}</label>
                         <input
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder={t('passwordPlaceholder')}
-                            className="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-lg font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600"
+                            className="w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 text-lg font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all placeholder:text-custom-dark/30 dark:placeholder:text-custom-cream/30"
                             required
                         />
                     </div>
@@ -79,11 +79,20 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-xl uppercase tracking-widest enabled:hover:bg-indigo-700 enabled:active:scale-[0.98] transition-all disabled:opacity-30 shadow-lg shadow-indigo-500/20"
+                        className="w-full bg-custom-purple text-white py-5 rounded-2xl font-black text-xl uppercase tracking-widest enabled:hover:bg-custom-pink enabled:active:scale-[0.98] transition-all disabled:opacity-30 shadow-lg shadow-custom-purple/20"
                     >
                         {loading ? t('loggingIn') : t('loginBtn')}
                     </button>
                 </form>
+
+                <div className="mt-8 text-center">
+                    <p className="text-custom-dark/40 dark:text-custom-cream/40 font-bold uppercase text-[10px] tracking-widest">
+                        {t('notRegistered')}{' '}
+                        <Link href="/register" className="text-custom-purple dark:text-custom-cyan hover:underline">
+                            {t('registerNow')}
+                        </Link>
+                    </p>
+                </div>
             </div>
         </div>
     );

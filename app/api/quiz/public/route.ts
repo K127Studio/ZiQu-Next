@@ -4,10 +4,10 @@ import { NextResponse } from "next/server";
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeName = searchParams.get("storeName");
+    const hostName = searchParams.get("hostName");
     const quizName = searchParams.get("quizName");
 
-    if (!storeName || !quizName) {
+    if (!hostName || !quizName) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
         host: {
           user: {
             name: {
-              contains: storeName.replace(/-/g, ' '),
+              contains: hostName.replace(/-/g, ' '),
               mode: 'insensitive'
             }
           }

@@ -1,7 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-export const locales = ['en', 'it', 'es', 'fr', 'de', 'ja', 'zh'];
+export const locales = ['en', 'it', 'es', 'fr', 'de', 'ja', 'zh', 'ko'];
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const locale = await requestLocale;

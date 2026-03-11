@@ -70,7 +70,20 @@
     "publicProfile": "公開プロフィール",
     "businessName": "会社名",
     "contactPhone": "電話番号",
+    "subscription": "サブスクリプション",
+    "standardPlan": "スタンダードプラン",
+    "renewal": "更新",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "住所・番地",
+    "streetPlaceholder": "例: ローマ通り12番地",
+    "city": "市区町村",
+    "cityPlaceholder": "例: ミラノ",
+    "zipCode": "郵便番号",
+    "zipCodePlaceholder": "例: 20121",
+    "country": "国",
+    "selectCountry": "国を選択",
+    "invalidPhone": "電話番号には数字、スペース、記号（+、-、(、)）のみ使用できます",
+    "fieldRequired": "このフィールドは必須です",
     "language": {
       "title": "アプリの言語",
       "subtitle": "ダッシュボードの優先言語を選択してください"
@@ -83,7 +96,8 @@
       "banner": "プロフィールバナー",
       "bannerHint": "横長、16:9推奨 (最小 1920x400px)",
       "upload": "アップロード",
-      "change": "変更"
+      "change": "変更",
+      "deleteBanner": "バナーを削除"
     }
   },
   "Quizzes": {
@@ -111,7 +125,39 @@
     "invalidCredentials": "認証情報が無効です",
     "errorOccurred": "エラーが発生しました",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "まだ登録されていませんか？",
+    "registerNow": "今すぐ登録"
+  },
+  "Register": {
+    "title": "新規登録",
+    "subtitle": "クイズ革命に参加しましょう",
+    "email": "メールアドレス",
+    "hostName": "ホスト名 / 会社名",
+    "phone": "電話番号（任意）",
+    "street": "住所・番地",
+    "city": "市区町村",
+    "zipCode": "郵便番号",
+    "country": "国",
+    "password": "パスワード",
+    "confirmPassword": "パスワードの確認",
+    "registerBtn": "登録する",
+    "registering": "登録中...",
+    "alreadyHaveAccount": "既にアカウントをお持ちですか？ログイン",
+    "passwordsDoNotMatch": "パスワードが一致しません",
+    "errorOccurred": "登録中にエラーが発生しました",
+    "success": "登録が完了しました！",
+    "selectCountry": "国を選択",
+    "emailPlaceholder": "例: host@example.com",
+    "hostNamePlaceholder": "例: Galaxy Games",
+    "phonePlaceholder": "例: +39 123 456 7890",
+    "streetPlaceholder": "例: ローマ通り12番地",
+    "cityPlaceholder": "例: ミラノ",
+    "zipCodePlaceholder": "例: 20121",
+    "invalidEmail": "有効なメールアドレスを入力してください",
+    "invalidPhone": "電話番号には数字、スペース、記号（+、-、(、)）のみ使用できます",
+    "fieldRequired": "このフィールドは必須です",
+    "passwordTooWeak": "パスワードは8文字以上で、大文字、小文字、数字、記号を含める必要があります"
   },
   "Join": {
     "title": "チャレンジに参加",

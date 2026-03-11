@@ -11,5 +11,5 @@ export default createMiddleware({
 
 export const config = {
   // Match only internationalized pathnames
-  matcher: ['/', '/(it|en|es|fr|de|ja|zh)/:path*', '/((?!api|_next|_vercel|.*\\..*).*)']
+  matcher: ['/', '/(it|en|es|fr|de|ja|zh|ko)/:path*', '/((?!api|_next|_vercel|.*\\..*).*)']
 };

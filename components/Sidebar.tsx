@@ -40,12 +40,12 @@ export function Sidebar() {
     ];
 
     return (
-        <div className="w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-colors duration-300">
+        <div className="w-72 bg-custom-cream dark:bg-custom-dark border-r border-custom-dark/10 dark:border-custom-cream/10 flex flex-col h-screen sticky top-0 transition-colors duration-300">
             <div className="flex justify-center items-center p-8">
                 <Link href="/">
                     <div className="flex items-center">
                         <Image src="/logo.png" alt="ZiQu Logo" width={50} height={50} />
-                        <h1 className="ps-2 text-4xl font-black text-indigo-600y tracking-tighter">
+                        <h1 className="ps-2 text-4xl font-black text-custom-purple tracking-tighter">
                             ZiQu
                         </h1>
                     </div>
@@ -61,10 +61,10 @@ export function Sidebar() {
                             key={item.href}
                             href={item.href as any}
                             className={cn(
-                                "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all",
+                                "flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-all",
                                 isActive
-                                    ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-                                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                                    ? "bg-custom-purple/10 dark:bg-custom-purple/20 text-custom-purple dark:text-custom-cyan"
+                                    : "text-custom-dark/60 dark:text-custom-cream/60 hover:bg-custom-dark/5 dark:hover:bg-custom-cream/5 hover:text-custom-dark dark:hover:text-white"
                             )}
                         >
                             <Icon size={20} />
@@ -72,16 +72,16 @@ export function Sidebar() {
                         </Link>
                     );
                 })}
-                <div className="mt-auto flex items-center justify-between ps-4 py-3 mb-4 bg-slate-50 dark:bg-slate-900 rounded-2xl transition-colors">
-                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest">{t('theme')}</span>
-                    <div className="flex bg-white dark:bg-slate-800 p-1 rounded-xl shadow-inner border border-slate-100 dark:border-slate-700">
+                <div className="mt-auto flex items-center justify-between ps-4 py-2 mb-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-lg transition-colors border border-custom-dark/5 dark:border-custom-cream/5">
+                    <span className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest">{t('theme')}</span>
+                    <div className="flex bg-white/50 dark:bg-custom-dark/50 p-1 rounded-xl shadow-inner border border-custom-dark/10 dark:border-custom-cream/10 mr-1">
                         <button
                             onClick={() => setTheme('light')}
                             className={cn(
                                 "p-1.5 rounded-lg transition-all",
                                 mounted && theme === 'light'
-                                    ? "text-indigo-600 bg-indigo-50 shadow-sm"
-                                    : "text-slate-400 hover:text-slate-600"
+                                    ? "text-custom-purple bg-white dark:bg-custom-dark/80 shadow-sm"
+                                    : "text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-dark dark:hover:text-custom-cream"
                             )}
                         >
                             <Sun size={16} />
@@ -91,8 +91,8 @@ export function Sidebar() {
                             className={cn(
                                 "p-1.5 rounded-lg transition-all",
                                 mounted && theme === 'dark'
-                                    ? "text-indigo-600 bg-indigo-50 shadow-sm"
-                                    : "text-slate-400 hover:text-slate-600"
+                                    ? "text-custom-purple bg-white dark:bg-custom-dark/80 shadow-sm"
+                                    : "text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-dark dark:hover:text-custom-cream"
                             )}
                         >
                             <Moon size={16} />
@@ -101,13 +101,13 @@ export function Sidebar() {
                 </div>
             </nav>
 
-            <div className="p-4 mt-auto border-t border-slate-100 dark:border-slate-800">
+            <div className="p-4 mt-auto border-t border-custom-dark/10 dark:border-custom-cream/10">
                 {/* Dark Mode Toggle (Placeholder/UI only) */}
 
 
                 {/* User Profile Info */}
                 <div className="flex items-center gap-3 px-4 py-4 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 overflow-hidden transition-colors">
+                    <div className="w-10 h-10 rounded-full bg-custom-purple/10 dark:bg-custom-purple/20 border border-custom-purple/30 flex items-center justify-center text-custom-purple dark:text-custom-cyan overflow-hidden transition-colors">
                         {user?.role === 'QUIZ_HOST' ? (
                             <img
                                 src={`/api/host/image?type=logo&userId=${user.id}&t=${mounted ? Date.now() : ''}`}
@@ -128,7 +128,7 @@ export function Sidebar() {
                         )}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-slate-900 dark:text-white truncate uppercase tracking-tight transition-colors">
+                        <p className="text-sm font-black text-custom-dark dark:text-white truncate uppercase tracking-tight transition-colors">
                             {user?.name || t('quizHost')}
                         </p>
                     </div>
@@ -137,7 +137,7 @@ export function Sidebar() {
                 {/* Logout Button */}
                 <button
                     onClick={() => signOut({ callbackUrl: '/login' })}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-red-500 dark:text-red-400 font-bold hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-all"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-red-500 dark:text-red-400 font-bold hover:bg-red-500/10 dark:hover:bg-red-500/20 rounded-2xl transition-all"
                 >
                     <LogOut size={20} />
                     <span>{t('logout')}</span>

@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const { storeName, score, playerId } = await req.json();
+    const { hostName, score, playerId } = await req.json();
 
-    if (!storeName || score === undefined) {
+    if (!hostName || score === undefined) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
         where: {
             user: {
                 name: {
-                    contains: storeName.replace(/-/g, ' '),
+                    contains: hostName.replace(/-/g, ' '),
                     mode: 'insensitive'
                 }
             }

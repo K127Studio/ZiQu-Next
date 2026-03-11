@@ -70,7 +70,20 @@
     "publicProfile": "Public Profile",
     "businessName": "Business Name",
     "contactPhone": "Contact Phone",
+    "subscription": "Subscription",
+    "standardPlan": "Standard Plan",
+    "renewal": "Renewal",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "Street / Address",
+    "streetPlaceholder": "e.g. Via Roma, 12",
+    "city": "City",
+    "cityPlaceholder": "e.g. Milan",
+    "zipCode": "ZIP Code",
+    "zipCodePlaceholder": "e.g. 20121",
+    "country": "Country",
+    "selectCountry": "Select Country",
+    "invalidPhone": "Phone number can only contain digits, spaces, and symbols (+, -, (, ))",
+    "fieldRequired": "This field is required",
     "language": {
       "title": "Application Language",
       "subtitle": "Choose your preferred language for the dashboard"
@@ -83,7 +96,8 @@
       "banner": "Profile Banner",
       "bannerHint": "Landscape, 16:9 recommended (min 1920x400px)",
       "upload": "Upload",
-      "change": "Change"
+      "change": "Change",
+      "deleteBanner": "Delete Banner"
     }
   },
   "Quizzes": {
@@ -111,7 +125,39 @@
     "invalidCredentials": "Invalid credentials",
     "errorOccurred": "An error occurred",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "Not registered yet?",
+    "registerNow": "Register now"
+  },
+  "Register": {
+    "title": "Registration",
+    "subtitle": "Join the quiz revolution",
+    "email": "Email",
+    "hostName": "Host Name / Company",
+    "phone": "Phone (Optional)",
+    "street": "Street",
+    "city": "City",
+    "zipCode": "ZIP Code",
+    "country": "Country",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "registerBtn": "Register",
+    "registering": "Registering...",
+    "alreadyHaveAccount": "Already have an account? Login",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "errorOccurred": "An error occurred during registration",
+    "success": "Registration successful!",
+    "selectCountry": "Select Country",
+    "emailPlaceholder": "e.g. host@example.com",
+    "hostNamePlaceholder": "e.g. Galaxy Games",
+    "phonePlaceholder": "e.g. +39 123 456 7890",
+    "streetPlaceholder": "e.g. Via Roma, 12",
+    "cityPlaceholder": "e.g. Milan",
+    "zipCodePlaceholder": "e.g. 20121",
+    "invalidEmail": "Enter a valid email address",
+    "invalidPhone": "Phone number can only contain digits, spaces, and symbols (+, -, (, ))",
+    "fieldRequired": "This field is required",
+    "passwordTooWeak": "Password must be at least 8 characters long and include uppercase, lowercase, a number, and a symbol"
   },
   "Join": {
     "title": "Join the Challenge",

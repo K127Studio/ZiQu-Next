@@ -42,9 +42,30 @@ export async function PATCH(req: Request) {
     const bannerFile = formData.get("banner") as File | null;
     const phone = formData.get("phone") as string | null;
     const name = formData.get("name") as string | null;
+    const country = formData.get("country") as string | null;
+    const city = formData.get("city") as string | null;
+    const zipCode = formData.get("zipCode") as string | null;
+    const street = formData.get("street") as string | null;
+    const deleteBanner = formData.get("deleteBanner") === "true";
+
+    // Validation
+    if (name === "" || country === "" || city === "" || zipCode === "" || street === "") {
+        return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (phone) {
+        const phoneRegex = /^[0-9+\s\(\)\-]+$/;
+        if (!phoneRegex.test(phone)) {
+            return NextResponse.json({ error: "Invalid phone format" }, { status: 400 });
+        }
+    }
 
     const updateData: any = {};
     if (phone !== null) updateData.phone = phone;
+    if (country !== null) updateData.country = country;
+    if (city !== null) updateData.city = city;
+    if (zipCode !== null) updateData.zipCode = zipCode;
+    if (street !== null) updateData.street = street;
 
     if (name !== null) {
       updateData.user = {
@@ -60,6 +81,8 @@ export async function PATCH(req: Request) {
     if (bannerFile && bannerFile.size > 0) {
       const bytes = await bannerFile.arrayBuffer();
       updateData.banner = Buffer.from(bytes);
+    } else if (deleteBanner) {
+      updateData.banner = null;
     }
 
     const updatedProfile = await prisma.quizHost.update({
@@ -75,6 +98,10 @@ export async function PATCH(req: Request) {
         success: true,
         name: updatedProfile.user.name,
         phone: updatedProfile.phone,
+        country: updatedProfile.country,
+        city: updatedProfile.city,
+        zipCode: updatedProfile.zipCode,
+        street: updatedProfile.street,
         hasLogo: !!updatedProfile.logo,
         hasBanner: !!updatedProfile.banner
     });

@@ -82,6 +82,10 @@ model QuizHost {
   logo           Bytes?
   banner         Bytes?
   phone          String?
+  street         String?
+  city           String?
+  zipCode        String?
+  country        String?
   subscriptionId String?
   totalPlayers   Int      @default(0)
   bestScore      Int      @default(0)

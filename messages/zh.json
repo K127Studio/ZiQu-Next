@@ -70,7 +70,20 @@
     "publicProfile": "公开资料",
     "businessName": "企业名称",
     "contactPhone": "联系电话",
+    "subscription": "订阅",
+    "standardPlan": "标准方案",
+    "renewal": "续订",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "地址 / 街道",
+    "streetPlaceholder": "例如: Via Roma, 12",
+    "city": "城市",
+    "cityPlaceholder": "例如: 米兰",
+    "zipCode": "邮政编码",
+    "zipCodePlaceholder": "例如: 20121",
+    "country": "国家",
+    "selectCountry": "选择国家",
+    "invalidPhone": "电话号码只能包含数字、空格和符号 (+, -, (, ))",
+    "fieldRequired": "此字段为必填项",
     "language": {
       "title": "应用语言",
       "subtitle": "为仪表板选择您的首选语言"
@@ -83,7 +96,8 @@
       "banner": "个人资料横幅",
       "bannerHint": "横向，建议 16:9（最小 1920x400px）",
       "upload": "上传",
-      "change": "更改"
+      "change": "更改",
+      "deleteBanner": "删除横幅"
     }
   },
   "Quizzes": {
@@ -111,7 +125,39 @@
     "invalidCredentials": "凭据无效",
     "errorOccurred": "发生错误",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "还没注册？",
+    "registerNow": "立即注册"
+  },
+  "Register": {
+    "title": "注册",
+    "subtitle": "加入问答革命",
+    "email": "电子邮件",
+    "hostName": "主持人姓名 / 公司名称",
+    "phone": "电话（可选）",
+    "street": "街道地址",
+    "city": "城市",
+    "zipCode": "邮政编码",
+    "country": "国家",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "registerBtn": "注册",
+    "registering": "注册中...",
+    "alreadyHaveAccount": "已有账号？登录",
+    "passwordsDoNotMatch": "密码不匹配",
+    "errorOccurred": "注册过程中发生错误",
+    "success": "注册成功！",
+    "selectCountry": "选择国家",
+    "emailPlaceholder": "例如: host@example.com",
+    "hostNamePlaceholder": "例如: Galaxy Games",
+    "phonePlaceholder": "例如: +39 123 456 7890",
+    "streetPlaceholder": "例如: Via Roma, 12",
+    "cityPlaceholder": "例如: 米兰",
+    "zipCodePlaceholder": "例如: 20121",
+    "invalidEmail": "请输入有效的电子邮件地址",
+    "invalidPhone": "电话号码只能包含数字、空格和符号 (+, -, (, ))",
+    "fieldRequired": "此字段为必填项",
+    "passwordTooWeak": "密码长度必须至少为 8 个字符，并包含大写字母、小写字母、数字和符号"
   },
   "Join": {
     "title": "加入挑战",

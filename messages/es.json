@@ -70,7 +70,20 @@
     "publicProfile": "Perfil Público",
     "businessName": "Nombre de la Empresa",
     "contactPhone": "Teléfono de Contacto",
+    "subscription": "Suscripción",
+    "standardPlan": "Plan Estándar",
+    "renewal": "Renovación",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "Dirección / Calle",
+    "streetPlaceholder": "ej. Via Roma, 12",
+    "city": "Ciudad",
+    "cityPlaceholder": "ej. Milán",
+    "zipCode": "Código Postal",
+    "zipCodePlaceholder": "ej. 20121",
+    "country": "País",
+    "selectCountry": "Seleccionar País",
+    "invalidPhone": "El teléfono solo può contener dígitos, espacios y símbolos (+, -, (, ))",
+    "fieldRequired": "Este campo es obligatorio",
     "language": {
       "title": "Idioma de la Aplicación",
       "subtitle": "Elige tu idioma preferido para el panel de control"
@@ -83,7 +96,8 @@
       "banner": "Banner del Perfil",
       "bannerHint": "Horizontal, recomendado 16:9 (mín. 1920x400px)",
       "upload": "Subir",
-      "change": "Cambiar"
+      "change": "Cambiar",
+      "deleteBanner": "Eliminar Banner"
     }
   },
   "Quizzes": {
@@ -111,7 +125,39 @@
     "invalidCredentials": "Credenciales no válidas",
     "errorOccurred": "Ocurrió un error",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "¿Aún no estás registrado?",
+    "registerNow": "Regístrate ahora"
+  },
+  "Register": {
+    "title": "Registro",
+    "subtitle": "Únete a la revolución de los cuestionarios",
+    "email": "Correo electrónico",
+    "hostName": "Nombre del anfitrión / Empresa",
+    "phone": "Teléfono (Opcional)",
+    "street": "Calle",
+    "city": "Ciudad",
+    "zipCode": "Código Postal",
+    "country": "País",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar Contraseña",
+    "registerBtn": "Registrarse",
+    "registering": "Registrando...",
+    "alreadyHaveAccount": "¿Ya tienes una cuenta? Iniciar sesión",
+    "passwordsDoNotMatch": "Las contraseñas no coinciden",
+    "errorOccurred": "Ocurrió un error durante el registro",
+    "success": "¡Registro exitoso!",
+    "selectCountry": "Seleccionar país",
+    "emailPlaceholder": "ej. host@ejemplo.com",
+    "hostNamePlaceholder": "ej. Galaxy Games",
+    "phonePlaceholder": "ej. +39 123 456 7890",
+    "streetPlaceholder": "ej. Via Roma, 12",
+    "cityPlaceholder": "ej. Milán",
+    "zipCodePlaceholder": "ej. 20121",
+    "invalidEmail": "Introduce un correo electrónico válido",
+    "invalidPhone": "El teléfono solo può contener dígitos, espacios y símbolos (+, -, (, ))",
+    "fieldRequired": "Este campo es obligatorio",
+    "passwordTooWeak": "La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, un número y un símbolo"
   },
   "Join": {
     "title": "Únete al Desafío",

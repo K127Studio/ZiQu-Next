@@ -8,6 +8,7 @@ export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as any,
   session: {
     strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 1 day
   },
   pages: {
     signIn: "/login",

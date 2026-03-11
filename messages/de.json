@@ -70,7 +70,20 @@
     "publicProfile": "Öffentliches Profil",
     "businessName": "Unternehmensname",
     "contactPhone": "Kontakttelefon",
+    "subscription": "Abonnement",
+    "standardPlan": "Standard-Plan",
+    "renewal": "Erneuerung",
     "phonePlaceholder": "+39 123 456 7890",
+    "street": "Straße / Adresse",
+    "streetPlaceholder": "z.B. Via Roma, 12",
+    "city": "Stadt",
+    "cityPlaceholder": "z.B. Mailand",
+    "zipCode": "PLZ",
+    "zipCodePlaceholder": "z.B. 20121",
+    "country": "Land",
+    "selectCountry": "Land auswählen",
+    "invalidPhone": "Die Telefonnummer darf nur Ziffern, Leerzeichen und Symbole (+, -, (, )) enthalten",
+    "fieldRequired": "Dieses Feld ist erforderlich",
     "language": {
       "title": "App-Sprache",
       "subtitle": "Wählen Sie Ihre bevorzugte Sprache für das Dashboard"
@@ -83,7 +96,8 @@
       "banner": "Profil-Banner",
       "bannerHint": "Landschaft, 16:9 empfohlen (min 1920x400px)",
       "upload": "Hochladen",
-      "change": "Ändern"
+      "change": "Ändern",
+      "deleteBanner": "Banner löschen"
     }
   },
   "Quizzes": {
@@ -111,7 +125,39 @@
     "invalidCredentials": "Ungültige Zugangsdaten",
     "errorOccurred": "Ein Fehler ist aufgetreten",
     "emailPlaceholder": "admin@ziqu.com",
-    "passwordPlaceholder": "••••••••"
+    "passwordPlaceholder": "••••••••",
+    "notRegistered": "Noch nicht registriert?",
+    "registerNow": "Jetzt registrieren"
+  },
+  "Register": {
+    "title": "Registrierung",
+    "subtitle": "Schließen Sie sich der Quiz-Revolution an",
+    "email": "E-Mail",
+    "hostName": "Host-Name / Unternehmen",
+    "phone": "Telefon (Optional)",
+    "street": "Straße",
+    "city": "Stadt",
+    "zipCode": "Postleitzahl",
+    "country": "Land",
+    "password": "Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "registerBtn": "Registrieren",
+    "registering": "Registrierung...",
+    "alreadyHaveAccount": "Haben Sie bereits ein Konto? Login",
+    "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
+    "errorOccurred": "Bei der Registrierung ist ein Fehler aufgetreten",
+    "success": "Registrierung erfolgreich!",
+    "selectCountry": "Land auswählen",
+    "emailPlaceholder": "z.B. host@beispiel.de",
+    "hostNamePlaceholder": "z.B. Galaxy Games",
+    "phonePlaceholder": "z.B. +39 123 456 7890",
+    "streetPlaceholder": "z.B. Via Roma, 12",
+    "cityPlaceholder": "z.B. Mailand",
+    "zipCodePlaceholder": "z.B. 20121",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+    "invalidPhone": "Die Telefonnummer darf nur Ziffern, Leerzeichen und Symbole (+, -, (, )) enthalten",
+    "fieldRequired": "Dieses Feld ist erforderlich",
+    "passwordTooWeak": "Das Passwort muss mindestens 8 Zeichen lang sein und Großbuchstaben, Kleinbuchstaben, eine Zahl und ein Symbol enthalten"
   },
   "Join": {
     "title": "Tritt der Challenge bei",

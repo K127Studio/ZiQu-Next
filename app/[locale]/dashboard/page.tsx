@@ -47,10 +47,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         return (
             <div className="space-y-8">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white uppercase transition-colors">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
                         {t('superuser.title')}
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic transition-colors">
+                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
                         {t('superuser.subtitle')}
                     </p>
                 </div>
@@ -70,14 +70,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         <div className="space-y-10">
             {/* Header & Stats Section with Optional Banner */}
             <div className={cn(
-                "relative rounded-[2.5rem] overflow-hidden transition-all duration-500",
-                bannerUrl ? "p-10 -m-4 mb-6 shadow-2xl" : "p-0"
+                "relative rounded-4xl overflow-hidden transition-all duration-500",
+                bannerUrl ? "p-10 mb-6 shadow-2xl" : "p-4"
             )}>
                 {bannerUrl && (
                     <>
                         <div className="absolute inset-0 z-0">
                             <img src={bannerUrl} alt="Banner" className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
+                            <div className="absolute inset-0 bg-slate-900/40" />
                         </div>
                     </>
                 )}
@@ -88,13 +88,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                         <div>
                             <h1 className={cn(
                                 "text-4xl font-black uppercase tracking-tight transition-colors",
-                                bannerUrl ? "text-white" : "text-slate-900 dark:text-white"
+                                bannerUrl ? "text-white" : "text-custom-dark dark:text-white"
                             )}>
                                 {t('welcome', { name: hostProfile?.user?.name || user.name })}
                             </h1>
                             <p className={cn(
                                 "font-medium italic transition-colors",
-                                bannerUrl ? "text-slate-100/80" : "text-slate-500 dark:text-slate-400"
+                                bannerUrl ? "text-custom-dark/10" : "text-custom-dark/60 dark:text-custom-cream/60"
                             )}>
                                 {t('subtitle')}
                             </p>
@@ -102,7 +102,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                         <div className="flex gap-3">
                             <Link
                                 href={`/${locale}/dashboard/create`}
-                                className="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-700 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+                                className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
                             >
                                 <Plus size={16} /> {t('createBtn')}
                             </Link>
@@ -119,10 +119,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             </div>
 
             {/* Host Profile Info Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-800 transition-colors">
-                        <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6">{t('hostInfo')}</h2>
+            <div className={cn("grid grid-cols-1 lg:grid-cols-3 gap-8", bannerUrl ? "" : "px-4")}>
+                <div className="lg:col-span-2 flex flex-col h-full">
+                    <div className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors h-full">
+                        <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 mb-6">{t('hostInfo')}</h2>
                         <div className="flex flex-col md:flex-row gap-8 items-start">
                             {hostProfile?.logo && (
                                 <div className="w-24 h-24 rounded-3xl overflow-hidden border-2 border-slate-100 shadow-sm shrink-0">
@@ -131,17 +131,17 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             )}
                             <div className="space-y-4 flex-1">
                                 <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('businessName')}</p>
-                                    <p className="text-xl font-bold text-slate-900 dark:text-white transition-colors">{hostProfile?.user?.name || user.name}</p>
+                                    <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('businessName')}</p>
+                                    <p className="text-xl font-bold text-custom-dark dark:text-white transition-colors">{hostProfile?.user?.name || user.name}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('contactEmail')}</p>
-                                    <p className="font-bold text-slate-600 dark:text-slate-300 transition-colors">{user.email}</p>
+                                    <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('contactEmail')}</p>
+                                    <p className="font-bold text-custom-dark/60 dark:text-custom-cream/60 transition-colors">{user.email}</p>
                                 </div>
                                 {hostProfile?.phone && (
                                     <div>
-                                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter mb-0.5">{t('phone')}</p>
-                                        <p className="font-bold text-slate-600 dark:text-slate-300 transition-colors">{hostProfile.phone}</p>
+                                        <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('phone')}</p>
+                                        <p className="font-bold text-custom-dark/60 dark:text-custom-cream/60 transition-colors">{hostProfile.phone}</p>
                                     </div>
                                 )}
                             </div>
@@ -150,13 +150,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 </div>
 
                 {/* Quick Actions / Info */}
-                <div className="space-y-6">
-                    <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 p-6 rounded-[2.5rem] transition-colors">
-                        <h3 className="text-indigo-900 dark:text-indigo-400 font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
+                <div className="flex flex-col h-full space-y-6">
+                    <div className="bg-custom-purple/10 dark:bg-custom-purple/20 border border-custom-purple/10 dark:border-custom-purple/30 p-8 rounded-4xl transition-colors flex-1 flex flex-col justify-center">
+                        <h3 className="text-custom-purple dark:text-custom-cyan font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
                             {t('subscription')} <ExternalLink size={14} />
                         </h3>
-                        <p className="text-indigo-600 dark:text-indigo-300 font-bold transition-colors">{t('standardPlan')}</p>
-                        <p className="text-[10px] text-indigo-400 dark:text-indigo-500 font-bold uppercase mt-1 transition-colors">{t('renewal')}: 04/01/2026</p>
+                        <p className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg">{t('standardPlan')}</p>
+                        <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">{t('renewal')}: 04/01/2026</p>
                     </div>
                 </div>
             </div>
@@ -166,17 +166,17 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
 function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, label: string, value: string, color: string, isGlass?: boolean }) {
     const colorClasses: any = {
-        indigo: "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-800",
-        pink: "bg-pink-50 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400 border-pink-100 dark:border-pink-800",
+        indigo: "bg-custom-purple/10 dark:bg-custom-purple/30 text-custom-purple dark:text-custom-cyan border-custom-purple/10 dark:border-custom-purple/20",
+        pink: "bg-custom-pink/10 dark:bg-custom-pink/30 text-custom-pink border-custom-pink/10 dark:border-custom-pink/20",
         emerald: "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800",
     };
 
     return (
         <div className={cn(
-            "p-8 rounded-[2.5rem] shadow-sm border transition-all duration-300 flex items-center gap-6",
+            "p-8 rounded-2xl shadow-sm border transition-all duration-300 flex items-center gap-6",
             isGlass
-                ? "bg-white/10 dark:bg-slate-900/20 backdrop-blur-xl border-white/20 dark:border-slate-800/40 hover:bg-white/20 dark:hover:bg-slate-900/30"
-                : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:shadow-md dark:hover:shadow-indigo-900/10"
+                ? "bg-white/10 dark:bg-custom-dark/20 backdrop-blur-xl border-white/20 dark:border-custom-cream/10 hover:bg-white/20 dark:hover:bg-custom-dark/30"
+                : "bg-white dark:bg-custom-dark border-custom-dark/10 dark:border-custom-cream/10 hover:shadow-md dark:hover:shadow-custom-purple/10"
         )}>
             <div className={cn("p-4 rounded-3xl border flex items-center justify-center transition-colors shadow-inner", colorClasses[color])}>
                 <Icon size={24} />

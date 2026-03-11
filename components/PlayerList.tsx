@@ -18,13 +18,13 @@ export function PlayerList({ players, className }: PlayerListProps) {
                     key={player.id}
                     className="flex flex-col items-center gap-2 animate-in fade-in zoom-in duration-300"
                 >
-                    <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-4 border-white shadow-xl bg-gray-100">
+                    <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-4 border-custom-cream shadow-xl bg-custom-cream">
                         <img
                             src={player.avatar}
                             alt={player.name}
                             className="w-full h-full object-cover"
                         />
-                        <div className="absolute bottom-0 right-0 left-0 bg-black/60 text-white text-[10px] py-0.5 text-center font-bold">
+                        <div className="absolute bottom-0 right-0 left-0 bg-custom-dark/60 text-white text-[10px] py-0.5 text-center font-bold">
                             {player.score} {tCommon('points')}
                         </div>
                     </div>
