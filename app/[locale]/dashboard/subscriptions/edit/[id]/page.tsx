@@ -34,9 +34,6 @@ export default async function EditSubscriptionPage({ params }: { params: Promise
             initialData={{
                 id: subscription.id,
                 name: subscription.name,
-                priceMonthly: subscription.priceMonthly,
-                priceSemestral: subscription.priceSemestral,
-                priceAnnual: subscription.priceAnnual,
                 stripePriceIdMonthly: subscription.stripePriceIdMonthly,
                 stripePriceIdSemestral: subscription.stripePriceIdSemestral,
                 stripePriceIdAnnual: subscription.stripePriceIdAnnual,
