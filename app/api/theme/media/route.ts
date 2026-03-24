@@ -37,7 +37,7 @@ export async function GET(req: Request) {
             return new NextResponse("Media not found", { status: 404 });
         }
 
-        return new NextResponse(buffer, {
+        return new NextResponse(new Uint8Array(buffer), {
             headers: {
                 'Content-Type': contentType,
                 'Cache-Control': 'public, max-age=86400, immutable',

@@ -23,16 +23,16 @@ export async function POST(req: Request) {
         const soundtrackFile = formData.get("soundtrack") as File | null;
         const soundtrackAction = formData.get("soundtrackAction") as string;
 
-        let bgImageBuffer: Buffer | null = null;
+        let bgImageBuffer: Uint8Array<ArrayBuffer> | null = null;
         if (bgImageAction === 'upload' && bgImageFile && bgImageFile.size > 0) {
             const bytes = await bgImageFile.arrayBuffer();
-            bgImageBuffer = Buffer.from(bytes);
+            bgImageBuffer = new Uint8Array(bytes.slice(0));
         }
 
-        let soundtrackBuffer: Buffer | null = null;
+        let soundtrackBuffer: Uint8Array<ArrayBuffer> | null = null;
         if (soundtrackAction === 'upload' && soundtrackFile && soundtrackFile.size > 0) {
             const bytes = await soundtrackFile.arrayBuffer();
-            soundtrackBuffer = Buffer.from(bytes);
+            soundtrackBuffer = new Uint8Array(bytes.slice(0));
         }
 
         const newTheme = await prisma.theme.create({
