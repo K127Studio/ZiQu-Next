@@ -57,9 +57,29 @@ export const authOptions: NextAuthOptions = {
         token.role = (user as any).role;
         token.id = user.id;
         token.name = user.name;
+        token.originalSuperuserId = undefined;
       }
-      if (trigger === "update" && session?.name) {
-        token.name = session.name;
+      if (trigger === "update" && session !== null) {
+        if (session.name) {
+          token.name = session.name;
+        }
+        if (session.impersonateUserId) {
+          // Store original superuser ID and name if we are impersonating someone
+          if (token.role === "SUPERUSER" && !token.originalSuperuserId) {
+            token.originalSuperuserId = token.id;
+            token.originalSuperuserName = token.name;
+          }
+          token.id = session.impersonateUserId;
+          token.name = session.impersonateName;
+          token.role = "QUIZ_HOST";
+        } else if (session.revertImpersonation && token.originalSuperuserId) {
+          // Revert back to superuser
+          token.id = token.originalSuperuserId;
+          token.name = token.originalSuperuserName as string;
+          token.role = "SUPERUSER";
+          token.originalSuperuserId = undefined;
+          token.originalSuperuserName = undefined;
+        }
       }
       return token;
     },
@@ -68,6 +88,9 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).role = token.role as string;
         (session.user as any).id = token.id as string;
         session.user.name = token.name as string;
+        if (token.originalSuperuserId) {
+          (session.user as any).originalSuperuserId = token.originalSuperuserId as string;
+        }
       }
       return session;
     },

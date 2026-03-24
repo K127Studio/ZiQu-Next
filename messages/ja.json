@@ -54,6 +54,9 @@
     "subscription": "サブスクリプション",
     "standardPlan": "スタンダードプラン",
     "renewal": "更新",
+    "sessionsLeft": "残りセッション数",
+    "activeQuiz": "アクティブなクイズ",
+    "viewPlans": "プランを表示",
     "superuser": {
       "title": "スーパーユーザーダッシュボード",
       "subtitle": "グローバルシステム管理",
@@ -73,6 +76,8 @@
     "subscription": "サブスクリプション",
     "standardPlan": "スタンダードプラン",
     "renewal": "更新",
+    "sessionsLeft": "残りセッション数",
+    "activeQuiz": "アクティブなクイズ",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "住所・番地",
     "streetPlaceholder": "例: ローマ通り12番地",
@@ -97,6 +102,7 @@
       "bannerHint": "横長、16:9推奨 (最小 1920x400px)",
       "upload": "アップロード",
       "change": "変更",
+      "viewPlans": "プランを表示",
       "deleteBanner": "バナーを削除"
     }
   },
@@ -176,9 +182,12 @@
     "correctAnswerWas": "正解は：",
     "totalScore": "合計スコア",
     "setRecord": "あなたが記録を更新しました！",
+    "newRecord": "新記録達成！",
     "waitNext": "次をお待ちください...",
     "exit": "試合終了",
-    "youAreIn": "参加完了！"
+    "youAreIn": "参加完了！",
+    "accessDenied": "アクセス拒否",
+    "invalidQuiz": "クイズが無効か期限切れです。ホストの画面からQRコードをもう一度スキャンしてください。"
   },
   "Host": {
     "hostedBy": "ホスト：",
@@ -227,6 +236,8 @@
     "durationPlaceholder": "例: 60",
     "quizBanner": "クイズバナー",
     "uploadBanner": "バナーをアップロード",
+    "quizTheme": "クイズのテーマ",
+    "defaultTheme": "デフォルトテーマ",
     "questions": "質問",
     "addQuestion": "質問を追加",
     "questionPlaceholder": "ここに質問を入力してください...",
@@ -251,5 +262,56 @@
       "saveError": "保存中にエラーが発生しました",
       "connectionError": "接続エラー"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "プラン名は必須です",
+      "saveError": "サブスクリプションプランの保存に失敗しました"
+    },
+    "priceSemestral": "半年額"
+  },
+  "Plans": {
+    "title": "プランを選択",
+    "subtitle": "あなたのクイズニーズにぴったりのプランをお選びください",
+    "monthly": "月額",
+    "annual": "年額",
+    "save": "お得",
+    "getStarted": "開始する",
+    "currentPlan": "現在のプラン",
+    "back": "ダッシュボードに戻る",
+    "features": {
+      "unlimitedQuizzes": "クイズ無制限",
+      "maxQuizzes": "クイズ{count}個まで",
+      "unlimitedSessions": "セッション無制限",
+      "maxSessions": "月間{count}セッションまで",
+      "aiAssistant": "AIアシスタント"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "クイズの作成制限に達しました",
+    "subtitle": "サブスクリプション管理",
+    "message": "現在のプランで作成可能なすべてのクイズを作成済みです（{max} 個中 {count} 個）。新しいクイズを作成するには、上位プランへのアップグレードが必要です。",
+    "upgradeBtn": "今すぐアップグレード",
+    "cancel": "キャンセル"
+  },
+  "SessionLimitModal": {
+    "title": "セッション制限に達しました",
+    "subtitle": "サブスクリプション管理",
+    "message": "現在のプランの月間最大セッション数に達しました（{max} 回中 {count} 回）。制限なしでプレイを続けるには、上位プランにアップグレードしてください。",
+    "upgradeBtn": "今すぐアップグレード",
+    "cancel": "キャンセル"
   }
 }

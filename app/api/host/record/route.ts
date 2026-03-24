@@ -3,23 +3,34 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const { hostName, score, playerId } = await req.json();
+    const { hostName, hostId: providedHostId, score, playerId } = await req.json();
 
-    if (!hostName || score === undefined) {
+    if ((!hostName && !providedHostId) || score === undefined) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
-    const host = await prisma.quizHost.findFirst({
-        where: {
-            user: {
-                name: {
-                    contains: hostName.replace(/-/g, ' '),
-                    mode: 'insensitive'
+    let host = null;
+
+    if (providedHostId) {
+        host = await prisma.quizHost.findUnique({
+            where: { id: providedHostId },
+            select: { id: true, bestScore: true }
+        });
+    }
+
+    if (!host && hostName) {
+        host = await prisma.quizHost.findFirst({
+            where: {
+                user: {
+                    name: {
+                        equals: hostName.replace(/-/g, ' '),
+                        mode: 'insensitive'
+                    }
                 }
-            }
-        },
-        select: { id: true, bestScore: true }
-    });
+            },
+            select: { id: true, bestScore: true }
+        });
+    }
 
     if (!host) {
       return NextResponse.json({ error: "Host not found" }, { status: 404 });

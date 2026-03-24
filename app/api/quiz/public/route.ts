@@ -6,16 +6,18 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const hostName = searchParams.get("hostName");
     const quizName = searchParams.get("quizName");
+    const id = searchParams.get("id");
 
     if (!hostName || !quizName) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
-    // Cerchiamo il quiz basato sul titolo (slugificato) e sull'host
+    // Cerchiamo il quiz basato sul titolo (slugificato), sull'host e opzionalmente sull'id
     // Nota: In produzione questo dovrebbe essere un match più robusto (es. slug field)
     // Per ora cerchiamo un quiz che appartenga a un host il cui nome utente sia storeName
     const quiz = await prisma.quiz.findFirst({
       where: {
+        ...(id ? { id } : {}),
         title: {
           contains: quizName.replace(/-/g, ' '),
           mode: 'insensitive'
@@ -37,7 +39,26 @@ export async function GET(req: Request) {
             phone: true,
             user: {
               select: { name: true }
+            },
+            subscriptionPlans: {
+              where: { status: "ACTIVE" },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              include: {
+                subscription: true
+              }
             }
+          }
+        },
+        theme: {
+          select: {
+            id: true,
+            name: true,
+            primaryColor: true,
+            secondaryColor: true,
+            fontFamily: true,
+            bgMediaType: true,
+            soundtrack: true
           }
         },
         questions: {
@@ -55,7 +76,15 @@ export async function GET(req: Request) {
 
     const sanitizedQuiz = {
       ...quiz,
-      bannerImage: (quiz as any).bannerImage ? true : false,
+      theme: quiz.theme ? {
+        id: quiz.theme.id,
+        name: quiz.theme.name,
+        primaryColor: quiz.theme.primaryColor,
+        secondaryColor: quiz.theme.secondaryColor,
+        fontFamily: quiz.theme.fontFamily,
+        bgMediaType: quiz.theme.bgMediaType,
+        hasSoundtrack: !!quiz.theme.soundtrack,
+      } : null,
       questions: (quiz as any).questions.map((q: any) => ({
         ...q,
         image: q.image ? true : false

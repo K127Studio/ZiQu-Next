@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, use, useRef } from 'react';
+import { useState, useEffect, use, useRef, useMemo } from 'react';
 import { useRouter } from '@/lib/navigation';
+import { useSearchParams } from 'next/navigation';
 import { AvatarSelector } from '@/components/AvatarSelector';
 import Pusher from 'pusher-js';
 import { cn } from '@/lib/utils';
@@ -26,15 +27,35 @@ interface JoinPageProps {
 
 type LocalState = 'JOIN' | 'WAITING' | 'PLAYING' | 'RESULTS';
 
+function deterministicShuffle<T>(array: T[], seed: string): T[] {
+    const hash = (str: string) => {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+            h = (h << 5) - h + str.charCodeAt(i);
+            h |= 0;
+        }
+        return Math.abs(h);
+    };
+
+    return [...array].sort((a, b) => {
+        const hashA = hash(seed + (a as any).id);
+        const hashB = hash(seed + (b as any).id);
+        return hashA - hashB;
+    });
+}
+
 export default function JoinPage({ params }: JoinPageProps) {
     const { locale, hostName, quizName } = use(params);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const quizIdParam = searchParams.get('id');
     const t = useTranslations('Join');
     const tCommon = useTranslations('Common');
     const tHost = useTranslations('Host');
 
     // Security
     const [securityError, setSecurityError] = useState(false);
+    const [invalidQuizError, setInvalidQuizError] = useState(false);
 
     // Player Data
     const [name, setName] = useState('');
@@ -53,7 +74,7 @@ export default function JoinPage({ params }: JoinPageProps) {
     const [quizStatus, setQuizStatus] = useState<any>(null); // { state, question, questionIndex }
     const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [quizData, setQuizData] = useState<any>(null); // To store bannerImage info, etc.
+    const [quizData, setQuizData] = useState<any>(null); // To store quiz info, etc.
     const [isPaused, setIsPaused] = useState(false);
     const [timeLeft, setTimeLeft] = useState(60);
     const [loading, setLoading] = useState(true);
@@ -87,19 +108,33 @@ export default function JoinPage({ params }: JoinPageProps) {
 
     // 1.5 Fetch Quiz Metadata
     useEffect(() => {
-        fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}`)
-            .then(res => res.json())
+        if (!quizIdParam) {
+            setInvalidQuizError(true);
+            setLoading(false);
+            return;
+        }
+
+        fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}&id=${quizIdParam}`)
+            .then(res => {
+                if (!res.ok) throw new Error("Quiz not found or invalid ID");
+                return res.json();
+            })
             .then(data => {
-                if (data.error) return;
+                if (data.error) {
+                    setInvalidQuizError(true);
+                    setLoading(false);
+                    return;
+                }
 
                 setQuizData(data);
                 setLoading(false);
             })
             .catch(err => {
                 console.error("Failed to fetch quiz metadata:", err);
+                setInvalidQuizError(true);
                 setLoading(false);
             });
-    }, [hostName, quizName]);
+    }, [hostName, quizName, quizIdParam]);
 
     // 2. Real-time Listeners
     useEffect(() => {
@@ -243,6 +278,11 @@ export default function JoinPage({ params }: JoinPageProps) {
                 localState;
 
     const currentQuestion = quizStatus?.question;
+    const shuffledAnswers = useMemo(() => {
+        if (!currentQuestion?.answers) return [];
+        return deterministicShuffle(currentQuestion.answers, currentQuestion.id);
+    }, [currentQuestion?.id, currentQuestion?.answers]);
+
     const isPressure = currentQuestion?.type === 'PRESSURE';
 
     // Timer Logic for Player
@@ -263,14 +303,16 @@ export default function JoinPage({ params }: JoinPageProps) {
         setSelectedAnswer(answerId);
         setIsSubmitting(true);
 
+        const earnedPoints = points > 0 ? points + timeLeft : points;
+
         try {
             await fetch('/api/quiz/answer', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ channelName, playerId, answerId, points }),
+                body: JSON.stringify({ channelName, playerId, answerId, points: earnedPoints }),
             });
             // Always update local score (handles negative points like -25)
-            setScore(prev => prev + points);
+            setScore(prev => prev + earnedPoints);
         } catch (err) {
             console.error(err);
             setIsSubmitting(false);
@@ -311,6 +353,21 @@ export default function JoinPage({ params }: JoinPageProps) {
                 </div>
             )}
 
+            {/* INVALID QUIZ ERROR OVERLAY */}
+            {invalidQuizError && (
+                <div className="fixed inset-0 z-200 bg-custom-dark flex flex-col items-center justify-center p-8 text-center">
+                    <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mb-8 border border-red-500/50">
+                        <AlertCircle className="text-red-500" size={40} />
+                    </div>
+                    <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
+                        {t('accessDenied')}
+                    </h2>
+                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em] max-w-xs leading-relaxed">
+                        {t('invalidQuiz')}
+                    </p>
+                </div>
+            )}
+
             {/* GLOBAL PAUSE OVERLAY */}
             {isPaused && currentView !== 'JOIN' && (
                 <div className="fixed inset-0 z-100 bg-custom-dark/95 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
@@ -328,33 +385,8 @@ export default function JoinPage({ params }: JoinPageProps) {
 
             {/* UI - Render Join Form */}
             {currentView === 'JOIN' && (
-                <div className="min-h-screen bg-custom-cream flex flex-col items-center">
-                    {quizData?.bannerImage && (
-                        <div className="w-full h-48 md:h-48 relative overflow-hidden mb-8 shadow-lg">
-                            <img
-                                src={`/api/quiz/image?quizId=${quizData.id}&t=${new Date(quizData.updatedAt).getTime()}`}
-                                alt="Banner"
-                                className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-custom-dark/40 backdrop-blur-[1px]" />
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-                                <h1 className="text-2xl md:text-3xl font-black text-white uppercase italic drop-shadow-lg">{quizData.title}</h1>
-                                <p className="text-white/80 font-bold uppercase text-[10px] tracking-[0.3em]">{t('title')}</p>
-                            </div>
-                        </div>
-                    )}
-
-                    {!quizData?.bannerImage && (
-                        <div className="text-center pt-12 pb-4 space-y-2">
-                            <h1 className="text-4xl font-black text-custom-dark uppercase italic">{t('subtitle')}</h1>
-                            <p className="text-custom-dark/60 font-bold uppercase text-[10px] tracking-[0.3em]">{t('platform')}</p>
-                        </div>
-                    )}
-
-                    <div className={cn(
-                        "w-full max-w-sm bg-white p-8 rounded-4xl shadow-xl space-y-8 border border-custom-dark/10",
-                        quizData?.bannerImage && "-mt-8 relative z-10 mx-6"
-                    )}>
+                <div className="min-h-screen bg-custom-cream flex flex-col items-center justify-center p-6">
+                    <div className="w-full max-w-sm bg-white p-8 rounded-4xl shadow-xl space-y-8 border border-custom-dark/10 relative z-10">
                         <div className="space-y-4">
                             <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1">{t('nickname')}</label>
                             <input
@@ -513,20 +545,21 @@ export default function JoinPage({ params }: JoinPageProps) {
                                         )}
 
                                         <div className="grid grid-cols-1 gap-4 pt-4">
-                                            {quizStatus.question.answers
-                                                ?.filter((ans: any) => ans.text && ans.text.trim() !== "")
+                                            {shuffledAnswers
+                                                .filter((ans: any) => ans.text && ans.text.trim() !== '')
                                                 .map((ans: any, idx: number) => (
                                                     <button
                                                         key={ans.id}
                                                         onClick={() => submitAnswer(ans.id, ans.points)}
-                                                        disabled={selectedAnswer !== null}
+                                                        disabled={selectedAnswer !== null || isSubmitting}
                                                         className={cn(
-                                                            "w-full p-4 md:p-6 min-h-20 rounded-2xl font-black uppercase text-sm tracking-widest border-4 transition-all flex items-center justify-between",
-                                                            isPressure ? "bg-red-950/20 border-red-900/50 text-red-500 hover:border-red-600" : "bg-custom-dark border-custom-purple text-white active:scale-95",
-                                                            isPressure && !selectedAnswer && "animate-pressure-combined"
+                                                            "w-full p-4 rounded-2xl border-2 text-left transition-all duration-300 flex items-center gap-4",
+                                                            isPressure ? "border-red-900/50 bg-red-950/20 text-red-500" : "border-custom-dark/10 bg-white text-custom-dark",
+                                                            selectedAnswer === ans.id && (isPressure ? "bg-red-600 text-white border-red-400" : "bg-custom-purple text-white border-custom-purple shadow-lg"),
+                                                            selectedAnswer !== null && selectedAnswer !== ans.id && "opacity-50 grayscale scale-95"
                                                         )}
                                                     >
-                                                        <div className="flex items-center gap-4 text-left">
+                                                        <div className="flex items-center gap-3">
                                                             <span className="opacity-50 text-xs shrink-0">0{idx + 1}</span>
                                                             <span className="wrap-break-word">{ans.text}</span>
                                                         </div>
@@ -546,7 +579,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                 <div className={cn(
                     "min-h-screen p-6 flex flex-col items-center justify-center text-center space-y-8 transition-colors duration-1000",
                     (() => {
-                        if (quizStatus?.state === 'FINAL_RESULTS') return "bg-amber-500";
+                        if (quizStatus?.state === 'FINAL_RESULTS') return "";
                         if (!selectedAnswer) return isPressure ? "bg-red-950" : "bg-red-600";
                         const question = quizStatus?.question;
                         const myAnswer = question?.answers?.find((a: any) => a.id === selectedAnswer);
@@ -591,7 +624,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                         )}
                     </div>
 
-                    <div className="bg-black/20 p-8 rounded-4xl border border-white/10 w-full max-w-xs transition-all duration-1000 relative overflow-hidden">
+                    <div className="bg-black/20 p-8 rounded-4xl border border-white/10 w-full max-w-md transition-all duration-1000 relative overflow-hidden">
                         {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.isNewRecord && quizStatus?.recordWinnerId === playerId && (
                             <div className="absolute top-0 right-0 bg-white text-amber-600 px-4 py-1 rounded-bl-2xl font-black text-[10px] tracking-widest animate-pulse shadow-xl">
                                 {t('newRecord')}
@@ -607,7 +640,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                     </div>
 
                     {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.players && (
-                        <div className="w-full max-w-sm mt-8 space-y-3">
+                        <div className="w-full max-w-md mt-8 space-y-3">
                             <h3 className="text-white font-black uppercase text-xs tracking-[0.2em] mb-4">{tHost('finalRankings')}</h3>
                             {quizStatus.players.slice(0, 10).map((p: any, i: number) => (
                                 <div key={p.id} className={cn(

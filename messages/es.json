@@ -35,7 +35,11 @@
     "error": "Ocurrió un error",
     "errorDeletion": "Error al eliminar",
     "errorConnection": "Error de conexión",
-    "points": "PT"
+    "points": "PT",
+    "deleteThemeTitle": "¿Eliminar Tema?",
+    "deleteThemeConfirm": "¿Estás seguro de que deseas eliminar este tema?",
+    "deleteSubscriptionTitle": "¿Eliminar Suscripción?",
+    "deleteSubscriptionConfirm": "¿Estás seguro de que deseas eliminar esta suscripción?"
   },
   "Dashboard": {
     "title": "Panel de Control",
@@ -54,6 +58,9 @@
     "subscription": "Suscripción",
     "standardPlan": "Plan Estándar",
     "renewal": "Renovación",
+    "sessionsLeft": "Sesiones Restantes",
+    "activeQuiz": "Quizzes Activos",
+    "viewPlans": "Ver Planes",
     "superuser": {
       "title": "Panel de Superusuario",
       "subtitle": "Gestión global del sistema",
@@ -73,6 +80,8 @@
     "subscription": "Suscripción",
     "standardPlan": "Plan Estándar",
     "renewal": "Renovación",
+    "sessionsLeft": "Sesiones Restantes",
+    "activeQuiz": "Quizzes Activos",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "Dirección / Calle",
     "streetPlaceholder": "ej. Via Roma, 12",
@@ -97,6 +106,7 @@
       "bannerHint": "Horizontal, recomendado 16:9 (mín. 1920x400px)",
       "upload": "Subir",
       "change": "Cambiar",
+      "viewPlans": "Ver Planes",
       "deleteBanner": "Eliminar Banner"
     }
   },
@@ -176,9 +186,12 @@
     "correctAnswerWas": "La respuesta correcta era:",
     "totalScore": "Tu Puntuación Total",
     "setRecord": "¡ESTABLECISTE EL RÉCORD!",
+    "newRecord": "¡NUEVO RÉCORD!",
     "waitNext": "Espera la siguiente...",
     "exit": "Partida Terminada",
-    "youAreIn": "¡Estás dentro!"
+    "youAreIn": "¡Estás dentro!",
+    "accessDenied": "Acceso denegado",
+    "invalidQuiz": "Quiz no válido o caducado. Por favor, escanee el código QR de nuevo desde la pantalla del anfitrión."
   },
   "Host": {
     "hostedBy": "Organizado por",
@@ -227,6 +240,8 @@
     "durationPlaceholder": "ej.: 60",
     "quizBanner": "Banner del Quiz",
     "uploadBanner": "Subir Banner",
+    "quizTheme": "Tema del Quiz",
+    "defaultTheme": "Tema predeterminado",
     "questions": "Preguntas",
     "addQuestion": "Añadir Pregunta",
     "questionPlaceholder": "Escribe tu pregunta aquí...",
@@ -251,5 +266,56 @@
       "saveError": "Error al guardar",
       "connectionError": "Error de conexión"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "El nombre del plan es obligatorio",
+      "saveError": "Error al guardar el plan de suscripción"
+    },
+    "priceSemestral": "Precio Semestral"
+  },
+  "Plans": {
+    "title": "Elige tu Plan",
+    "subtitle": "Selecciona el plan perfecto para tus necesidades de quiz",
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "save": "Ahorra",
+    "getStarted": "Empezar",
+    "currentPlan": "Plan Actual",
+    "back": "Volver al Dashboard",
+    "features": {
+      "unlimitedQuizzes": "Quizzes Ilimitados",
+      "maxQuizzes": "{count} Quizzes",
+      "unlimitedSessions": "Sessiones Ilimitadas",
+      "maxSessions": "{count} Sesiones al mes",
+      "aiAssistant": "Asistente AI"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "Límite de Cuestionarios Alcanzado",
+    "subtitle": "Gestión de Suscripción",
+    "message": "Ya has creado todos los cuestionarios disponibles para tu plan actual ({count} de {max}). Para crear nuevos, necesitas actualizar a un plan superior.",
+    "upgradeBtn": "Actualizar Ahora",
+    "cancel": "Cancelar"
+  },
+  "SessionLimitModal": {
+    "title": "Límite de Sesiones Alcanzado",
+    "subtitle": "Gestión de Suscripción",
+    "message": "Has alcanzado el límite máximo de sesiones mensuales para tu plan actual ({count} de {max}). Para seguir jugando sin límites, por favor actualiza a un plan superior.",
+    "upgradeBtn": "Actualizar Ahora",
+    "cancel": "Cancelar"
   }
 }

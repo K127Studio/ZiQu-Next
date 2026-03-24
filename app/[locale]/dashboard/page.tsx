@@ -11,6 +11,7 @@ import {
     Plus
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CreateQuizButton } from "@/components/CreateQuizButton";
 
 import { getTranslations } from "next-intl/server";
 
@@ -31,15 +32,24 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     let hostProfile = null;
     let quizCount = 0;
     if (user.role === "QUIZ_HOST") {
-        hostProfile = (await prisma.quizHost.findUnique({
+        hostProfile = (await (prisma.quizHost as any).findUnique({
             where: { userId: user.id },
             include: {
                 user: { select: { name: true } },
                 _count: {
                     select: { quizzes: true }
-                }
+                },
+                subscriptionPlans: {
+                    where: { status: "ACTIVE" },
+                    orderBy: { createdAt: "desc" },
+                    take: 1,
+                    include: {
+                        subscription: true
+                    }
+                },
+                subscription: true
             }
-        })) as any;
+        } as any)) as any;
         quizCount = hostProfile?._count?.quizzes || 0;
     }
 
@@ -100,12 +110,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             </p>
                         </div>
                         <div className="flex gap-3">
-                            <Link
-                                href={`/${locale}/dashboard/create`}
-                                className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
-                            >
-                                <Plus size={16} /> {t('createBtn')}
-                            </Link>
+                            <CreateQuizButton 
+                                locale={locale} 
+                                t={t('createBtn')} 
+                                quizCount={quizCount} 
+                                maxQuizzes={
+                                    hostProfile?.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1
+                                } 
+                            />
                         </div>
                     </div>
 
@@ -155,8 +167,38 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                         <h3 className="text-custom-purple dark:text-custom-cyan font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
                             {t('subscription')} <ExternalLink size={14} />
                         </h3>
-                        <p className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg">{t('standardPlan')}</p>
-                        <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">{t('renewal')}: 04/01/2026</p>
+                        {hostProfile?.subscriptionPlans?.[0] ? (
+                            <>
+                                <p className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg">
+                                    {hostProfile.subscriptionPlans[0].subscription?.name || t('standardPlan')}
+                                </p>
+                                <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">
+                                    {t('renewal')}: {new Date(hostProfile.subscriptionPlans[0].endDate).toLocaleDateString()}
+                                </p>
+                                
+                                <div className="mt-4 space-y-2 border-t border-custom-purple/10 pt-4">
+                                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-custom-purple/60 dark:text-custom-cyan/40">
+                                        <span>{t('sessionsLeft')}</span>
+                                        <span className="text-custom-purple dark:text-custom-cyan">
+                                            {hostProfile.subscriptionPlans[0].sessionsLeft} / {hostProfile.subscriptionPlans[0].subscription?.maxSessionsPerMonth ?? '∞'}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-custom-purple/60 dark:text-custom-cyan/40">
+                                        <span>{t('activeQuiz')}</span>
+                                        <span className="text-custom-purple dark:text-custom-cyan">
+                                            {quizCount} / {hostProfile.subscriptionPlans[0].subscription?.maxQuizzes ?? '∞'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <Link 
+                                href={`/${locale}/plans`}
+                                className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg hover:text-custom-pink"
+                            >
+                                {t('viewPlans') || 'View Plans & Upgrade'} →
+                            </Link>
+                        )}
                     </div>
                 </div>
             </div>

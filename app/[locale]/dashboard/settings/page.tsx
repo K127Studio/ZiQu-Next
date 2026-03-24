@@ -11,6 +11,7 @@ import {
     Loader2,
     CheckCircle2,
     Trash2,
+    Pencil,
     MapPin,
     ExternalLink
 } from 'lucide-react';
@@ -64,6 +65,9 @@ export default function SettingsPage() {
         street: '',
     });
     const [deleteBanner, setDeleteBanner] = useState(false);
+    const [deleteLogo, setDeleteLogo] = useState(false);
+    const [activePlan, setActivePlan] = useState<any>(null);
+    const [quizCount, setQuizCount] = useState(0);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
     const validateField = (name: string, value: string) => {
@@ -127,6 +131,10 @@ export default function SettingsPage() {
                         zipCode: data.zipCode || '',
                         street: data.street || '',
                     });
+                    if (data.subscriptionPlans && data.subscriptionPlans.length > 0) {
+                        setActivePlan(data.subscriptionPlans[0]);
+                    }
+                    setQuizCount(data._count?.quizzes || 0);
                 }
             } catch (err) {
                 console.error(err);
@@ -178,6 +186,7 @@ export default function SettingsPage() {
         if (formData.logo instanceof File) sendData.append('logo', formData.logo);
         if (formData.banner instanceof File) sendData.append('banner', formData.banner);
         sendData.append('deleteBanner', deleteBanner.toString());
+        sendData.append('deleteLogo', deleteLogo.toString());
 
         try {
             const res = await fetch('/api/host/profile', {
@@ -446,130 +455,142 @@ export default function SettingsPage() {
                             <h3 className="text-custom-purple dark:text-custom-cyan font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
                                 {t('subscription')} <ExternalLink size={14} />
                             </h3>
-                            <p className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg">{t('standardPlan')}</p>
-                            <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">{t('renewal')}: 04/01/2026</p>
+                            {activePlan ? (
+                                <>
+                                    <p className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg">
+                                        {activePlan.subscription?.name || t('standardPlan')}
+                                    </p>
+                                    <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">
+                                        {activePlan.status === 'EXPIRED' ? 'Expired' : t('renewal')}: {new Date(activePlan.endDate).toLocaleDateString()}
+                                    </p>
+
+                                    <div className="mt-4 space-y-2 border-t border-custom-purple/10 pt-4">
+                                        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-custom-purple/60 dark:text-custom-cyan/40">
+                                            <span>{t('sessionsLeft')}</span>
+                                            <span className="text-custom-purple dark:text-custom-cyan">
+                                                {activePlan.sessionsLeft} / {activePlan.subscription?.maxSessionsPerMonth ?? '∞'}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-custom-purple/60 dark:text-custom-cyan/40">
+                                            <span>{t('activeQuiz')}</span>
+                                            <span className="text-custom-purple dark:text-custom-cyan">
+                                                {quizCount} / {activePlan.subscription?.maxQuizzes ?? '∞'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <button 
+                                    type="button"
+                                    onClick={() => router.push('/plans')}
+                                    className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg text-left hover:text-custom-pink"
+                                >
+                                    {t('viewPlans') || 'View Plans & Upgrade'} →
+                                </button>
+                            )}
                         </div>
 
                     </div>
 
-                    {/* Branding */}
-                    <div className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 space-y-8 transition-colors md:col-span-2">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-custom-pink/10 dark:bg-custom-pink/20 rounded-xl">
-                                    <ImageIcon className="text-custom-pink" size={20} />
-                                </div>
-                                <div>
-                                    <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('branding.title')}</h2>
-                                    <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 font-medium">{t('branding.subtitle')}</p>
-                                </div>
+                    <div className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 space-y-6 transition-colors md:col-span-2">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-custom-pink/10 dark:bg-custom-pink/20 rounded-xl">
+                                <ImageIcon className="text-custom-pink" size={20} />
+                            </div>
+                            <div>
+                                <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('branding.title')}</h2>
+                                <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 font-medium">{t('branding.subtitle')}</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             {/* Logo Upload */}
                             <div className="lg:col-span-1 flex flex-col gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.logo')}</label>
-                                    <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1">{t('branding.logoHint')}</p>
-                                </div>
-
-                                <div className="flex-1 flex flex-col gap-6 p-6 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 hover:border-custom-pink/30 dark:hover:border-custom-pink/30 transition-all group">
-                                    <div className="flex-1 flex items-center justify-center">
-                                        <div className="relative w-32 h-32 rounded-3xl overflow-hidden shadow-xl border-4 border-white dark:border-custom-dark bg-white dark:bg-custom-dark flex items-center justify-center transition-transform group-hover:scale-105 duration-300">
-                                            {formData.logo ? (
-                                                <img
-                                                    src={typeof formData.logo === 'string' ? formData.logo : URL.createObjectURL(formData.logo)}
-                                                    alt="Logo Preview"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <ImageIcon size={40} className="text-custom-dark/20 dark:text-custom-cream/20" />
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className="w-full">
-                                        <input
-                                            id="logo-upload"
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                if (file) setFormData({ ...formData, logo: file });
-                                            }}
-                                            className="hidden"
-                                        />
-                                        <label
-                                            htmlFor="logo-upload"
-                                            className="block w-full text-center py-3 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 cursor-pointer transition-all"
-                                        >
-                                            {formData.logo ? t('branding.change') : t('branding.upload')}
+                                <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.logo')}</label>
+                                <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('branding.logoHint')}</p>
+                                <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
+                                    {formData.logo && !deleteLogo ? (
+                                        <>
+                                            <img src={typeof formData.logo === 'string' ? formData.logo : URL.createObjectURL(formData.logo)} className="w-full h-full object-cover" alt="Logo" />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                                <label htmlFor="logo-edit" className="p-3 bg-white text-custom-dark rounded-xl cursor-pointer hover:bg-custom-pink hover:text-white transition-all transform hover:scale-110 active:scale-95">
+                                                    <Pencil size={18} />
+                                                </label>
+                                                <button 
+                                                    type="button" 
+                                                    onClick={() => { setFormData({ ...formData, logo: null }); setDeleteLogo(true); }}
+                                                    className="p-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all transform hover:scale-110 active:scale-95"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <label htmlFor="logo-edit" className="flex flex-col items-center gap-3 cursor-pointer group-hover:scale-105 transition-transform">
+                                            <div className="p-4 bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/5 dark:border-custom-cream/5">
+                                                <ImageIcon size={32} className="text-custom-dark/20 dark:text-custom-cream/20" />
+                                            </div>
+                                            <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('branding.upload')}</span>
                                         </label>
-                                    </div>
+                                    )}
+                                    <input
+                                        id="logo-edit"
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                setFormData({ ...formData, logo: file });
+                                                setDeleteLogo(false);
+                                            }
+                                        }}
+                                        className="hidden"
+                                    />
                                 </div>
                             </div>
 
                             {/* Banner Upload */}
                             <div className="lg:col-span-2 flex flex-col gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.banner')}</label>
-                                    <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1">{t('branding.bannerHint')}</p>
-                                </div>
-
-                                <div className="flex-1 flex flex-col gap-6 p-6 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 hover:border-custom-pink/30 dark:hover:border-custom-pink/30 transition-all group">
-                                    <div className="flex-1 flex items-center justify-center">
-                                        <div className="relative w-full h-44 rounded-3xl overflow-hidden shadow-xl border-4 border-white dark:border-custom-dark bg-white dark:bg-custom-dark flex items-center justify-center transition-transform group-hover:scale-[1.01] duration-300">
-                                            {formData.banner ? (
-                                                <img
-                                                    src={typeof formData.banner === 'string' ? formData.banner : URL.createObjectURL(formData.banner)}
-                                                    alt="Banner Preview"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <ImageIcon size={48} className="text-custom-dark/20 dark:text-custom-cream/20" />
-                                            )}
-                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors pointer-events-none" />
-                                        </div>
-                                    </div>
-
-                                    <div className="flex justify-end">
-                                        <input
-                                            id="banner-upload"
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                if (file) {
-                                                    setFormData({ ...formData, banner: file });
-                                                    setDeleteBanner(false);
-                                                }
-                                            }}
-                                            className="hidden"
-                                        />
-                                        <div className="flex gap-2">
-                                            {formData.banner && !deleteBanner && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setFormData({ ...formData, banner: null });
-                                                        setDeleteBanner(true);
-                                                    }}
-                                                    className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all"
-                                                    title={t('branding.deleteBanner') || 'Delete Banner'}
+                                <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.banner')}</label>
+                                <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('branding.bannerHint')}</p>
+                                <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
+                                    {formData.banner && !deleteBanner ? (
+                                        <>
+                                            <img src={typeof formData.banner === 'string' ? formData.banner : URL.createObjectURL(formData.banner)} className="w-full h-full object-cover" alt="Banner" />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                                <label htmlFor="banner-edit" className="p-3 bg-white text-custom-dark rounded-xl cursor-pointer hover:bg-custom-pink hover:text-white transition-all transform hover:scale-110 active:scale-95">
+                                                    <Pencil size={18} />
+                                                </label>
+                                                <button 
+                                                    type="button" 
+                                                    onClick={() => { setFormData({ ...formData, banner: null }); setDeleteBanner(true); }}
+                                                    className="p-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all transform hover:scale-110 active:scale-95"
                                                 >
-                                                    <Trash2 size={16} />
+                                                    <Trash2 size={18} />
                                                 </button>
-                                            )}
-                                            <label
-                                                htmlFor="banner-upload"
-                                                className="flex-1 px-8 py-3 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 cursor-pointer transition-all inline-flex items-center justify-center gap-2"
-                                            >
-                                                <ImageIcon size={14} />
-                                                {formData.banner ? t('branding.change') : t('branding.upload')}
-                                            </label>
-                                        </div>
-                                    </div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <label htmlFor="banner-edit" className="flex flex-col items-center gap-3 cursor-pointer group-hover:scale-105 transition-transform">
+                                            <div className="p-4 bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/5 dark:border-custom-cream/5">
+                                                <ImageIcon size={32} className="text-custom-dark/20 dark:text-custom-cream/20" />
+                                            </div>
+                                            <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('branding.upload')}</span>
+                                        </label>
+                                    )}
+                                    <input
+                                        id="banner-edit"
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                setFormData({ ...formData, banner: file });
+                                                setDeleteBanner(false);
+                                            }
+                                        }}
+                                        className="hidden"
+                                    />
                                 </div>
                             </div>
                         </div>

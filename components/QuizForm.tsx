@@ -37,23 +37,22 @@ interface QuizFormProps {
     initialData?: {
         id?: string;
         title: string;
-        bannerImage: string;
+        themeId?: string;
         questionDuration: number;
         questions: Question[];
     };
     mode?: 'CREATE' | 'EDIT';
+    availableThemes?: { id: string, name: string }[];
 }
 
-export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
+export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: QuizFormProps) {
     const router = useRouter();
     const t = useTranslations('QuizForm');
     const tCommon = useTranslations('Common');
 
     const [title, setTitle] = useState(initialData?.title || '');
+    const [themeId, setThemeId] = useState(initialData?.themeId || '');
     const [questionDuration, setQuestionDuration] = useState(initialData?.questionDuration || 60);
-    const [bannerImage, setBannerImage] = useState<File | string | null>(
-        initialData?.id && initialData.bannerImage ? `/api/quiz/image?quizId=${initialData.id}&t=${Date.now()}` : null
-    );
     const [questions, setQuestions] = useState<Question[]>(
         initialData?.questions.map(q => ({
             ...q,
@@ -145,6 +144,7 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
 
             const formData = new FormData();
             formData.append('title', title);
+            formData.append('themeId', themeId);
             formData.append('questionDuration', questionDuration.toString());
 
             // Append questions as JSON but without the image data (which is sent separately)
@@ -154,14 +154,6 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
             }));
             formData.append('questions', JSON.stringify(questionsToSubmit));
 
-            if (bannerImage instanceof File) {
-                formData.append('banner', bannerImage);
-                formData.append('bannerAction', 'upload');
-            } else if (bannerImage === null) {
-                formData.append('bannerAction', 'delete');
-            } else {
-                formData.append('bannerAction', 'keep');
-            }
 
             // Append each question image
             questions.forEach((q, idx) => {
@@ -245,42 +237,20 @@ export function QuizForm({ initialData, mode = 'CREATE' }: QuizFormProps) {
                             className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none tabular-nums"
                         />
                     </div>
-                    <div className="space-y-4 md:col-span-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('quizBanner')}</label>
-                        <div className="flex flex-col gap-4">
-                            {bannerImage && (
-                                <div className="relative w-full h-32 rounded-2xl overflow-hidden border-2 border-custom-dark/10 dark:border-custom-cream/10 group">
-                                    <img
-                                        src={bannerImage instanceof File ? URL.createObjectURL(bannerImage) : bannerImage}
-                                        alt="Banner Preview"
-                                        className="w-full h-full object-cover"
-                                    />
-                                    <button
-                                        onClick={() => setBannerImage(null)}
-                                        className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
-                            )}
-                            {!bannerImage && (
-                                <label className="w-full h-32 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-custom-cyan transition-all group">
-                                    <ImageIcon className="text-custom-dark/30 dark:text-custom-cream/30 group-hover:text-custom-cyan transition-colors" size={32} />
-                                    <span className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest group-hover:text-custom-cyan">
-                                        {t('uploadBanner')}
-                                    </span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) setBannerImage(file);
-                                        }}
-                                    />
-                                </label>
-                            )}
-                        </div>
+                    <div className="space-y-2">
+                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('quizTheme') || 'Quiz Theme'}</label>
+                        <select
+                            value={themeId}
+                            onChange={(e) => setThemeId(e.target.value)}
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none appearance-none cursor-pointer"
+                        >
+                            <option value="">{t('defaultTheme') || 'Default Theme'}</option>
+                            {availableThemes?.map(theme => (
+                                <option key={theme.id} value={theme.id}>
+                                    {theme.name}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                 </div>
             </section>

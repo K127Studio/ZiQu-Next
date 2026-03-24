@@ -54,6 +54,9 @@
     "subscription": "Abonnement",
     "standardPlan": "Plan standard",
     "renewal": "Renouvellement",
+    "sessionsLeft": "Sessions Restantes",
+    "activeQuiz": "Quiz Actifs",
+    "viewPlans": "Voir les Plans",
     "superuser": {
       "title": "Tableau de Bord Superutilisateur",
       "subtitle": "Gestion globale du système",
@@ -73,6 +76,8 @@
     "subscription": "Abonnement",
     "standardPlan": "Plan Standard",
     "renewal": "Renouvellement",
+    "sessionsLeft": "Sessions Restantes",
+    "activeQuiz": "Quiz Actifs",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "Adresse / Rue",
     "streetPlaceholder": "ex. Via Roma, 12",
@@ -97,6 +102,7 @@
       "bannerHint": "Paysage, 16:9 recommandé (min 1920x400px)",
       "upload": "Télécharger",
       "change": "Modifier",
+      "viewPlans": "Voir les Plans",
       "deleteBanner": "Supprimer la bannière"
     }
   },
@@ -176,9 +182,12 @@
     "correctAnswerWas": "La bonne réponse était :",
     "totalScore": "Ton Score Total",
     "setRecord": "TU ASÉTABLI LE RECORD !",
+    "newRecord": "NOUVEAU RECORD !",
     "waitNext": "Attends la suivante...",
     "exit": "Partie Terminée",
-    "youAreIn": "Vous y êtes !"
+    "youAreIn": "Vous y êtes !",
+    "accessDenied": "Accès refusé",
+    "invalidQuiz": "Quiz invalide ou expiré. Veuillez scanner à nouveau le code QR depuis l'écran de l'hôte."
   },
   "Host": {
     "hostedBy": "Organisé par",
@@ -227,6 +236,8 @@
     "durationPlaceholder": "ex. : 60",
     "quizBanner": "Bannière du Quiz",
     "uploadBanner": "Télécharger une Bannière",
+    "quizTheme": "Thème du Quiz",
+    "defaultTheme": "Thème par défaut",
     "questions": "Questions",
     "addQuestion": "Ajouter une Question",
     "questionPlaceholder": "Écrivez votre question ici...",
@@ -251,5 +262,56 @@
       "saveError": "Erreur lors de l'enregistrement",
       "connectionError": "Erreur de connexion"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "Le nom du plan est obligatoire",
+      "saveError": "Échec de l'enregistrement du plan d'abonnement"
+    },
+    "priceSemestral": "Prix Semestriel"
+  },
+  "Plans": {
+    "title": "Choisissez votre Plan",
+    "subtitle": "Sélectionnez le plan parfait pour vos besoins de quiz",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "save": "Économisez",
+    "getStarted": "Démarrer",
+    "currentPlan": "Plan Actuel",
+    "back": "Retour au Dashboard",
+    "features": {
+      "unlimitedQuizzes": "Quiz Illimités",
+      "maxQuizzes": "{count} Quiz",
+      "unlimitedSessions": "Sessions Illimitées",
+      "maxSessions": "{count} Sessions par mois",
+      "aiAssistant": "Assistant IA"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "Limite de Quiz Atteinte",
+    "subtitle": "Gestion de l'Abonnement",
+    "message": "Vous avez déjà créé tous les quiz disponibles pour votre forfait actuel ({count} sur {max}). Pour en créer de nouveaux, vous devez passer à un forfait supérieur.",
+    "upgradeBtn": "Mettre à Niveau Maintenant",
+    "cancel": "Annuler"
+  },
+  "SessionLimitModal": {
+    "title": "Limite de Sessions Atteinte",
+    "subtitle": "Gestion de l'Abonnement",
+    "message": "Vous avez atteint le nombre maximum de sessions mensuelles pour votre forfait actuel ({count} sur {max}). Pour continuer à jouer sans limites, veuillez passer à un forfait supérieur.",
+    "upgradeBtn": "Mettre à Niveau Maintenant",
+    "cancel": "Annuler"
   }
 }

@@ -54,6 +54,9 @@
     "subscription": "구독",
     "standardPlan": "스탠다드 플랜",
     "renewal": "갱신",
+    "sessionsLeft": "남은 세션",
+    "activeQuiz": "활성 퀴즈",
+    "viewPlans": "요금제 보기",
     "superuser": {
       "title": "슈퍼유저 대시보드",
       "subtitle": "글로벌 시스템 관리",
@@ -73,6 +76,8 @@
     "subscription": "구독",
     "standardPlan": "스탠다드 플랜",
     "renewal": "갱신",
+    "sessionsLeft": "남은 세션",
+    "activeQuiz": "활성 퀴즈",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "주소 / 거리",
     "streetPlaceholder": "예: Via Roma, 12",
@@ -97,6 +102,7 @@
       "bannerHint": "가로형, 16:9 권장 (최소 1920x400px)",
       "upload": "업로드",
       "change": "변경",
+      "viewPlans": "요금제 보기",
       "deleteBanner": "배너 삭제"
     }
   },
@@ -176,9 +182,12 @@
     "correctAnswerWas": "정답은:",
     "totalScore": "총 점수",
     "setRecord": "신기록을 달성했습니다!",
+    "newRecord": "신기록 달성!",
     "waitNext": "다음 질문을 기다려 주세요...",
     "exit": "게임 종료",
-    "youAreIn": "입장 완료!"
+    "youAreIn": "입장 완료!",
+    "accessDenied": "접근 거부",
+    "invalidQuiz": "유효하지 않거나 만료된 퀴즈입니다. 호스트 화면에서 QR 코드를 다시 스캔해 주세요."
   },
   "Host": {
     "hostedBy": "호스트:",
@@ -227,6 +236,8 @@
     "durationPlaceholder": "예: 60",
     "quizBanner": "퀴즈 배너",
     "uploadBanner": "배너 업로드",
+    "quizTheme": "퀴즈 테마",
+    "defaultTheme": "기본 테마",
     "questions": "질문",
     "addQuestion": "질문 추가",
     "questionPlaceholder": "여기에 질문을 입력하세요...",
@@ -251,5 +262,56 @@
       "saveError": "저장 중 오류가 발생했습니다",
       "connectionError": "연결 오류"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "요금제 이름은 필수입니다",
+      "saveError": "구독 요금제 저장에 실패했습니다"
+    },
+    "priceSemestral": "6개월 요금"
+  },
+  "Plans": {
+    "title": "요금제 선택",
+    "subtitle": "귀하의 퀴즈 니즈에 완벽한 요금제를 선택하세요",
+    "monthly": "월간",
+    "annual": "연간",
+    "save": "할인",
+    "getStarted": "시작하기",
+    "currentPlan": "현재 요금제",
+    "back": "대시보드로 돌아가기",
+    "features": {
+      "unlimitedQuizzes": "퀴즈 무제한",
+      "maxQuizzes": "퀴즈 {count}개",
+      "unlimitedSessions": "세션 무제한",
+      "maxSessions": "월 {count}회 세션",
+      "aiAssistant": "AI 어시스턴트"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "퀴즈 생성 한도 초과",
+    "subtitle": "구독 관리",
+    "message": "현재 요금제에서 제공하는 모든 퀴즈를 이미 생성하셨습니다 ({max}개 중 {count}개). 새로 생성하시려면 더 높은 요금제로 업그레이드해야 합니다.",
+    "upgradeBtn": "지금 업그레이드",
+    "cancel": "취소"
+  },
+  "SessionLimitModal": {
+    "title": "세션 한도 초과",
+    "subtitle": "구독 관리",
+    "message": "현재 요금제의 월간 최대 세션 수에 도달했습니다 ({max}회 중 {count}회). 제한 없이 계속 플레이하시려면 더 높은 요금제로 업그레이드하십시오.",
+    "upgradeBtn": "지금 업그레이드",
+    "cancel": "취소"
   }
 }

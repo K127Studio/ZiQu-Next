@@ -13,7 +13,9 @@ import {
     Loader2
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/lib/navigation';
+import { Link, useRouter } from '@/lib/navigation';
+import { ConfirmationModal } from '@/components/ConfirmationModal';
+import { SessionLimitModal } from '@/components/SessionLimitModal';
 
 export default function MyQuizzesPage() {
     const { data: session } = useSession();
@@ -24,6 +26,10 @@ export default function MyQuizzesPage() {
         quizId: null,
         quizTitle: ''
     });
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [hostProfile, setHostProfile] = useState<any>(null);
+    const [sessionLimitModalOpen, setSessionLimitModalOpen] = useState(false);
+    const router = useRouter();
     const t = useTranslations('Quizzes');
     const commonT = useTranslations('Common');
 
@@ -42,10 +48,16 @@ export default function MyQuizzesPage() {
 
     useEffect(() => {
         fetchQuizzes();
+        
+        fetch('/api/host/profile')
+            .then(res => res.json())
+            .then(data => setHostProfile(data))
+            .catch(err => console.error('Error fetching host profile:', err));
     }, []);
 
     const handleDelete = async () => {
         if (!deleteModal.quizId) return;
+        setIsDeleting(true);
 
         try {
             const res = await fetch(`/api/host/quizzes/${deleteModal.quizId}`, {
@@ -61,6 +73,20 @@ export default function MyQuizzesPage() {
         } catch (err) {
             console.error(err);
             alert(commonT('errorConnection'));
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    const handleLaunch = (e: React.MouseEvent, launchUrl: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const activePlan = hostProfile?.subscriptionPlans?.[0];
+        if (activePlan && activePlan.sessionsLeft <= 0) {
+            setSessionLimitModalOpen(true);
+        } else {
+            router.push(launchUrl as any);
         }
     };
 
@@ -94,14 +120,8 @@ export default function MyQuizzesPage() {
 
                     return (
                         <div key={quiz.id} className="bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden group hover:shadow-xl dark:hover:shadow-custom-purple/10 transition-all border-b-4 border-b-custom-purple/0 hover:border-b-custom-purple flex flex-col">
-                            <div className="h-40 bg-custom-dark/5 dark:bg-custom-cream/5 relative overflow-hidden transition-colors">
-                                {quiz.bannerImage ? (
-                                    <img src={`/api/quiz/image?quizId=${quiz.id}&t=${new Date(quiz.updatedAt).getTime()}`} alt={quiz.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-custom-dark/20 dark:text-custom-cream/20">
-                                        <Gamepad2 size={48} />
-                                    </div>
-                                )}
+                            <div className="h-32 relative overflow-hidden flex items-center justify-center text-custom-dark/20 dark:text-custom-cream/20 bg-linear-to-br from-custom-cyan/80 via-custom-purple/80 to-custom-pink/80 after:content-[''] after:absolute after:inset-0 after:bg-custom-yellow/20 after:mix-blend-lighten dark:bg-linear-to-br dark:from-custom-cyan/60 dark:via-custom-purple/60 dark:to-custom-pink/60 dark:after:bg-custom-yellow/30 dark:after:mix-blend-soft-light">
+                                <Gamepad2 size={40} />
                                 <div className="absolute top-4 right-4 flex gap-2">
                                     <button
                                         onClick={(e) => {
@@ -132,7 +152,7 @@ export default function MyQuizzesPage() {
                                 <div className="flex gap-2 pt-2">
                                     <Link
                                         href={launchUrl as any}
-                                        onClick={(e) => e.stopPropagation()}
+                                        onClick={(e) => handleLaunch(e, launchUrl)}
                                         className="flex-1 bg-emerald-50 text-emerald-600 mx-2 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-100 transition-all flex items-center justify-center gap-2"
                                     >
                                         <Play size={12} /> {t('launch')}
@@ -159,41 +179,26 @@ export default function MyQuizzesPage() {
             </div>
 
             {/* Delete Confirmation Modal */}
-            {
-                deleteModal.isOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-                        <div className="absolute inset-0 bg-custom-dark/60 dark:bg-custom-dark/80 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setDeleteModal({ ...deleteModal, isOpen: false })} />
-                        <div className="relative bg-white dark:bg-custom-dark w-full max-w-md rounded-2xl p-8 shadow-2xl animate-in zoom-in-95 duration-300 overflow-hidden transition-colors">
-                            <div className="absolute top-0 left-0 right-0 h-2 bg-red-500" />
-                            <div className="space-y-6 text-center">
-                                <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-2xl flex items-center justify-center mx-auto text-red-600 dark:text-red-400">
-                                    <AlertCircle size={32} />
-                                </div>
-                                <div className="space-y-2">
-                                    <h3 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">{t('deleteTitle')}</h3>
-                                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium transition-colors">
-                                        {t('deleteConfirm', { title: deleteModal.quizTitle })}
-                                    </p>
-                                </div>
-                                <div className="flex gap-4 pt-2">
-                                    <button
-                                        onClick={() => setDeleteModal({ isOpen: false, quizId: null, quizTitle: '' })}
-                                        className="flex-1 bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/60 dark:text-custom-cream/60 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 transition-all flex items-center justify-center gap-2"
-                                    >
-                                        {t('cancel')}
-                                    </button>
-                                    <button
-                                        onClick={handleDelete}
-                                        className="flex-1 bg-red-600 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-red-700 transition-all flex items-center justify-center gap-2"
-                                    >
-                                        {t('confirmDelete')}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )
-            }
+            <ConfirmationModal
+                isOpen={deleteModal.isOpen}
+                onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })}
+                onConfirm={handleDelete}
+                title={t('deleteTitle')}
+                message={t('deleteConfirm', { title: deleteModal.quizTitle })}
+                confirmLabel={t('confirmDelete')}
+                cancelLabel={t('cancel')}
+                loadingLabel={commonT('loading')}
+                isLoading={isDeleting}
+            />
+
+            {hostProfile?.subscriptionPlans?.[0] && (
+                <SessionLimitModal
+                    isOpen={sessionLimitModalOpen}
+                    onClose={() => setSessionLimitModalOpen(false)}
+                    currentCount={(hostProfile.subscriptionPlans[0].subscription?.maxSessionsPerMonth || 0) - hostProfile.subscriptionPlans[0].sessionsLeft}
+                    maxCount={hostProfile.subscriptionPlans[0].subscription?.maxSessionsPerMonth || 0}
+                />
+            )}
         </div >
     );
 }

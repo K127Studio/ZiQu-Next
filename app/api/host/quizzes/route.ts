@@ -13,25 +13,47 @@ export async function POST(req: Request) {
 
     const formData = await req.formData();
     const title = formData.get("title") as string;
-    const bannerFile = formData.get("banner") as File | null;
+    const themeId = formData.get("themeId") as string | null;
     const questionsJSON = formData.get("questions") as string;
     const durationStr = formData.get("questionDuration") as string;
     const questionDuration = durationStr ? parseInt(durationStr) : 60;
     const questions = JSON.parse(questionsJSON);
 
-    // Trova l'id del QuizHost associato all'utente
+    // Trova l'id del QuizHost associato all'utente con il piano di abbonamento attivo
     const host = await prisma.quizHost.findUnique({
-      where: { userId: (session.user as any).id }
+      where: { userId: (session.user as any).id },
+      include: {
+        _count: {
+          select: { quizzes: true }
+        },
+        subscriptionPlans: {
+          where: { status: "ACTIVE" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          include: {
+            subscription: true
+          }
+        },
+        subscription: true
+      }
     });
 
     if (!host) {
       return NextResp.json({ error: "Host Profile not found" }, { status: 404 });
     }
 
-    let bannerBuffer = null;
-    if (bannerFile && bannerFile.size > 0) {
-      const bytes = await bannerFile.arrayBuffer();
-      bannerBuffer = Buffer.from(bytes);
+    // Verifica il limite dei quiz con fallback gerarchico
+    const activePlan = host.subscriptionPlans[0];
+    const quizCount = host._count.quizzes;
+    const maxQuizzes = activePlan?.subscription?.maxQuizzes ?? 1;
+
+    if (maxQuizzes !== null && quizCount >= maxQuizzes) {
+      return NextResp.json({ 
+        error: "QUOTA_EXCEEDED", 
+        message: "Hai raggiunto il limite di quiz per il tuo piano.",
+        current: quizCount,
+        max: maxQuizzes
+      }, { status: 403 });
     }
 
     // Process questions and their potential images
@@ -49,7 +71,7 @@ export async function POST(req: Request) {
     const newQuiz = await prisma.quiz.create({
       data: {
         title,
-        bannerImage: bannerBuffer as any,
+        themeId: themeId || null,
         questionDuration,
         hostId: host.id,
         questions: {
@@ -104,7 +126,6 @@ export async function GET(req: Request) {
         questionDuration: true,
         createdAt: true,
         updatedAt: true,
-        bannerImage: true, // We'll keep it as a flag check in business logic if needed, but select only necessary
         _count: {
           select: { questions: true }
         }
@@ -113,7 +134,6 @@ export async function GET(req: Request) {
 
     const sanitizedQuizzes = quizzes.map(q => ({
       ...q,
-      bannerImage: q.bannerImage ? true : false,
     }));
 
     return NextResp.json(sanitizedQuizzes);

@@ -4,15 +4,15 @@ import { NextResponse } from 'next/server';
 
 export async function POST(req) {
     try {
-        const { storeName, quizName, name, avatar, id } = await req.json();
+        const { hostName, quizName, name, avatar, id } = await req.json();
 
         // 1. Increment Total Players in Host Profile
-        // storeName is based on user name
+        // hostName is based on user name
         const host = await prisma.quizHost.findFirst({
             where: {
                 user: {
                     name: {
-                        contains: storeName.replace(/-/g, ' '),
+                        contains: hostName.replace(/-/g, ' '),
                         mode: 'insensitive'
                     }
                 }
@@ -26,7 +26,7 @@ export async function POST(req) {
             });
         }
 
-        const channelName = `quiz-${storeName}-${quizName}`;
+        const channelName = `quiz-${hostName}-${quizName}`;
         const player = { id, name, avatar, score: 0, joinedAt: Date.now() };
 
         console.log(`[API] Attempting trigger for channel: ${channelName}`);

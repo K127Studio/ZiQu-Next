@@ -1,0 +1,40 @@
+import { ThemeForm } from '@/components/ThemeForm';
+import { prisma } from '@/lib/prisma';
+import { notFound } from 'next/navigation';
+
+export default async function EditThemePage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const theme = await prisma.theme.findUnique({
+        where: { id }
+    });
+
+    if (!theme) {
+        notFound();
+    }
+
+    // Pass a URL pointing to the media endpoint instead of raw base64 data to significantly improve loading performance
+    let bgImageUrl = null;
+    if (theme.bgImage) {
+        bgImageUrl = `/api/theme/media?type=bgImage&themeId=${theme.id}`;
+    }
+
+    const hasSoundtrack = !!theme.soundtrack;
+
+    return (
+        <ThemeForm
+            mode="EDIT"
+            initialData={{
+                id: theme.id,
+                name: theme.name,
+                primaryColor: theme.primaryColor || '#c27aff',
+                secondaryColor: theme.secondaryColor || '#00d3f2',
+                fontFamily: theme.fontFamily || 'Inter',
+                bgImage: bgImageUrl || '',
+                bgMediaType: theme.bgMediaType || '',
+                soundtrackUrl: '', 
+                hasSoundtrack: hasSoundtrack,
+                soundtrackName: theme.soundtrackName || ''
+            }}
+        />
+    );
+}

@@ -12,9 +12,17 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
     const { id } = use(params);
     const t = useTranslations('Quizzes');
     const [quiz, setQuiz] = useState<any>(null);
+    const [themes, setThemes] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        // Fetch themes
+        fetch('/api/host/themes')
+            .then(res => res.json())
+            .then(data => setThemes(Array.isArray(data) ? data : []))
+            .catch(err => console.error('Fetch themes error:', err));
+
+        // Fetch quiz
         fetch(`/api/host/quizzes/${id}`)
             .then(res => res.json())
             .then(data => {
@@ -39,10 +47,11 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
     return (
         <QuizForm
             mode="EDIT"
+            availableThemes={themes}
             initialData={{
                 id: quiz.id,
                 title: quiz.title,
-                bannerImage: quiz.bannerImage || '',
+                themeId: quiz.themeId || '',
                 questionDuration: quiz.questionDuration || 60,
                 questions: quiz.questions
             }}

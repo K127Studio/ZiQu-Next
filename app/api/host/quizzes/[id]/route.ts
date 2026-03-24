@@ -24,7 +24,6 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
 
     const sanitizedQuiz = {
       ...quiz,
-      bannerImage: quiz.bannerImage ? true : false,
       questions: quiz.questions.map(q => ({
         ...q,
         image: q.image ? true : false
@@ -46,7 +45,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     const formData = await req.formData();
     const title = formData.get("title") as string;
-    const bannerFile = formData.get("banner") as File | null;
+    const themeId = formData.get("themeId") as string | null;
     const questionsJSON = formData.get("questions") as string;
     const durationStr = formData.get("questionDuration") as string;
     const questionDuration = durationStr ? parseInt(durationStr) : 60;
@@ -60,16 +59,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     if (!existingQuiz || (existingQuiz.host as any).userId !== (session.user as any).id) {
        return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
-
-    const bannerAction = formData.get("bannerAction") as string;
-    let bannerBuffer: Buffer | null | undefined = undefined; 
-
-    if (bannerFile && bannerFile.size > 0 && bannerAction === 'upload') {
-      const bytes = await bannerFile.arrayBuffer();
-      bannerBuffer = Buffer.from(bytes) as any;
-    } else if (bannerAction === 'delete') {
-      bannerBuffer = null;
     }
 
     // Process questions and their potential images
@@ -98,8 +87,8 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         where: { id },
         data: {
           title,
+          themeId: themeId || null,
           questionDuration,
-          ...(bannerBuffer !== undefined && { bannerImage: bannerBuffer }),
           questions: {
             create: processedQuestions.map((q: any, index: number) => ({
               text: q.text,

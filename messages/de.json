@@ -54,6 +54,9 @@
     "subscription": "Abonnement",
     "standardPlan": "Standard-Plan",
     "renewal": "Verlängerung",
+    "sessionsLeft": "Verbleibende Sitzungen",
+    "activeQuiz": "Aktive Quiz",
+    "viewPlans": "Pläne anzeigen",
     "superuser": {
       "title": "Superuser Dashboard",
       "subtitle": "Globale Systemverwaltung",
@@ -73,6 +76,8 @@
     "subscription": "Abonnement",
     "standardPlan": "Standard-Plan",
     "renewal": "Erneuerung",
+    "sessionsLeft": "Verbleibende Sitzungen",
+    "activeQuiz": "Aktive Quiz",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "Straße / Adresse",
     "streetPlaceholder": "z.B. Via Roma, 12",
@@ -97,6 +102,7 @@
       "bannerHint": "Landschaft, 16:9 empfohlen (min 1920x400px)",
       "upload": "Hochladen",
       "change": "Ändern",
+      "viewPlans": "Pläne anzeigen",
       "deleteBanner": "Banner löschen"
     }
   },
@@ -176,9 +182,12 @@
     "correctAnswerWas": "Die richtige Antwort war:",
     "totalScore": "Deine Gesamtpunktzahl",
     "setRecord": "DU HAST DEN REKORD AUFGESTELLT!",
+    "newRecord": "NEUER REKORD!",
     "waitNext": "Warte auf die nächste...",
     "exit": "Spiel Beendet",
-    "youAreIn": "Du bist dabei!"
+    "youAreIn": "Du bist dabei!",
+    "accessDenied": "Zugriff verweigert",
+    "invalidQuiz": "Ungültiges oder abgelaufenes Quiz. Bitte scannen Sie den QR-Code erneut vom Bildschirm des Hosts."
   },
   "Host": {
     "hostedBy": "Hostet von",
@@ -227,6 +236,8 @@
     "durationPlaceholder": "z.B.: 60",
     "quizBanner": "Quiz-Banner",
     "uploadBanner": "Banner Hochladen",
+    "quizTheme": "Quiz-Thema",
+    "defaultTheme": "Standard-Thema",
     "questions": "Fragen",
     "addQuestion": "Frage Hinzufügen",
     "questionPlaceholder": "Schreiben Sie Ihre Frage hier...",
@@ -251,5 +262,56 @@
       "saveError": "Fehler beim Speichern",
       "connectionError": "Verbindungsfehler"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "Plan-Name ist erforderlich",
+      "saveError": "Speichern des Abonnements fehlgeschlagen"
+    },
+    "priceSemestral": "Halbjährlicher Preis"
+  },
+  "Plans": {
+    "title": "Wählen Sie Ihren Plan",
+    "subtitle": "Wählen Sie den perfekten Plan für Ihre Quiz-Bedürfnisse",
+    "monthly": "Monatlich",
+    "annual": "Jährlich",
+    "save": "Sparen",
+    "getStarted": "Loslegen",
+    "currentPlan": "Aktueller Plan",
+    "back": "Zurück zum Dashboard",
+    "features": {
+      "unlimitedQuizzes": "Unbegrenzte Quiz",
+      "maxQuizzes": "{count} Quiz",
+      "unlimitedSessions": "Unbegrenzte Sitzungen",
+      "maxSessions": "{count} Sitzungen pro Monat",
+      "aiAssistant": "KI-Assistent"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "Quiz-Limit erreicht",
+    "subtitle": "Abonnement-Verwaltung",
+    "message": "Sie haben bereits alle für Ihren aktuellen Plan verfügbaren Quiz erstellt ({count} von {max}). Um neue zu erstellen, müssen Sie auf einen höheren Plan upgraden.",
+    "upgradeBtn": "Jetzt upgraden",
+    "cancel": "Abbrechen"
+  },
+  "SessionLimitModal": {
+    "title": "Sitzungslimit erreicht",
+    "subtitle": "Abonnement-Verwaltung",
+    "message": "Sie haben das monatliche Sitzungslimit für Ihren aktuellen Plan erreicht ({count} von {max}). Um ohne Einschränkungen weiterzuspielen, führen Sie bitte ein Upgrade auf einen höheren Plan durch.",
+    "upgradeBtn": "Jetzt upgraden",
+    "cancel": "Abbrechen"
   }
 }

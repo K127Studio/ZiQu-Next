@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,26 +7,20 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  SUPERUSER
-  QUIZ_HOST
-}
-
 model Account {
-  id                 String  @id @default(cuid())
-  userId             String
-  type               String
-  provider           String
-  providerAccountId  String
-  refresh_token      String?  @db.Text
-  access_token       String?  @db.Text
-  expires_at         Int?
-  token_type         String?
-  scope              String?
-  id_token           String?  @db.Text
-  session_state      String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -50,9 +41,11 @@ model User {
   image         String?
   password      String?
   role          UserRole  @default(QUIZ_HOST)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
   accounts      Account[]
-  sessions      Session[]
   hostProfile   QuizHost?
+  sessions      Session[]
 }
 
 model VerificationToken {
@@ -61,6 +54,125 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model QuizHost {
+  id                String             @id @default(cuid())
+  userId            String             @unique
+  phone             String?
+  subscriptionId    String?
+  logo              Bytes?
+  banner            Bytes?
+  bestScore         Int                @default(0)
+  totalPlayers      Int                @default(0)
+  city              String?
+  country           String?
+  street            String?
+  zipCode           String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
+  lastActiveSession DateTime?
+  quizzes           Quiz[]
+  subscription      Subscription?      @relation(fields: [subscriptionId], references: [id])
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionPlans SubscriptionPlan[]
+}
+
+model Quiz {
+  id               String     @id @default(cuid())
+  title            String
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  hostId           String
+  questionDuration Int        @default(60)
+  themeId          String?
+  questions        Question[]
+  host             QuizHost   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  theme            Theme?     @relation(fields: [themeId], references: [id])
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  text        String
+  quizId      String
+  order       Int          @default(0)
+  scoringType ScoringType  @default(SINGLE)
+  type        QuestionType @default(TEXT)
+  image       Bytes?
+  answers     Answer[]
+  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  text       String
+  isCorrect  Boolean  @default(false)
+  questionId String
+  points     Int      @default(0)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id                      String             @id @default(cuid())
+  name                    String             @unique
+  priceMonthly            Float              @default(0)
+  priceSemestral          Float              @default(0)
+  priceAnnual             Float              @default(0)
+  stripePriceIdMonthly    String?
+  stripePriceIdSemestral  String?
+  stripePriceIdAnnual     String?
+  maxQuizzes              Int                @default(3)
+  maxSessionsPerMonth     Int                @default(5)
+  hasAiAssistant          Boolean            @default(false)
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  hosts                   QuizHost[]
+  subscriptionPlans       SubscriptionPlan[]
+  themes                  Theme[]            @relation("SubscriptionToTheme")
+}
+
+model Theme {
+  id             String         @id @default(cuid())
+  name           String         @unique
+  primaryColor   String?
+  secondaryColor String?
+  fontFamily     String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  soundtrack     Bytes?
+  bgImage        Bytes?
+  bgMediaType    String?
+  soundtrackName String?
+  quizzes        Quiz[]
+  subscriptions  Subscription[] @relation("SubscriptionToTheme")
+}
+
+model SubscriptionPlan {
+  id                      String       @id @default(cuid())
+  hostId                  String
+  subscriptionId          String
+  startDate               DateTime     @default(now())
+  endDate                 DateTime
+  duration                String?
+  transactionId           String?      @unique
+  invoiceSent             Boolean      @default(false)
+  paidAmount              Float        @default(0)
+  discountCode            String?
+  stripeSubscriptionId    String?      @unique
+  stripeCustomerId        String?
+  stripeCheckoutSessionId String?      @unique
+  currency                String       @default("USD")
+  status                  String       @default("ACTIVE")
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @default(now()) @updatedAt
+  sessionsLeft            Int          @default(0)
+  host                    QuizHost     @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  subscription            Subscription @relation(fields: [subscriptionId], references: [id])
+}
+
+enum UserRole {
+  SUPERUSER
+  QUIZ_HOST
 }
 
 enum QuestionType {
@@ -73,54 +185,4 @@ enum ScoringType {
   SINGLE
   SEMI
   PENALTY
-}
-
-model QuizHost {
-  id             String   @id @default(cuid())
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  logo           Bytes?
-  banner         Bytes?
-  phone          String?
-  street         String?
-  city           String?
-  zipCode        String?
-  country        String?
-  subscriptionId String?
-  totalPlayers   Int      @default(0)
-  bestScore      Int      @default(0)
-  quizzes        Quiz[]
-}
-
-model Quiz {
-  id               String     @id @default(cuid())
-  title            String
-  bannerImage      Bytes?
-  questionDuration Int        @default(60)
-  createdAt        DateTime   @default(now())
-  updatedAt        DateTime   @updatedAt
-  hostId           String
-  host             QuizHost   @relation(fields: [hostId], references: [id], onDelete: Cascade)
-  questions        Question[]
-}
-
-model Question {
-  id          String       @id @default(cuid())
-  text        String
-  image       Bytes?
-  type        QuestionType @default(TEXT)
-  scoringType ScoringType  @default(SINGLE)
-  quizId      String
-  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  answers     Answer[]
-  order       Int          @default(0)
-}
-
-model Answer {
-  id         String   @id @default(cuid())
-  text       String
-  points     Int      @default(0)
-  isCorrect  Boolean  @default(false)
-  questionId String
-  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 }

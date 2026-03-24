@@ -1,0 +1,392 @@
+import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Save, Loader2, AlertCircle } from 'lucide-react';
+import { BaseModal } from './BaseModal';
+
+interface Subscription {
+    id: string;
+    name: string;
+}
+
+interface SubscriptionPlanModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    hostId: string;
+    hostName: string;
+    subscriptions: Subscription[];
+    onSaveSuccess: () => void;
+}
+
+export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subscriptions, onSaveSuccess }: SubscriptionPlanModalProps) {
+    const t = useTranslations('Dashboard');
+    const [activePlan, setActivePlan] = React.useState<any>(null);
+    const [subId, setSubId] = useState('');
+    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+    const [endDate, setEndDate] = useState('');
+    const [duration, setDuration] = useState('1 month');
+    const [transactionId, setTransactionId] = useState('');
+    const [invoiceSent, setInvoiceSent] = useState(false);
+    const [paidAmount, setPaidAmount] = useState(0);
+    const [discountCode, setDiscountCode] = useState('');
+    const [stripeSubId, setStripeSubId] = useState('');
+    const [stripeCust, setStripeCust] = useState('');
+    const [stripeSess, setStripeSess] = useState('');
+    const [currency, setCurrency] = useState('EUR');
+    const [status, setStatus] = useState('ACTIVE');
+    const [sessionsLeft, setSessionsLeft] = useState(0);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState('');
+
+    React.useEffect(() => {
+        if (isOpen && hostId) {
+            fetchPlan();
+        }
+    }, [isOpen, hostId]);
+
+    const calculateEndDate = (start: string, dur: string) => {
+        const date = new Date(start);
+        if (dur === '1 month') date.setMonth(date.getMonth() + 1);
+        else if (dur === '6 months') date.setMonth(date.getMonth() + 6);
+        else if (dur === '1 year') date.setFullYear(date.getFullYear() + 1);
+        return date.toISOString().split('T')[0];
+    };
+
+    React.useEffect(() => {
+        if (subId) {
+            const selectedSub = subscriptions.find(s => s.id === subId);
+            if (selectedSub?.name.toLowerCase() === 'free') {
+                setEndDate(calculateEndDate(startDate, duration));
+            }
+        }
+    }, [startDate, duration, subId]);
+
+    const fetchPlan = async () => {
+        setIsLoading(true);
+        try {
+            const res = await fetch(`/api/host/subscription-plan?hostId=${hostId}`);
+            if (res.ok) {
+                const plan = await res.json();
+                if (plan) {
+                    setActivePlan(plan);
+                    setSubId(plan.subscriptionId || '');
+                    setStartDate(plan.startDate ? new Date(plan.startDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+                    setEndDate(plan.endDate ? new Date(plan.endDate).toISOString().split('T')[0] : '');
+                    setDuration(plan.duration || '1 month');
+                    setTransactionId(plan.transactionId || '');
+                    setInvoiceSent(plan.invoiceSent || false);
+                    setPaidAmount(plan.paidAmount || 0);
+                    setDiscountCode(plan.discountCode || '');
+                    setStripeSubId(plan.stripeSubscriptionId || '');
+                    setStripeCust(plan.stripeCustomerId || '');
+                    setStripeSess(plan.stripeCheckoutSessionId || '');
+                    setCurrency(plan.currency || 'EUR');
+                    setStatus(plan.status || 'ACTIVE');
+                    setSessionsLeft(plan.sessionsLeft || 0);
+                } else {
+                    // Non popolare i campi se subscription plan e unassigned
+                    setActivePlan(null);
+                    setSubId('');
+                    setStartDate('');
+                    setEndDate('');
+                    setDuration('');
+                    setTransactionId('');
+                    setInvoiceSent(false);
+                    setPaidAmount(0);
+                    setDiscountCode('');
+                    setStripeSubId('');
+                    setStripeCust('');
+                    setStripeSess('');
+                    setCurrency('');
+                    setStatus('');
+                    setSessionsLeft(0);
+                }
+            }
+        } catch (err) {
+            console.error("Failed to fetch plan", err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    if (!isOpen) return null;
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        setError('');
+
+        try {
+            const res = await fetch('/api/host/subscription-plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hostId,
+                    planId: activePlan?.id,
+                    subscriptionId: subId,
+                    startDate: startDate ? new Date(startDate).toISOString() : new Date().toISOString(),
+                    endDate: endDate ? new Date(endDate).toISOString() : null,
+                    duration,
+                    transactionId,
+                    invoiceSent,
+                    paidAmount: Number(paidAmount),
+                    discountCode,
+                    stripeSubscriptionId: stripeSubId,
+                    stripeCustomerId: stripeCust,
+                    stripeCheckoutSessionId: stripeSess,
+                    currency,
+                    status,
+                    sessionsLeft: Number(sessionsLeft)
+                })
+            });
+
+            if (!res.ok) {
+                const data = await res.json();
+                throw new Error(data.error || 'Failed to save');
+            }
+
+            onSaveSuccess();
+            onClose();
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <BaseModal
+            isOpen={isOpen}
+            onClose={onClose}
+            title="Modify Plan"
+            subtitle={hostName}
+            maxWidth="max-w-lg"
+            preventClickOutside={isSaving}
+        >
+            {error && (
+                <div className="mb-6 bg-red-50 dark:bg-red-900/20 text-red-500 p-4 rounded-xl flex items-center gap-3 text-sm font-bold border border-red-100 dark:border-red-900/50">
+                    <AlertCircle size={16} />
+                    {error}
+                </div>
+            )}
+
+            {isLoading ? (
+                <div className="flex flex-col items-center justify-center py-12 gap-4">
+                    <Loader2 size={32} className="animate-spin text-custom-purple" />
+                    <p className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Loading plan details...</p>
+                </div>
+            ) : (
+                <div className="space-y-6 max-h-[60vh] overflow-y-auto px-1 custom-scrollbar">
+                    <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Subscription Tier</label>
+                        <select
+                            value={subId}
+                            onChange={e => {
+                                const selectedId = e.target.value;
+                                setSubId(selectedId);
+                                
+                                const selectedSub = subscriptions.find(s => s.id === selectedId);
+                                const isFree = selectedSub?.name.toLowerCase() === 'free';
+                                
+                                if (isFree) {
+                                    setStartDate(new Date().toISOString().split('T')[0]);
+                                    setDuration('1 month');
+                                    setSessionsLeft(99);
+                                    setPaidAmount(0);
+                                    setStatus('ACTIVE');
+                                    setCurrency('EUR');
+                                } else if (selectedId === '') {
+                                    // Clear fields if unassigned is selected
+                                    setStartDate('');
+                                    setEndDate('');
+                                    setDuration('');
+                                    setSessionsLeft(0);
+                                    setPaidAmount(0);
+                                    setStatus('');
+                                    setCurrency('');
+                                }
+                            }}
+                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                        >
+                            <option value="">Select a Plan</option>
+                            {subscriptions.map(s => (
+                                <option key={s.id} value={s.id} className="dark:bg-custom-dark dark:text-white">
+                                    {s.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Start Date</label>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={e => setStartDate(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">End Date</label>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={e => setEndDate(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Duration</label>
+                            <select
+                                value={duration}
+                                onChange={e => setDuration(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            >
+                                <option value="1 month" className="dark:bg-custom-dark dark:text-white">1 month</option>
+                                <option value="6 months" className="dark:bg-custom-dark dark:text-white">6 months</option>
+                                <option value="1 year" className="dark:bg-custom-dark dark:text-white">1 year</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Status</label>
+                            <select
+                                value={status}
+                                onChange={e => setStatus(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            >
+                                <option value="ACTIVE" className="dark:bg-custom-dark dark:text-white">ACTIVE</option>
+                                <option value="CANCELLED" className="dark:bg-custom-dark dark:text-white">CANCELLED</option>
+                                <option value="EXPIRED" className="dark:bg-custom-dark dark:text-white">EXPIRED</option>
+                                <option value="PENDING" className="dark:bg-custom-dark dark:text-white">PENDING</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Paid Amount (€)</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={paidAmount}
+                                onChange={e => setPaidAmount(Number(e.target.value))}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Currency</label>
+                            <input
+                                type="text"
+                                value={currency}
+                                onChange={e => setCurrency(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Transaction ID</label>
+                        <input
+                            type="text"
+                            value={transactionId}
+                            onChange={e => setTransactionId(e.target.value)}
+                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Sessions Left</label>
+                            <input
+                                type="number"
+                                min="0"
+                                value={sessionsLeft}
+                                onChange={e => setSessionsLeft(Number(e.target.value))}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Discount Code</label>
+                            <input
+                                type="text"
+                                value={discountCode}
+                                onChange={e => setDiscountCode(e.target.value)}
+                                className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-4 pt-2">
+                         <div className="flex items-center gap-3">
+                            <input
+                                type="checkbox"
+                                id="invoiceSent"
+                                checked={invoiceSent}
+                                onChange={e => setInvoiceSent(e.target.checked)}
+                                className="w-5 h-5 rounded-lg border-custom-dark/10 dark:border-custom-cream/10 text-custom-purple focus:ring-custom-purple"
+                            />
+                            <label htmlFor="invoiceSent" className="text-sm font-bold text-custom-dark/80 dark:text-custom-cream/80">Invoice Sent</label>
+                        </div>
+                    </div>
+
+                    <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
+                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">Stripe Infos</h3>
+                        
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Subscription ID (Stripe)</label>
+                            <input
+                                type="text"
+                                value={stripeSubId}
+                                onChange={e => setStripeSubId(e.target.value)}
+                                className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-3 py-2 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Customer ID</label>
+                                <input
+                                    type="text"
+                                    value={stripeCust}
+                                    onChange={e => setStripeCust(e.target.value)}
+                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-3 py-2 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Session ID</label>
+                                <input
+                                    type="text"
+                                    value={stripeSess}
+                                    onChange={e => setStripeSess(e.target.value)}
+                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-3 py-2 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div className="mt-8 flex justify-end gap-3">
+                <button
+                    onClick={onClose}
+                    disabled={isSaving}
+                    className="px-6 py-3 rounded-xl font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs disabled:opacity-50"
+                >
+                    Cancel
+                </button>
+                <button
+                    onClick={handleSave}
+                    disabled={isSaving || !subId}
+                    className="flex items-center gap-2 bg-custom-purple text-white px-6 py-3 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-custom-purple/90 active:scale-95 transition-all disabled:opacity-50"
+                >
+                    {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                    Save Changes
+                </button>
+            </div>
+        </BaseModal>
+    );
+}

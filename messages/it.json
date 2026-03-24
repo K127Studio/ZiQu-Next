@@ -35,7 +35,11 @@
     "error": "Si è verificato un errore",
     "errorDeletion": "Errore durante l'eliminazione",
     "errorConnection": "Errore di connessione",
-    "points": "PT"
+    "points": "PT",
+    "deleteThemeTitle": "Elimina Tema?",
+    "deleteThemeConfirm": "Sei sicuro di voler eliminare questo tema?",
+    "deleteSubscriptionTitle": "Elimina Abbonamento?",
+    "deleteSubscriptionConfirm": "Sei sicuro di voler eliminare questo abbonamento?"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -54,6 +58,8 @@
     "subscription": "Abbonamento",
     "standardPlan": "Piano Standard",
     "renewal": "Rinnovo",
+    "sessionsLeft": "Sessioni Rimanenti",
+    "activeQuiz": "Quiz Attivi",
     "superuser": {
       "title": "Dashboard Superutente",
       "subtitle": "Gestione globale del sistema",
@@ -73,6 +79,8 @@
     "subscription": "Abbonamento",
     "standardPlan": "Piano Standard",
     "renewal": "Rinnovo",
+    "sessionsLeft": "Sessioni Rimanenti",
+    "activeQuiz": "Quiz Attivi",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "Indirizzo / Via",
     "streetPlaceholder": "es. Via Roma, 12",
@@ -98,7 +106,8 @@
       "upload": "Carica",
       "change": "Cambia",
       "deleteBanner": "Elimina Banner"
-    }
+    },
+    "viewPlans": "Vedi Piani e Upgrade"
   },
   "Quizzes": {
     "title": "I Miei Quiz",
@@ -176,9 +185,12 @@
     "correctAnswerWas": "La risposta corretta era:",
     "totalScore": "Il tuo Punteggio Totale",
     "setRecord": "HAI STABILITO IL RECORD!",
+    "newRecord": "NUOVO RECORD!",
     "waitNext": "Attendi la prossima domanda...",
     "exit": "Partita Terminata",
-    "youAreIn": "Sei dentro!"
+    "youAreIn": "Sei dentro!",
+    "accessDenied": "Accesso Negato",
+    "invalidQuiz": "Quiz non valido o scaduto. Per favore, scansiona nuovamente il codice QR dallo schermo dell'Host."
   },
   "Host": {
     "hostedBy": "Ospitato da",
@@ -211,7 +223,11 @@
     "logout": "Disconnetti",
     "planLine": "Il tuo piano attuale",
     "theme": "Tema",
-    "quizHost": "Host del Quiz"
+    "quizHost": "Host del Quiz",
+    "hosts": "Host",
+    "themes": "Temi",
+    "subscriptions": "Abbonamenti",
+    "returnAdmin": "Torna ad Admin"
   },
   "QuizForm": {
     "createTitle": "Crea Nuovo Quiz",
@@ -227,6 +243,8 @@
     "durationPlaceholder": "es.: 60",
     "quizBanner": "Banner del Quiz",
     "uploadBanner": "Carica Banner",
+    "quizTheme": "Tema Quiz",
+    "defaultTheme": "Tema Predefinito",
     "questions": "Domande",
     "addQuestion": "Aggiungi Domanda",
     "questionPlaceholder": "Scrivi qui la tua domanda...",
@@ -251,5 +269,96 @@
       "saveError": "Errore durante il salvataggio",
       "connectionError": "Errore di connessione"
     }
+  },
+  "ThemeForm": {
+    "createTitle": "Crea Nuovo Tema",
+    "editTitle": "Modifica Tema",
+    "subtitle": "Configura l'aspetto visivo dei quiz",
+    "generalDetails": "Dettagli Generali",
+    "themeName": "Nome Tema",
+    "namePlaceholder": "es. Cyberpunk",
+    "primaryColor": "Colore Primario",
+    "secondaryColor": "Colore Secondario",
+    "fontFamily": "Font (Famiglia)",
+    "soundtrack": "Colonna Sonora (Audio)",
+    "uploadAudio": "Carica MP3/WAV",
+    "errors": {
+      "nameRequired": "Inserisci un nome per il tema",
+      "saveError": "Errore durante il salvataggio del tema"
+    },
+    "bgMedia": "Media di Sfondo (Immagine/Video)",
+    "uploadMedia": "Carica Immagine o Video"
+  },
+  "SubscriptionForm": {
+    "createTitle": "Crea Abbonamento",
+    "editTitle": "Modifica Abbonamento",
+    "subtitle": "Configura un nuovo piano di abbonamento",
+    "generalDetails": "Dettagli Piano",
+    "planName": "Nome del Piano",
+    "namePlaceholder": "es. Piano Pro",
+    "priceMonthly": "ID Prezzo Mensile Stripe",
+    "priceAnnual": "ID Prezzo Annuale Stripe",
+    "maxQuizzes": "Quiz Massimi",
+    "maxSessionsPerMonth": "Sessioni Max/Mese",
+    "leaveEmptyForUnlimited": "Lascia vuoto per illimitato",
+    "hasAiAssistant": "Assistente AI",
+    "hasAiAssistantDesc": "Abilita funzioni AI per questo piano",
+    "errors": {
+      "nameRequired": "Il nome del piano è obbligatorio",
+      "saveError": "Errore nel salvataggio dell'abbonamento"
+    },
+    "priceSemestral": "ID Prezzo Semestrale Stripe"
+  },
+  "Plans": {
+    "title": "Scegli il Tuo Piano",
+    "subtitle": "Sblocca tutto il potenziale di ZiQu con i nostri piani flessibili",
+    "monthly": "Mensile",
+    "semestral": "Semestrale",
+    "annual": "Annuale",
+    "save": "Risparmia",
+    "getStarted": "Inizia Ora",
+    "currentPlan": "Piano Attuale",
+    "features": {
+      "maxQuizzes": "Fino a {count} Quiz",
+      "unlimitedQuizzes": "Quiz Illimitati",
+      "maxSessions": "{count} Sessioni/Mese",
+      "unlimitedSessions": "Sessioni Illimitate",
+      "aiAssistant": "Assistente AI Incluso"
+    },
+    "back": "Torna al Dashboard"
+  },
+  "QuizLimitModal": {
+    "title": "Limite Quiz Raggiunto",
+    "subtitle": "Gestione Abbonamento",
+    "message": "Hai già creato tutti i quiz disponibili per il tuo piano attuale ({count} di {max}). Per crearne di nuovi, è necessario passare a un piano superiore.",
+    "upgradeBtn": "Fai l'Upgrade Ora",
+    "cancel": "Annulla"
+  },
+  "SessionLimitModal": {
+    "title": "Limite Sessioni Raggiunto",
+    "subtitle": "Gestione Abbonamento",
+    "message": "Hai raggiunto il limite massimo di partite mensili per il tuo piano attuale ({count} di {max}). Per continuare a giocare senza limiti, passa a un piano superiore.",
+    "upgradeBtn": "Fai l'Upgrade Ora",
+    "cancel": "Annulla"
+  },
+  "Checkout": {
+    "title": "Pagamento Sicuro",
+    "billingDetails": "Dettagli di Fatturazione",
+    "paymentMethod": "Metodo di Pagamento",
+    "orderSummary": "Riepilogo Ordine",
+    "total": "Totale",
+    "payNow": "Completa Pagamento",
+    "discountCode": "Codice Sconto",
+    "apply": "Applica",
+    "backToPlans": "Torna ai Piani",
+    "secureInfo": "Pagamento sicuro via Stripe • Criptato SSL",
+    "terms": "Effettuando l'ordine, accetti i nostri Termini di Servizio e l'Informativa sulla Privacy.",
+    "updateProfile": "Salva Modifiche",
+    "fullName": "Nome Completo",
+    "email": "Email",
+    "phone": "Telefono",
+    "street": "Indirizzo",
+    "city": "Città",
+    "zipCode": "CAP"
   }
 }

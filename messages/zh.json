@@ -35,7 +35,11 @@
     "error": "发生错误",
     "errorDeletion": "删除时出错",
     "errorConnection": "连接错误",
-    "points": "分"
+    "points": "分",
+    "deleteThemeTitle": "删除主题？",
+    "deleteThemeConfirm": "您确定要删除这个主题吗？",
+    "deleteSubscriptionTitle": "删除订阅？",
+    "deleteSubscriptionConfirm": "您确定要删除这个订阅吗？"
   },
   "Dashboard": {
     "title": "仪表板",
@@ -54,6 +58,9 @@
     "subscription": "订阅",
     "standardPlan": "标准方案",
     "renewal": "续订",
+    "sessionsLeft": "剩余场次",
+    "activeQuiz": "进行中测验",
+    "viewPlans": "查看方案",
     "superuser": {
       "title": "超级用户仪表板",
       "subtitle": "全局系统管理",
@@ -73,6 +80,8 @@
     "subscription": "订阅",
     "standardPlan": "标准方案",
     "renewal": "续订",
+    "sessionsLeft": "剩余场次",
+    "activeQuiz": "进行中测验",
     "phonePlaceholder": "+39 123 456 7890",
     "street": "地址 / 街道",
     "streetPlaceholder": "例如: Via Roma, 12",
@@ -97,6 +106,7 @@
       "bannerHint": "横向，建议 16:9（最小 1920x400px）",
       "upload": "上传",
       "change": "更改",
+      "viewPlans": "查看方案",
       "deleteBanner": "删除横幅"
     }
   },
@@ -176,9 +186,12 @@
     "correctAnswerWas": "正确答案是：",
     "totalScore": "您的总分",
     "setRecord": "你创下了记录！",
+    "newRecord": "新纪录！",
     "waitNext": "等待下一个...",
     "exit": "比赛结束",
-    "youAreIn": "你进来了！"
+    "youAreIn": "你进来了！",
+    "accessDenied": "拒绝访问",
+    "invalidQuiz": "测验无效或已过期。请从主机的屏幕重新扫描二维码。"
   },
   "Host": {
     "hostedBy": "主持人：",
@@ -227,6 +240,8 @@
     "durationPlaceholder": "例: 60",
     "quizBanner": "测验横幅",
     "uploadBanner": "上传横幅",
+    "quizTheme": "测验主题",
+    "defaultTheme": "默认主题",
     "questions": "问题",
     "addQuestion": "添加问题",
     "questionPlaceholder": "在这里输入您的问题...",
@@ -251,5 +266,56 @@
       "saveError": "保存时出错",
       "connectionError": "连接错误"
     }
+  },
+  "SubscriptionForm": {
+    "createTitle": "Create Subscription",
+    "editTitle": "Edit Subscription",
+    "subtitle": "Configure a new subscription plan",
+    "generalDetails": "Plan Details",
+    "planName": "Plan Name",
+    "namePlaceholder": "e.g. Pro Plan",
+    "priceMonthly": "Monthly Price",
+    "priceAnnual": "Annual Price",
+    "maxQuizzes": "Max Quizzes",
+    "maxSessionsPerMonth": "Max Sessions/Month",
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "hasAiAssistant": "AI Assistant",
+    "hasAiAssistantDesc": "Enable AI features for this plan",
+    "errors": {
+      "nameRequired": "方案名称必填",
+      "saveError": "保存订阅方案失败"
+    },
+    "priceSemestral": "半年付价格"
+  },
+  "Plans": {
+    "title": "选择您的方案",
+    "subtitle": "根据您的测验需求选择最完美的方案",
+    "monthly": "按月",
+    "annual": "按年",
+    "save": "节省",
+    "getStarted": "立即开始",
+    "currentPlan": "当前方案",
+    "back": "返回仪表板",
+    "features": {
+      "unlimitedQuizzes": "无限次测验",
+      "maxQuizzes": "{count} 次测验",
+      "unlimitedSessions": "无限场次",
+      "maxSessions": "每月 {count} 场次",
+      "aiAssistant": "AI 助手"
+    }
+  },
+  "QuizLimitModal": {
+    "title": "已达到测验数量上限",
+    "subtitle": "订阅管理",
+    "message": "您已创建当前方案中可用的所有测验（共 {max} 个，已创建 {count} 个）。如需创建新测验，请升级到更高版本的方案。",
+    "upgradeBtn": "立即升级",
+    "cancel": "取消"
+  },
+  "SessionLimitModal": {
+    "title": "已达到阶段上限",
+    "subtitle": "订阅管理",
+    "message": "您已达到当前方案的每月最大阶段数（共 {max} 次，已执行 {count} 次）。如需继续无限制使用，请升级到更高版本的方案。",
+    "upgradeBtn": "立即升级",
+    "cancel": "取消"
   }
 }

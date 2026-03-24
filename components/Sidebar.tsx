@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { Link, usePathname } from '@/lib/navigation';
+import { Link, usePathname, useRouter } from '@/lib/navigation';
 import {
     LayoutDashboard,
     PlusCircle,
@@ -17,12 +17,15 @@ import {
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import { Palette, CreditCard } from 'lucide-react';
 
 export function Sidebar() {
-    const { data: session } = useSession();
+    const { data: session, update } = useSession();
     const pathname = usePathname();
+    const router = useRouter();
     const { theme, setTheme } = useTheme();
     const [mounted, setMounted] = React.useState(false);
+    const [isReverting, setIsReverting] = React.useState(false);
     const t = useTranslations('Sidebar');
 
     // Avoid hydration mismatch
@@ -32,12 +35,21 @@ export function Sidebar() {
 
     const user = session?.user as any;
 
-    const navItems = [
+    let navItems = [
         { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
         { name: t('create'), href: '/dashboard/create', icon: PlusCircle },
         { name: t('quizzes'), href: '/dashboard/quizzes', icon: Library },
         { name: t('settings'), href: '/dashboard/settings', icon: Settings },
     ];
+
+    if (user?.role === 'SUPERUSER' && !user?.originalSuperuserId) {
+        navItems = [
+            { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
+            { name: t('hosts'), href: '/dashboard/hosts', icon: User },
+            { name: t('themes'), href: '/dashboard/themes', icon: Palette },
+            { name: t('subscriptions'), href: '/dashboard/subscriptions', icon: CreditCard },
+        ];
+    }
 
     return (
         <div className="w-72 bg-custom-cream dark:bg-custom-dark border-r border-custom-dark/10 dark:border-custom-cream/10 flex flex-col h-screen sticky top-0 transition-colors duration-300">
@@ -45,8 +57,8 @@ export function Sidebar() {
                 <Link href="/">
                     <div className="flex items-center">
                         <Image src="/logo.png" alt="ZiQu Logo" width={50} height={50} />
-                        <h1 className="ps-2 text-4xl font-black text-custom-purple tracking-tighter">
-                            ZiQu
+                        <h1 className="ps-2 text-4xl font-black text-custom-pink tracking-tighter">
+                            ZIqu
                         </h1>
                     </div>
                 </Link>
@@ -133,6 +145,23 @@ export function Sidebar() {
                         </p>
                     </div>
                 </div>
+
+                {/* Return to Admin Button (if impersonating) */}
+                {user?.originalSuperuserId && (
+                    <button
+                        onClick={async () => {
+                            setIsReverting(true);
+                            await update({ revertImpersonation: true });
+                            router.push('/dashboard/hosts');
+                            router.refresh();
+                        }}
+                        disabled={isReverting}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 mb-2 bg-custom-purple text-white font-bold hover:bg-custom-cyan rounded-2xl transition-all shadow-md active:scale-95 text-xs uppercase tracking-widest disabled:opacity-50"
+                    >
+                        <User size={16} />
+                        <span>{isReverting ? '...' : t('returnAdmin', { fallback: 'Return to Admin' })}</span>
+                    </button>
+                )}
 
                 {/* Logout Button */}
                 <button

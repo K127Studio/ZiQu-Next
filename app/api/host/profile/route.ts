@@ -11,7 +11,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const hostProfile = await prisma.quizHost.findUnique({
+    const hostProfile = await (prisma.quizHost as any).findUnique({
       where: { userId: (session.user as any).id },
       include: {
         user: {
@@ -19,7 +19,19 @@ export async function GET(req: Request) {
             name: true,
             email: true
           }
-        }
+        },
+        _count: {
+            select: { quizzes: true }
+        },
+        subscriptionPlans: {
+          where: { status: "ACTIVE" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          include: {
+            subscription: true
+          }
+        },
+        subscription: true
       }
     });
 
@@ -47,6 +59,7 @@ export async function PATCH(req: Request) {
     const zipCode = formData.get("zipCode") as string | null;
     const street = formData.get("street") as string | null;
     const deleteBanner = formData.get("deleteBanner") === "true";
+    const deleteLogo = formData.get("deleteLogo") === "true";
 
     // Validation
     if (name === "" || country === "" || city === "" || zipCode === "" || street === "") {
@@ -76,6 +89,8 @@ export async function PATCH(req: Request) {
     if (logoFile && logoFile.size > 0) {
       const bytes = await logoFile.arrayBuffer();
       updateData.logo = Buffer.from(bytes);
+    } else if (deleteLogo) {
+      updateData.logo = null;
     }
 
     if (bannerFile && bannerFile.size > 0) {
