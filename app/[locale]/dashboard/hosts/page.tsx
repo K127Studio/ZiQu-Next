@@ -18,7 +18,7 @@ export default async function HostsPage({
     const { locale } = await params;
     const resolvedSearchParams = await searchParams;
     const session = await getServerSession(authOptions);
-    const t = await getTranslations('Dashboard');
+    const t = await getTranslations('SuperAdmin');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
         redirect(`/${locale}/dashboard`);
@@ -77,12 +77,23 @@ export default async function HostsPage({
         }
     }
 
-    const [hosts, totalItems, subscriptions] = await Promise.all([
+    const [hosts, totalItems, subscriptions, revenueGroups] = await Promise.all([
         prisma.quizHost.findMany({
             where: whereClause,
             include: {
                 user: true,
                 subscription: true,
+                subscriptionPlans: {
+                    select: {
+                        stripeCustomerId: true,
+                        stripeSubscriptionId: true,
+                        status: true,
+                        paidAmount: true,
+                        currency: true,
+                    },
+                    orderBy: { createdAt: 'desc' },
+                    take: 10,
+                },
                 _count: {
                     select: { quizzes: true }
                 }
@@ -96,25 +107,46 @@ export default async function HostsPage({
         prisma.quizHost.count({
             where: whereClause
         }),
-        prisma.subscription.findMany()
+        prisma.subscription.findMany(),
+        (prisma.subscriptionPlan as any).groupBy({
+            by: ['hostId', 'currency'],
+            _sum: { paidAmount: true },
+            where: { paidAmount: { gt: 0 } }
+        })
     ]);
 
-    const hostsData = hosts.map(h => ({
-        id: h.id,
-        userId: h.userId,
-        logo: h.logo ? 'base64_omitted' : null,
-        totalPlayers: h.totalPlayers,
-        createdAt: (h as any).createdAt?.toISOString() || new Date().toISOString(),
-        user: {
-            name: h.user.name,
-            email: h.user.email,
-            lastSession: (h as any).lastActiveSession?.toISOString() || null
-        },
-        subscription: h.subscription ? {
-            name: h.subscription.name
-        } : null,
-        _count: h._count
-    }));
+    // Build a revenue lookup: hostId -> [{ amount, currency }]
+    const revenueMap: Record<string, { amount: number; currency: string }[]> = {};
+    for (const group of revenueGroups) {
+        const hostId = (group as any).hostId as string;
+        const currency = ((group as any).currency as string) || 'USD';
+        const amount = (group as any)._sum?.paidAmount ?? 0;
+        if (!revenueMap[hostId]) revenueMap[hostId] = [];
+        revenueMap[hostId].push({ amount, currency });
+    }
+
+    const hostsData = hosts.map(h => {
+        const latestPlan = (h as any).subscriptionPlans?.[0];
+        return {
+            id: h.id,
+            userId: h.userId,
+            logo: h.logo ? 'base64_omitted' : null,
+            totalPlayers: h.totalPlayers,
+            createdAt: (h as any).createdAt?.toISOString() || new Date().toISOString(),
+            user: {
+                name: h.user.name,
+                email: h.user.email,
+                lastSession: (h as any).lastActiveSession?.toISOString() || null
+            },
+            subscription: h.subscription ? {
+                name: h.subscription.name
+            } : null,
+            stripeCustomerId: latestPlan?.stripeCustomerId || null,
+            stripeSubscriptionId: latestPlan?.stripeSubscriptionId || null,
+            revenue: revenueMap[h.id] || [],
+            _count: h._count
+        };
+    });
 
     const totalPages = Math.ceil(totalItems / limit);
 
@@ -122,10 +154,10 @@ export default async function HostsPage({
         <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
-                    Hosts Management
+                    {t('hostsTitle')}
                 </h1>
                 <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                    Manage all registered hosts and their statistics
+                    {t('hostsSubtitle')}
                 </p>
             </div>
 

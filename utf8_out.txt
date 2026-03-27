@@ -1,0 +1,133 @@
+﻿node : prisma:client checkPl
+atformCaching:postinstall 
+false +16ms
+At line:1 char:1
++ node fix_active_plans.js 
+> output2.txt 2>&1; 
+Get-Content output2.txt
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (prism  
+  a:client c...all false    
+ +16ms:String) [], Remot    
+eException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+prisma:client 
+checkPlatformCaching:ciName 
+undefined +1ms
+prisma:client dirname C:\Use
+rs\rober\Desktop\ZiQu-Next\n
+ode_modules\.prisma\client 
++0ms
+prisma:client relativePath 
+../../../prisma +0ms
+prisma:client cwd C:\Users\r
+ober\Desktop\ZiQu-Next\prism
+a +0ms
+prisma:client clientVersion 
+6.19.2 +0ms
+prisma:client Prisma Client 
+call: +4ms
+prisma:client 
+prisma.quizHost.findMany({
+  include: {
+    user: {
+      select: {
+        name: true
+      }
+    },
+    subscriptionPlans: {
+      where: {
+        status: "ACTIVE"
+      },
+      orderBy: {
+        createdAt: "desc"
+      }
+    }
+  }
+}) +1ms
+prisma:client Generated 
+request: +0ms
+prisma:client {
+  "modelName": "QuizHost",
+  "action": "findMany",
+  "query": {
+    "arguments": {},
+    "selection": {
+      "$composites": true,
+      "$scalars": true,
+      "user": {
+        "arguments": {},
+        "selection": {
+          "name": true
+        }
+      },
+      "subscriptionPlans": {
+        "arguments": {
+          "where": {
+            "status": 
+"ACTIVE"
+          },
+          "orderBy": {
+            "createdAt": 
+"desc"
+          }
+        },
+        "selection": {
+          "$composites": 
+true,
+          "$scalars": true
+        }
+      }
+    }
+  }
+}
+ +0ms
+Host "Amara Beer Lab" has 2 active plans. Keeping plan cmn49khiz001v5mkkaxcxvqaz ACTIVE.
+prisma:client Prisma Client 
+call: +1380ms
+prisma:client prisma.subscri
+ptionPlan.updateMany({
+  where: {
+    id: {
+      in: [
+        
+"cmn49hran001r5mkkbwocbvkm"
+      ]
+    }
+  },
+  data: {
+    status: "EXPIRED"
+  }
+}) +0ms
+prisma:client Generated 
+request: +0ms
+prisma:client {
+  "modelName": 
+"SubscriptionPlan",
+  "action": "updateMany",
+  "query": {
+    "arguments": {
+      "where": {
+        "id": {
+          "in": [
+            
+"cmn49hran001r5mkkbwocbvkm"
+          ]
+        }
+      },
+      "data": {
+        "status": "EXPIRED"
+      }
+    },
+    "selection": {
+      "$composites": true,
+      "$scalars": true
+    }
+  }
+}
+ +0ms
+  -> Marked 1 older plans as EXPIRED.

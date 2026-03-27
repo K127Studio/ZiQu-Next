@@ -1,13 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from '@/lib/navigation';
 import {
     Save,
     X,
     Image as ImageIcon,
     Music,
-    ChevronDown
+    ChevronDown,
+    Upload,
+    Type,
+    Loader2,
+    Palette,
+    FileType2
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Inter, Roboto, Outfit, Playfair_Display, Montserrat, Fira_Code, Comic_Neue } from 'next/font/google';
@@ -29,6 +34,12 @@ const FONTS = [
     { name: 'Fira Code', class: firaCode.className },
     { name: 'Comic Neue', class: comicNeue.className }
 ];
+
+interface CustomFont {
+    name: string;
+    filename: string;
+    url: string;
+}
 
 interface ThemeFormProps {
     initialData?: {
@@ -56,25 +67,51 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
     const [secondaryColor, setSecondaryColor] = useState(initialData?.secondaryColor || '#00d3f2');
     const [fontFamily, setFontFamily] = useState(initialData?.fontFamily || 'Inter');
     const [isFontDropdownOpen, setIsFontDropdownOpen] = useState(false);
-    
-    // Media states can be File (new upload), string (URL from backend), or null
+    const [customFonts, setCustomFonts] = useState<CustomFont[]>([]);
+    const [fontUploading, setFontUploading] = useState(false);
+    const fontInputRef = useRef<HTMLInputElement>(null);
+
     const [bgImage, setBgImage] = useState<File | string | null>(initialData?.bgImage || null);
     const [bgMediaType, setBgMediaType] = useState<string | null>(initialData?.bgMediaType || null);
-    
     const [soundtrack, setSoundtrack] = useState<File | string | null>(initialData?.soundtrackUrl || null);
     const [hasExistingSoundtrack, setHasExistingSoundtrack] = useState(initialData?.hasSoundtrack || false);
     const existingSoundtrackName = initialData?.soundtrackName || 'Existing Audio Track';
-    
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        fetch('/api/fonts')
+            .then(r => r.json())
+            .then(data => setCustomFonts(data.fonts || []))
+            .catch(() => { });
+    }, []);
+
+    const handleFontUpload = async (file: File) => {
+        if (!file.name.toLowerCase().endsWith('.otf')) {
+            alert(t('errorOtfOnly'));
+            return;
+        }
+        setFontUploading(true);
+        try {
+            const fd = new FormData();
+            fd.append('font', file);
+            const res = await fetch('/api/fonts', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
+            setCustomFonts(prev => [...prev, data.font]);
+            setFontFamily(data.font.name);
+        } catch (e: any) {
+            alert(e.message);
+        } finally {
+            setFontUploading(false);
+        }
+    };
 
     const handleSave = async () => {
         if (!name) return alert(t('errors.nameRequired'));
-
         setLoading(true);
         try {
             const url = mode === 'CREATE' ? '/api/theme' : `/api/theme/${initialData?.id}`;
             const method = mode === 'CREATE' ? 'POST' : 'PATCH';
-
             const formData = new FormData();
             formData.append('name', name);
             formData.append('primaryColor', primaryColor);
@@ -99,11 +136,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                 formData.append('soundtrackAction', 'keep');
             }
 
-            const res = await fetch(url, {
-                method,
-                body: formData
-            });
-
+            const res = await fetch(url, { method, body: formData });
             if (res.ok) {
                 router.push('/dashboard/themes');
                 router.refresh();
@@ -119,212 +152,337 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
         }
     };
 
+    const selectedFontClass = FONTS.find(f => f.name === fontFamily)?.class || '';
+    const isCustomFont = !!customFonts.find(f => f.name === fontFamily);
+
     return (
-        <div className="mx-auto space-y-12 pb-24">
-            <div className="flex justify-between sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
+        <div className="mx-auto space-y-6 pb-24">
+            {/* @font-face injection for custom fonts */}
+            {customFonts.length > 0 && (
+                <style>{customFonts.map(f =>
+                    `@font-face { font-family: '${f.name}'; src: url('${f.url}') format('opentype'); }`
+                ).join('\n')}</style>
+            )}
+
+            {/* Sticky Header */}
+            <div className="flex justify-between items-center sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
                 <div>
                     <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">
                         {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
                     </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
+                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors text-sm">
                         {t('subtitle')}
                     </p>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                     <button
                         onClick={() => router.back()}
-                        className="bg-custom-dark/10 dark:bg-custom-cream/10 text-custom-dark/60 dark:text-custom-cream/60 px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-dark/20 dark:hover:bg-custom-cream/20 transition-all flex items-center gap-2"
+                        className="bg-custom-dark/8 dark:bg-custom-cream/8 text-custom-dark/60 dark:text-custom-cream/60 px-5 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-dark/15 dark:hover:bg-custom-cream/15 transition-all flex items-center gap-2"
                     >
-                        <X size={16} /> {tCommon('cancel')}
+                        <X size={14} /> {tCommon('cancel')}
                     </button>
                     <button
                         onClick={handleSave}
                         disabled={loading}
-                        className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 disabled:opacity-50"
+                        className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-emerald-500 transition-all flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-emerald-600/20"
                     >
-                        <Save size={16} />
+                        {loading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                         {loading ? tCommon('saving') : tCommon('save')}
                     </button>
                 </div>
             </div>
 
-            <section className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 space-y-8 transition-colors">
-                <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('generalDetails')}</h2>
-                
-                <div className="space-y-2">
-                    <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('themeName')}</label>
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder={t('namePlaceholder')}
-                        className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
-                    />
+            {/* ── Section 1: Identity ─────────────────────────────── */}
+            <section className="bg-white dark:bg-custom-dark rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden transition-colors">
+                <div className="px-8 py-5 border-b border-custom-dark/6 dark:border-custom-cream/6 bg-custom-dark/2 dark:bg-custom-cream/2">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-dark/40 dark:text-custom-cream/40">
+                        {t('generalDetails')}
+                    </h2>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-8 space-y-6">
                     <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('primaryColor')}</label>
-                        <div className="flex items-center gap-4 bg-custom-cream dark:bg-custom-dark/50 rounded-2xl px-6 py-4 focus-within:ring-4 focus-within:ring-custom-cyan/20 transition-all">
-                            <input
-                                type="color"
-                                value={primaryColor}
-                                onChange={(e) => setPrimaryColor(e.target.value)}
-                                className="w-8 h-8 rounded cursor-pointer border-none p-0 bg-transparent"
-                            />
-                            <input 
-                                type="text"
-                                value={primaryColor}
-                                onChange={(e) => setPrimaryColor(e.target.value)}
-                                className="bg-transparent border-none font-bold text-custom-dark dark:text-white outline-none w-full uppercase"
-                            />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('secondaryColor')}</label>
-                        <div className="flex items-center gap-4 bg-custom-cream dark:bg-custom-dark/50 rounded-2xl px-6 py-4 focus-within:ring-4 focus-within:ring-custom-cyan/20 transition-all">
-                            <input
-                                type="color"
-                                value={secondaryColor}
-                                onChange={(e) => setSecondaryColor(e.target.value)}
-                                className="w-8 h-8 rounded cursor-pointer border-none p-0 bg-transparent"
-                            />
-                            <input 
-                                type="text"
-                                value={secondaryColor}
-                                onChange={(e) => setSecondaryColor(e.target.value)}
-                                className="bg-transparent border-none font-bold text-custom-dark dark:text-white outline-none w-full uppercase"
-                            />
-                        </div>
+                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                            {t('themeName')}
+                        </label>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder={t('namePlaceholder')}
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none text-lg"
+                        />
                     </div>
                 </div>
+            </section>
 
-                <div className="space-y-2">
-                    <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('fontFamily')}</label>
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => setIsFontDropdownOpen(!isFontDropdownOpen)}
-                            className={`w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-left focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none flex justify-between items-center ${FONTS.find(f => f.name === fontFamily)?.class || ''}`}
-                        >
-                            <span className="text-custom-dark dark:text-white">{fontFamily}</span>
-                            <ChevronDown className={`text-custom-dark/40 dark:text-custom-cream/40 transition-transform ${isFontDropdownOpen ? 'rotate-180' : ''}`} />
-                        </button>
-                        
-                        {isFontDropdownOpen && (
-                            <div className="absolute z-20 top-full left-0 right-0 mt-2 bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-2xl shadow-xl overflow-hidden max-h-60 overflow-y-auto">
-                                {FONTS.map((font) => (
-                                    <button
-                                        key={font.name}
-                                        type="button"
-                                        onClick={() => {
-                                            setFontFamily(font.name);
-                                            setIsFontDropdownOpen(false);
-                                        }}
-                                        className={`w-full text-left px-6 py-4 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-white font-bold ${font.class}`}
-                                    >
-                                        {font.name}
-                                    </button>
-                                ))}
+            {/* ── Section 2: Colors ───────────────────────────────── */}
+            <section className="bg-white dark:bg-custom-dark rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden transition-colors">
+                <div className="px-8 py-5 border-b border-custom-dark/6 dark:border-custom-cream/6 bg-custom-dark/2 dark:bg-custom-cream/2 flex items-center gap-2">
+                    <Palette size={13} className="text-custom-dark/30 dark:text-custom-cream/30" />
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-dark/40 dark:text-custom-cream/40">
+                        {t('colors')}
+                    </h2>
+                </div>
+                <div className="p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Primary Color */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                                {t('primaryColor')}
+                            </label>
+                            <div className="flex items-center gap-4 bg-custom-cream dark:bg-custom-dark/50 rounded-2xl px-5 py-4 focus-within:ring-4 focus-within:ring-custom-cyan/20 transition-all">
+                                <div className="relative shrink-0">
+                                    <input
+                                        type="color"
+                                        value={primaryColor}
+                                        onChange={(e) => setPrimaryColor(e.target.value)}
+                                        className="w-9 h-9 rounded-xl cursor-pointer border-none p-0 bg-transparent opacity-0 absolute inset-0"
+                                    />
+                                    <div className="w-9 h-9 rounded-xl border-2 border-white/20 shadow-sm pointer-events-none" style={{ backgroundColor: primaryColor }} />
+                                </div>
+                                <input
+                                    type="text"
+                                    value={primaryColor}
+                                    onChange={(e) => setPrimaryColor(e.target.value)}
+                                    className="bg-transparent border-none font-black text-custom-dark dark:text-white outline-none w-full uppercase tracking-widest text-sm"
+                                />
                             </div>
-                        )}
+                        </div>
+
+                        {/* Secondary Color */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                                {t('secondaryColor')}
+                            </label>
+                            <div className="flex items-center gap-4 bg-custom-cream dark:bg-custom-dark/50 rounded-2xl px-5 py-4 focus-within:ring-4 focus-within:ring-custom-cyan/20 transition-all">
+                                <div className="relative shrink-0">
+                                    <input
+                                        type="color"
+                                        value={secondaryColor}
+                                        onChange={(e) => setSecondaryColor(e.target.value)}
+                                        className="w-9 h-9 rounded-xl cursor-pointer border-none p-0 bg-transparent opacity-0 absolute inset-0"
+                                    />
+                                    <div className="w-9 h-9 rounded-xl border-2 border-white/20 shadow-sm pointer-events-none" style={{ backgroundColor: secondaryColor }} />
+                                </div>
+                                <input
+                                    type="text"
+                                    value={secondaryColor}
+                                    onChange={(e) => setSecondaryColor(e.target.value)}
+                                    className="bg-transparent border-none font-black text-custom-dark dark:text-white outline-none w-full uppercase tracking-widest text-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Color Preview Strip */}
+                    <div className="mt-5 h-3 rounded-full overflow-hidden flex shadow-inner">
+                        <div className="flex-1 transition-all duration-300" style={{ backgroundColor: primaryColor }} />
+                        <div className="flex-1 transition-all duration-300" style={{ backgroundColor: secondaryColor }} />
                     </div>
                 </div>
+            </section>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                    <div className="space-y-4">
-                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('bgMedia')}</label>
-                        <div className="flex flex-col gap-4">
+            {/* ── Section 3: Typography ───────────────────────────── */}
+            <section className="bg-white dark:bg-custom-dark rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors">
+                <div className="px-8 py-5 border-b border-custom-dark/6 dark:border-custom-cream/6 bg-custom-dark/2 dark:bg-custom-cream/2 flex items-center gap-2">
+                    <FileType2 size={13} className="text-custom-dark/30 dark:text-custom-cream/30" />
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-dark/40 dark:text-custom-cream/40">
+                        {t('typography')}
+                    </h2>
+                </div>
+                <div className="p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+
+                        {/* Font Selector */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                                {t('fontFamily')}
+                            </label>
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFontDropdownOpen(!isFontDropdownOpen)}
+                                    style={isCustomFont ? { fontFamily: fontFamily } : undefined}
+                                    className={`w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-left focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none flex justify-between items-center ${selectedFontClass}`}
+                                >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        {isCustomFont && <Type size={14} className="text-custom-purple shrink-0" />}
+                                        <span className="text-custom-dark dark:text-white text-base truncate">{fontFamily}</span>
+                                    </div>
+                                    <ChevronDown
+                                        size={18}
+                                        className={`text-custom-dark/30 dark:text-custom-cream/30 transition-transform shrink-0 ml-2 ${isFontDropdownOpen ? 'rotate-180' : ''}`}
+                                    />
+                                </button>
+
+                                {isFontDropdownOpen && (
+                                    <div className="absolute z-30 top-full left-0 right-0 mt-2 bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-2xl shadow-2xl overflow-hidden max-h-72 overflow-y-auto">
+                                        {/* Google Fonts group */}
+                                        <div className="sticky top-0 px-4 py-2 text-[9px] font-black uppercase tracking-[0.2em] text-custom-dark/30 dark:text-custom-cream/30 bg-custom-dark/3 dark:bg-custom-cream/3 backdrop-blur-sm border-b border-custom-dark/5 dark:border-custom-cream/5">
+                                            {t('googleFonts')}
+                                        </div>
+                                        {FONTS.map((font) => (
+                                            <button
+                                                key={font.name}
+                                                type="button"
+                                                onClick={() => { setFontFamily(font.name); setIsFontDropdownOpen(false); }}
+                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-white font-bold text-sm ${font.class} ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
+                                            >
+                                                {font.name}
+                                            </button>
+                                        ))}
+
+                                        {/* Custom Fonts group */}
+                                        <div className="sticky top-0 px-4 py-2 text-[9px] font-black uppercase tracking-[0.2em] text-custom-dark/30 dark:text-custom-cream/30 bg-custom-dark/3 dark:bg-custom-cream/3 backdrop-blur-sm border-y border-custom-dark/5 dark:border-custom-cream/5 flex items-center justify-between">
+                                            <span>{t('customFonts')}</span>
+                                            {customFonts.length === 0 && (
+                                                <span className="normal-case font-normal text-custom-dark/30 dark:text-custom-cream/30">{t('noCustomFonts')}</span>
+                                            )}
+                                        </div>
+                                        {customFonts.map((font) => (
+                                            <button
+                                                key={font.name}
+                                                type="button"
+                                                onClick={() => { setFontFamily(font.name); setIsFontDropdownOpen(false); }}
+                                                style={{ fontFamily: font.name }}
+                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-white font-bold text-sm flex items-center gap-3 ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
+                                            >
+                                                <Type size={12} className="opacity-40 shrink-0" />
+                                                {font.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+               
+                        </div>
+
+                        {/* Font Upload */}
+                        <div className="space-y-2">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
+                                {t('uploadFont')}
+                            </label>
+                            <input
+                                ref={fontInputRef}
+                                type="file"
+                                accept=".otf"
+                                className="hidden"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) handleFontUpload(file);
+                                    e.target.value = '';
+                                }}
+                            />
+                            <button
+                                type="button"
+                                disabled={fontUploading}
+                                onClick={() => fontInputRef.current?.click()}
+                                className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl border-2 border-dashed border-custom-purple/30 bg-custom-purple/3 text-custom-purple hover:bg-custom-purple/8 hover:border-custom-purple/50 transition-all disabled:opacity-50 group"
+                            >
+                                {fontUploading
+                                    ? <Loader2 size={20} className="animate-spin" />
+                                    : <Upload size={20} className="group-hover:scale-110 transition-transform" />
+                                }
+                                <span className="font-black text-xs uppercase tracking-widest">
+                                    {fontUploading ? t('uploading') : t('chooseOtf')}
+                                </span>
+                            </button>      
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ── Section 4: Media ────────────────────────────────── */}
+            <section className="bg-white dark:bg-custom-dark rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden transition-colors">
+                <div className="px-8 py-5 border-b border-custom-dark/6 dark:border-custom-cream/6 bg-custom-dark/2 dark:bg-custom-cream/2">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-dark/40 dark:text-custom-cream/40">
+                        {t('media')}
+                    </h2>
+                </div>
+                <div className="p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {/* Background Media */}
+                        <div className="space-y-3">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                                {t('bgMedia')}
+                            </label>
                             {bgImage ? (
-                                <div className="relative w-full h-32 rounded-2xl overflow-hidden border-2 border-custom-dark/10 dark:border-custom-cream/10 group">
+                                <div className="relative w-full h-40 rounded-2xl overflow-hidden border border-custom-dark/10 dark:border-custom-cream/10 group shadow-sm">
                                     {bgImage instanceof File && bgImage.type.startsWith('video/') ? (
-                                        <video
-                                            src={URL.createObjectURL(bgImage)}
-                                            autoPlay
-                                            loop
-                                            muted
-                                            playsInline
-                                            className="w-full h-full object-cover"
-                                        />
+                                        <video src={URL.createObjectURL(bgImage)} autoPlay loop muted playsInline className="w-full h-full object-cover" />
                                     ) : (typeof bgImage === 'string' && bgMediaType?.startsWith('video/')) ? (
-                                        <video
-                                            src={bgImage}
-                                            muted
-                                            playsInline
-                                            preload="metadata"
-                                            className="w-full h-full object-cover"
-                                        />
+                                        <video src={bgImage} muted playsInline preload="metadata" className="w-full h-full object-cover" />
                                     ) : (
-                                        <img
-                                            src={bgImage instanceof File ? URL.createObjectURL(bgImage) : bgImage}
-                                            alt="Bg Preview"
-                                            className="w-full h-full object-cover"
-                                        />
+                                        <img src={bgImage instanceof File ? URL.createObjectURL(bgImage) : bgImage} alt="Bg Preview" className="w-full h-full object-cover" />
                                     )}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-all" />
                                     <button
-                                        onClick={() => {
-                                            setBgImage(null);
-                                            setBgMediaType(null);
-                                        }}
-                                        className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
+                                        onClick={() => { setBgImage(null); setBgMediaType(null); }}
+                                        className="absolute top-3 right-3 bg-red-500/90 backdrop-blur-sm text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 shadow-lg"
                                     >
-                                        <X size={16} />
+                                        <X size={14} />
                                     </button>
+                                    <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-all">
+                                        <span className="text-[10px] font-black text-white/80 uppercase tracking-widest">
+                                            {bgImage instanceof File ? bgImage.name : t('backgroundMedia')}
+                                        </span>
+                                    </div>
                                 </div>
                             ) : (
-                                <label className="w-full h-32 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-custom-cyan transition-all group">
-                                    <ImageIcon className="text-custom-dark/30 dark:text-custom-cream/30 group-hover:text-custom-cyan transition-colors" size={32} />
-                                    <span className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest group-hover:text-custom-cyan text-center px-4">
-                                        {t('uploadMedia')}
-                                    </span>
-                                    <input
-                                        type="file"
-                                        accept="image/*,video/*"
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) setBgImage(file);
-                                        }}
-                                    />
+                                <label className="w-full h-40 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-custom-cyan hover:bg-custom-cyan/3 transition-all group">
+                                    <div className="w-12 h-12 rounded-2xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center group-hover:bg-custom-cyan/10 group-hover:scale-110 transition-all">
+                                        <ImageIcon className="text-custom-dark/30 dark:text-custom-cream/30 group-hover:text-custom-cyan transition-colors" size={22} />
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest group-hover:text-custom-cyan transition-colors">
+                                            {t('uploadMedia')}
+                                        </p>
+                                        <p className="text-[10px] text-custom-dark/30 dark:text-custom-cream/30 mt-1">JPG, PNG, GIF, MP4, WEBM</p>
+                                    </div>
+                                    <input type="file" accept="image/*,video/*" className="hidden" onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) { setBgImage(file); setBgMediaType(file.type); }
+                                    }} />
                                 </label>
                             )}
                         </div>
-                    </div>
 
-                    <div className="space-y-4">
-                        <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">{t('soundtrack')}</label>
-                        <div className="flex flex-col gap-4">
+                        {/* Soundtrack */}
+                        <div className="space-y-3">
+                            <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
+                                {t('soundtrack')}
+                            </label>
                             {(soundtrack || hasExistingSoundtrack) ? (
-                                <div className="relative w-full h-32 rounded-2xl bg-custom-purple/5 border-2 border-custom-purple/20 flex flex-col items-center justify-center group text-custom-purple">
-                                    <Music size={32} className="mb-2 shrink-0" />
-                                    <span className="font-bold text-sm truncate max-w-[80%] px-4 text-center">
+                                <div className="relative w-full h-40 rounded-2xl bg-custom-purple/5 border border-custom-purple/20 flex flex-col items-center justify-center group shadow-sm">
+                                    <div className="w-12 h-12 rounded-2xl bg-custom-purple/10 flex items-center justify-center mb-3">
+                                        <Music size={22} className="text-custom-purple" />
+                                    </div>
+                                    <span className="font-black text-sm text-custom-purple truncate max-w-[80%] text-center">
                                         {soundtrack instanceof File ? soundtrack.name : existingSoundtrackName}
                                     </span>
                                     <button
-                                        onClick={() => {
-                                            setSoundtrack(null);
-                                            setHasExistingSoundtrack(false);
-                                        }}
-                                        className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
+                                        onClick={() => { setSoundtrack(null); setHasExistingSoundtrack(false); }}
+                                        className="absolute top-3 right-3 bg-red-500/90 backdrop-blur-sm text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 shadow-lg"
                                     >
-                                        <X size={16} />
+                                        <X size={14} />
                                     </button>
                                 </div>
                             ) : (
-                                <label className="w-full h-32 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-custom-cyan transition-all group">
-                                    <Music className="text-custom-dark/30 dark:text-custom-cream/30 group-hover:text-custom-cyan transition-colors" size={32} />
-                                    <span className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest group-hover:text-custom-cyan text-center px-4">
-                                        {t('uploadAudio')}
-                                    </span>
-                                    <input
-                                        type="file"
-                                        accept="audio/mpeg,audio/mp3,audio/wav"
-                                        className="hidden"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) setSoundtrack(file);
-                                        }}
-                                    />
+                                <label className="w-full h-40 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-custom-purple hover:bg-custom-purple/3 transition-all group">
+                                    <div className="w-12 h-12 rounded-2xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center group-hover:bg-custom-purple/10 group-hover:scale-110 transition-all">
+                                        <Music className="text-custom-dark/30 dark:text-custom-cream/30 group-hover:text-custom-purple transition-colors" size={22} />
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest group-hover:text-custom-purple transition-colors">
+                                            {t('uploadAudio')}
+                                        </p>
+                                        <p className="text-[10px] text-custom-dark/30 dark:text-custom-cream/30 mt-1">MP3, WAV</p>
+                                    </div>
+                                    <input type="file" accept="audio/mpeg,audio/mp3,audio/wav" className="hidden" onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) setSoundtrack(file);
+                                    }} />
                                 </label>
                             )}
                         </div>

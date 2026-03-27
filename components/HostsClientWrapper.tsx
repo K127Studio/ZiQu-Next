@@ -10,9 +10,13 @@ import { SubscriptionPlanModal } from './SubscriptionPlanModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { HostEditForm } from './HostEditForm';
 
-// Mock revenue data for now
-const getMockRevenue = (hostId: string) => {
-    return '€ 0.00';
+// Format revenue entries with correct currency symbol
+const formatRevenue = (entries: { amount: number; currency: string }[]) => {
+    if (!entries || entries.length === 0) return '—';
+    return entries.map(e => {
+        const symbol = e.currency === 'EUR' ? '€' : '$';
+        return `${symbol}${e.amount.toFixed(2)}`;
+    }).join(' + ');
 };
 
 interface Host {
@@ -23,6 +27,9 @@ interface Host {
     createdAt: string;
     user: { name: string | null; email: string | null; lastSession: string | null; };
     subscription: { name: string; } | null;
+    stripeCustomerId: string | null;
+    stripeSubscriptionId: string | null;
+    revenue: { amount: number; currency: string }[];
     _count: { quizzes: number; };
 }
 
@@ -61,6 +68,7 @@ export function HostsClientWrapper({
     const [hostToDelete, setHostToDelete] = useState<{ id: string, name: string } | null>(null);
     const [editingHostId, setEditingHostId] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const t = useTranslations('HostsAdmin');
 
     // Debounce search
     useEffect(() => {
@@ -140,7 +148,7 @@ export function HostsClientWrapper({
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-custom-dark/40 dark:text-custom-cream/40" size={18} />
                     <input
                         type="text"
-                        placeholder="Search by name, email or phone..."
+                        placeholder={t('searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-12 pr-6 py-3 font-bold text-sm text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-purple/20 transition-all outline-none"
@@ -152,7 +160,7 @@ export function HostsClientWrapper({
 
                 <div className="flex items-center gap-4 w-full md:w-auto">
                     <span className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 whitespace-nowrap">
-                        Show:
+                        {t('show')}
                     </span>
                     <select
                         value={currentLimit}
@@ -201,13 +209,13 @@ export function HostsClientWrapper({
                                                 onClick={(e) => { e.stopPropagation(); setModifyingHost(host); }}
                                                 className={`w-24 h-8 text-center border rounded-lg text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all shadow-sm flex items-center gap-2 group-hover:scale-105 ${getPlanStyle(host.subscription?.name)}`}
                                             >
-                                                <span className="group-hover:hidden mx-auto">{host.subscription?.name || 'Unassigned'}</span>
-                                                <span className="hidden group-hover:block mx-auto">Modify</span>
+                                                <span className="group-hover:hidden mx-auto">{host.subscription?.name || t('unassigned')}</span>
+                                                <span className="hidden group-hover:block mx-auto">{t('modify')}</span>
                                             </button>
                                         </div>
                                     </div>      <div className="text-center hidden sm:block">
-                                        <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">Revenue</div>
-                                        <div className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{getMockRevenue(host.id)}</div>
+                                        <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">{t('revenue')}</div>
+                                        <div className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{formatRevenue(host.revenue)}</div>
                                     </div>
                                 </div>
 
@@ -221,23 +229,23 @@ export function HostsClientWrapper({
                                 <div className="p-6 bg-slate-50/50 dark:bg-slate-900/30 border-t border-custom-dark/5 dark:border-custom-cream/5 animate-in slide-in-from-top-2 duration-200">
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
-                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">Registered On</div>
+                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('registeredOn')}</div>
                                             <div className="text-xl font-black text-custom-dark dark:text-white">
                                                 {new Date(host.createdAt).toLocaleDateString()}
                                             </div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
-                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">Last Session</div>
+                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('lastSession')}</div>
                                             <div className="text-xl font-black text-custom-dark dark:text-white">
                                                 {host.user.lastSession ? new Date(host.user.lastSession).toLocaleDateString() : 'N/A'}
                                             </div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
-                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">Quizzes Played</div>
+                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('quizzesPlayed')}</div>
                                             <div className="text-3xl font-black text-custom-dark dark:text-white">{host._count.quizzes}</div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
-                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">Total Players</div>
+                                            <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('totalPlayers')}</div>
                                             <div className="text-3xl font-black text-custom-dark dark:text-white">{host.totalPlayers}</div>
                                         </div>
                                         <div className="col-span-2 lg:col-span-4 flex flex-col sm:flex-row justify-end items-center gap-4 mt-2">
@@ -250,7 +258,7 @@ export function HostsClientWrapper({
                                                         : "bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white border-transparent hover:bg-custom-dark/10"
                                                 )}
                                             >
-                                                {editingHostId === host.id ? "Close Editor" : "Modify Host Info"}
+                                                {editingHostId === host.id ? t('closeEditor') : t('modifyHostInfo')}
                                             </button>
                                             <div className="w-full sm:w-auto">
                                                 <ImpersonateButton hostId={host.userId} hostName={host.user?.name || 'Unknown'} />
@@ -260,7 +268,7 @@ export function HostsClientWrapper({
                                                 className="w-full sm:w-auto px-6 py-3 bg-red-500/10 text-red-500 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all flex items-center justify-center gap-2"
                                             >
                                                 <Trash2 size={16} />
-                                                Delete User
+                                                {t('deleteUser')}
                                             </button>
                                         </div>
 
@@ -286,7 +294,7 @@ export function HostsClientWrapper({
 
                     {initialHosts.length === 0 && (
                         <div className="text-center py-12 text-custom-dark/60 dark:text-custom-cream/60 font-medium">
-                            No hosts found matching your criteria.
+                            {t('noHosts')}
                         </div>
                     )}
                 </div>
@@ -295,7 +303,7 @@ export function HostsClientWrapper({
                 {totalPages > 1 && (
                     <div className="mt-8 flex items-center justify-between border-t border-custom-dark/10 dark:border-custom-cream/10 pt-6">
                         <div className="text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40">
-                            Showing {Math.min((currentPage - 1) * currentLimit + 1, totalItems)} to {Math.min(currentPage * currentLimit, totalItems)} of {totalItems} entries
+                            {t('showing', { from: Math.min((currentPage - 1) * currentLimit + 1, totalItems), to: Math.min(currentPage * currentLimit, totalItems), total: totalItems })}
                         </div>
                         <div className="flex gap-2">
                             <button
@@ -303,14 +311,14 @@ export function HostsClientWrapper({
                                 disabled={currentPage === 1 || isPending}
                                 className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
                             >
-                                Prev
+                                {t('prev')}
                             </button>
                             <button
                                 onClick={() => updateUrl(currentPage + 1, currentLimit, searchTerm)}
                                 disabled={currentPage === totalPages || isPending}
                                 className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
                             >
-                                Next
+                                {t('next')}
                             </button>
                         </div>
                     </div>
@@ -337,8 +345,8 @@ export function HostsClientWrapper({
                 isOpen={!!hostToDelete}
                 onClose={() => setHostToDelete(null)}
                 onConfirm={handleDeleteHost}
-                title="Delete User"
-                message={`Are you sure you want to delete host "${hostToDelete?.name}"? All associated data, including quizzes and subscription plans, will be permanently removed.`}
+                title={t('deleteUserTitle')}
+                message={t('deleteUserMessage', { name: hostToDelete?.name || '' })}
                 isLoading={isDeleting}
             />
         </div>

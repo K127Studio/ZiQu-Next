@@ -43,12 +43,25 @@ export async function POST(req: Request) {
             }
         });
 
-        // 3. Also update the legacy subscriptionId on QuizHost
+        // 3. Update the legacy subscriptionId on QuizHost and expire older plans
         const hostProfile = await (prisma.quizHost as any).findFirst({
             where: { userId: (session.user as any).id }
         });
 
         if (hostProfile) {
+            // Expire all previous ACTIVE plans for this host (excluding the newly activated one)
+            await (prisma.subscriptionPlan as any).updateMany({
+                where: {
+                    hostId: hostProfile.id,
+                    status: 'ACTIVE',
+                    stripeSubscriptionId: { not: subscriptionId }
+                },
+                data: {
+                    status: 'EXPIRED'
+                }
+            });
+
+            // Update host pointer
             await (prisma.quizHost as any).update({
                 where: { id: hostProfile.id },
                 data: { subscriptionId: updatedPlan.subscriptionId }

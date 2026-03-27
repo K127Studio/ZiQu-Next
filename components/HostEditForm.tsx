@@ -23,6 +23,7 @@ import { countries, getEmojiFlag, TCountryCode } from 'countries-list';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 interface HostEditFormProps {
     hostId: string;
@@ -32,6 +33,7 @@ interface HostEditFormProps {
 
 export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps) {
     const router = useRouter();
+    const t = useTranslations('HostEditForm');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
@@ -188,7 +190,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
         return (
             <div className="flex items-center justify-center p-12 bg-white dark:bg-custom-dark/40 rounded-3xl border border-custom-dark/10 dark:border-custom-cream/10 mt-6">
                 <Loader2 className="animate-spin text-custom-purple" size={32} />
-                <span className="ml-3 text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Loading Host Details...</span>
+                <span className="ml-3 text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('loading')}</span>
             </div>
         );
     }
@@ -200,7 +202,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                     <div className="p-2 bg-custom-purple/10 dark:bg-custom-purple/20 rounded-xl">
                         <Building2 className="text-custom-purple" size={20} />
                     </div>
-                    <h3 className="text-sm font-black uppercase tracking-widest text-custom-dark dark:text-white">Edit Host Profile</h3>
+                    <h3 className="text-sm font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('title')}</h3>
                 </div>
                 <div className="flex gap-3">
                     <button
@@ -216,7 +218,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                         className="bg-custom-purple text-white px-6 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-custom-cyan transition-all flex items-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
                     >
                         {saving ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />}
-                        Save Changes
+                        {t('saveChanges')}
                     </button>
                 </div>
             </div>
@@ -232,7 +234,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                 {/* Profile Fields */}
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Full Name</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('fullName')}</label>
                         <div className="relative group">
                             <User className="absolute left-6 top-1/2 -translate-y-1/2 text-custom-dark/20 dark:text-custom-cream/20 group-focus-within:text-custom-purple transition-colors" size={18} />
                             <input
@@ -251,7 +253,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Email Address</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('emailAddress')}</label>
                         <div className="relative group">
                             <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-custom-dark/20 dark:text-custom-cream/20 group-focus-within:text-custom-purple transition-colors" size={18} />
                             <input
@@ -270,7 +272,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Phone Number</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('phoneNumber')}</label>
                         <div className="relative group">
                             <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-custom-dark/20 dark:text-custom-cream/20 group-focus-within:text-custom-purple transition-colors" size={18} />
                             <input
@@ -291,11 +293,11 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                 {/* Password Fields */}
                 <div className="space-y-4">
                     <div className="space-y-2 text-custom-purple font-black uppercase text-[10px] tracking-widest flex items-center gap-2 mb-2">
-                        <Lock size={14} /> Password Override
+                        <Lock size={14} /> {t('passwordOverride')}
                     </div>
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">New Password</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('newPassword')}</label>
                             <div className="relative group">
                                 <Lock className="absolute left-6 top-1/2 -translate-y-1/2 text-custom-dark/20 dark:text-custom-cream/20 group-focus-within:text-custom-purple transition-colors" size={18} />
                                 <input
@@ -308,7 +310,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                         "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-14 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
                                         validationErrors.password ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
-                                    placeholder="Leave blank to keep current"
+                                    placeholder={t('passwordPlaceholder')}
                                 />
                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 p-2">
                                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -318,7 +320,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Confirm Password</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('confirmPassword')}</label>
                             <div className="relative group">
                                 <Lock className="absolute left-6 top-1/2 -translate-y-1/2 text-custom-dark/20 dark:text-custom-cream/20 group-focus-within:text-custom-purple transition-colors" size={18} />
                                 <input
@@ -344,7 +346,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                 {/* Address Fields */}
                 <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-custom-dark/5 dark:border-custom-cream/5">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Country</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('country')}</label>
                         <select
                             name="country"
                             value={formData.country}
@@ -352,12 +354,12 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                             onBlur={handleBlur}
                             className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white outline-none"
                         >
-                            <option value="">Select Country</option>
+                            <option value="">{t('selectCountry')}</option>
                             {countryList.map(c => <option key={c.code} value={c.code}>{c.emoji} {c.name}</option>)}
                         </select>
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">City</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('city')}</label>
                         <input
                             type="text"
                             name="city"
@@ -368,7 +370,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">ZIP Code</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('zipCode')}</label>
                         <input
                             type="text"
                             name="zipCode"
@@ -379,7 +381,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                         />
                     </div>
                     <div className="md:col-span-3 space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">Street Address</label>
+                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('streetAddress')}</label>
                         <input
                             type="text"
                             name="street"
@@ -398,16 +400,16 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                             <ImageIcon className="text-custom-pink" size={20} />
                         </div>
                         <div>
-                            <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Branding & Assets</h2>
-                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 font-medium">Manage host logo and dashboard banner</p>
+                            <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('branding')}</h2>
+                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 font-medium">{t('brandingSubtitle')}</p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         {/* Logo Upload */}
                         <div className="lg:col-span-1 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">Host Logo</label>
-                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">Square, transparent PNG (512x512px)</p>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('hostLogo')}</label>
+                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('logoHint')}</p>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.logo && !deleteLogo ? (
                                     <>
@@ -430,7 +432,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                         <div className="p-4 bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/5 dark:border-custom-cream/5">
                                             <ImageIcon size={32} className="text-custom-dark/20 dark:text-custom-cream/20" />
                                         </div>
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Upload Logo</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('uploadLogo')}</span>
                                     </label>
                                 )}
                                 <input
@@ -451,8 +453,8 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
 
                         {/* Banner Upload */}
                         <div className="lg:col-span-2 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">Host Banner</label>
-                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">Landscape, 16:9 recommended (min 1920x400px)</p>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('hostBanner')}</label>
+                            <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('bannerHint')}</p>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.banner && !deleteBanner ? (
                                     <>
@@ -475,7 +477,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                         <div className="p-4 bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/5 dark:border-custom-cream/5">
                                             <ImageIcon size={32} className="text-custom-dark/20 dark:text-custom-cream/20" />
                                         </div>
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Upload Banner</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('uploadBanner')}</span>
                                     </label>
                                 )}
                                 <input
@@ -500,7 +502,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
             {success && (
                 <div className="flex items-center justify-center gap-3 text-emerald-500 font-black uppercase text-sm animate-bounce">
                     <CheckCircle2 size={24} />
-                    Changes Saved Successfully!
+                    {t('savedSuccess')}
                 </div>
             )}
         </form>

@@ -18,7 +18,7 @@ interface SubscriptionPlanModalProps {
 }
 
 export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subscriptions, onSaveSuccess }: SubscriptionPlanModalProps) {
-    const t = useTranslations('Dashboard');
+    const t = useTranslations('SubscriptionPlanModal');
     const [activePlan, setActivePlan] = React.useState<any>(null);
     const [subId, setSubId] = useState('');
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -157,7 +157,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
         <BaseModal
             isOpen={isOpen}
             onClose={onClose}
-            title="Modify Plan"
+            title={t('title')}
             subtitle={hostName}
             maxWidth="max-w-lg"
             preventClickOutside={isSaving}
@@ -172,12 +172,12 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
             {isLoading ? (
                 <div className="flex flex-col items-center justify-center py-12 gap-4">
                     <Loader2 size={32} className="animate-spin text-custom-purple" />
-                    <p className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">Loading plan details...</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('loading')}</p>
                 </div>
             ) : (
-                <div className="space-y-6 max-h-[60vh] overflow-y-auto px-1 custom-scrollbar">
+                <div className="space-y-6 max-h-[60vh] overflow-y-auto px-2 custom-scrollbar">
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Subscription Tier</label>
+                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('subscriptionTier')}</label>
                         <select
                             value={subId}
                             onChange={e => {
@@ -207,7 +207,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                             }}
                             className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
                         >
-                            <option value="">Select a Plan</option>
+                            <option value="">{t('selectPlan')}</option>
                             {subscriptions.map(s => (
                                 <option key={s.id} value={s.id} className="dark:bg-custom-dark dark:text-white">
                                     {s.name}
@@ -218,7 +218,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Start Date</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('startDate')}</label>
                             <input
                                 type="date"
                                 value={startDate}
@@ -227,7 +227,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">End Date</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('endDate')}</label>
                             <input
                                 type="date"
                                 value={endDate}
@@ -239,19 +239,19 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Duration</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('duration')}</label>
                             <select
                                 value={duration}
                                 onChange={e => setDuration(e.target.value)}
                                 className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
                             >
-                                <option value="1 month" className="dark:bg-custom-dark dark:text-white">1 month</option>
-                                <option value="6 months" className="dark:bg-custom-dark dark:text-white">6 months</option>
-                                <option value="1 year" className="dark:bg-custom-dark dark:text-white">1 year</option>
+                                <option value="1 month" className="dark:bg-custom-dark dark:text-white">{t('duration1Month')}</option>
+                                <option value="6 months" className="dark:bg-custom-dark dark:text-white">{t('duration6Months')}</option>
+                                <option value="1 year" className="dark:bg-custom-dark dark:text-white">{t('duration1Year')}</option>
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Status</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('status')}</label>
                             <select
                                 value={status}
                                 onChange={e => setStatus(e.target.value)}
@@ -267,7 +267,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Paid Amount (€)</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('paidAmount')}</label>
                             <input
                                 type="number"
                                 min="0"
@@ -278,7 +278,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Currency</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('currency')}</label>
                             <input
                                 type="text"
                                 value={currency}
@@ -289,7 +289,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Transaction ID</label>
+                        <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('transactionId')}</label>
                         <input
                             type="text"
                             value={transactionId}
@@ -300,7 +300,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Sessions Left</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('sessionsLeft')}</label>
                             <input
                                 type="number"
                                 min="0"
@@ -310,7 +310,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Discount Code</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('discountCode')}</label>
                             <input
                                 type="text"
                                 value={discountCode}
@@ -329,15 +329,15 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                                 onChange={e => setInvoiceSent(e.target.checked)}
                                 className="w-5 h-5 rounded-lg border-custom-dark/10 dark:border-custom-cream/10 text-custom-purple focus:ring-custom-purple"
                             />
-                            <label htmlFor="invoiceSent" className="text-sm font-bold text-custom-dark/80 dark:text-custom-cream/80">Invoice Sent</label>
+                            <label htmlFor="invoiceSent" className="text-sm font-bold text-custom-dark/80 dark:text-custom-cream/80">{t('invoiceSent')}</label>
                         </div>
                     </div>
 
                     <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
-                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">Stripe Infos</h3>
+                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('stripeInfo')}</h3>
                         
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Subscription ID (Stripe)</label>
+                            <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSubId')}</label>
                             <input
                                 type="text"
                                 value={stripeSubId}
@@ -348,7 +348,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Customer ID</label>
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeCustomerId')}</label>
                                 <input
                                     type="text"
                                     value={stripeCust}
@@ -357,7 +357,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">Session ID</label>
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSessionId')}</label>
                                 <input
                                     type="text"
                                     value={stripeSess}
@@ -376,7 +376,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                     disabled={isSaving}
                     className="px-6 py-3 rounded-xl font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs disabled:opacity-50"
                 >
-                    Cancel
+                    {t('cancel')}
                 </button>
                 <button
                     onClick={handleSave}
@@ -384,7 +384,7 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                     className="flex items-center gap-2 bg-custom-purple text-white px-6 py-3 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-custom-purple/90 active:scale-95 transition-all disabled:opacity-50"
                 >
                     {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                    Save Changes
+                    {t('saveChanges')}
                 </button>
             </div>
         </BaseModal>

@@ -8,14 +8,59 @@ import {
     Gamepad2,
     Trophy,
     ExternalLink,
-    Plus
+    Plus,
+    Palette
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateQuizButton } from "@/components/CreateQuizButton";
+import StatsCharts from "@/components/StatsCharts";
 
 import { getTranslations } from "next-intl/server";
+import { DollarSign, Clock, Users as UsersIcon, TrendingUp } from 'lucide-react';
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Calcola il potenziale guadagno extra generato dall'app per l'host.
+ * @param {number} totalPlayers - Numero totale di utenti unici collegati.
+ * @param {number} sessions - Numero di serate/sessioni di quiz effettuate.
+ * @param {number} avgTicket - Scontrino medio standard (default 18€).
+ * @param {number} attractionRate - % di nuovi clienti portati dal quiz (default 30%).
+ * @param {number} upsellRate - % di incremento spesa per la permanenza (default 25%).
+ * @returns {Object} Un oggetto contenente il breakdown del guadagno.
+ */
+function getExtraRevenue(
+  totalPlayers: number, 
+  sessions: number, 
+  avgTicket = 18, 
+  attractionRate = 0.30, 
+  upsellRate = 0.25
+) {
+  // 1. NUOVI RICAVI
+  const newCustomers = totalPlayers * attractionRate;
+  const newCustomerRevenue = newCustomers * avgTicket;
+
+  // 2. UPSELLING
+  const existingPlayers = totalPlayers * (1 - attractionRate);
+  const extraSpendPerPerson = avgTicket * upsellRate;
+  const upsellExistingRevenue = existingPlayers * extraSpendPerPerson;
+
+  // 3. PERMANENZA
+  const avgQuizDurationHours = 1.5;
+  const estimatedExtraHours = sessions * avgQuizDurationHours;
+
+  // 4. TOTALE GENERATO
+  const totalExtraRevenue = Math.round(newCustomerRevenue + upsellExistingRevenue);
+
+  return {
+    totalExtraRevenue: totalExtraRevenue,
+    newCustomerRevenue: Math.round(newCustomerRevenue),
+    upsellExistingRevenue: Math.round(upsellExistingRevenue),
+    extraHours: estimatedExtraHours,
+    averageExtraPerPlayer: totalPlayers > 0 ? (totalExtraRevenue / totalPlayers).toFixed(2) : "0.00"
+  };
+}
+
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
@@ -54,8 +99,122 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     }
 
     if (user.role === "SUPERUSER") {
+        const totalHosts = await prisma.quizHost.count();
+        const totalQuizzes = await prisma.quiz.count();
+        const activeSubscribers = await prisma.subscriptionPlan.count({
+            where: { status: "ACTIVE" }
+        });
+        const revenueResult = await prisma.subscriptionPlan.aggregate({
+            _sum: { paidAmount: true }
+        });
+        const totalRevenue = revenueResult._sum.paidAmount || 0;
+
+        // Fetch distribution and timelines for charts
+        const subDistributionRaw = await prisma.subscriptionPlan.groupBy({
+            by: ['subscriptionId'],
+            where: { status: "ACTIVE" },
+            _count: { _all: true }
+        });
+        const subscriptions = await prisma.subscription.findMany({
+            select: { id: true, name: true }
+        });
+        const subDistribution = subDistributionRaw.map(item => ({
+            name: subscriptions.find(s => s.id === item.subscriptionId)?.name || 'Unknown',
+            count: item._count._all
+        }));
+
+        // Calculate unassigned hosts (hosts with no active plan)
+        const unassignedCount = await prisma.quizHost.count({
+            where: {
+                subscriptionPlans: {
+                    none: {
+                        status: "ACTIVE"
+                    }
+                }
+            }
+        });
+
+        if (unassignedCount > 0) {
+            subDistribution.push({
+                name: 'unassigned', // Key for translation
+                count: unassignedCount
+            });
+        }
+
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+        sixMonthsAgo.setDate(1);
+
+        const monthlyRevenueRaw = await prisma.subscriptionPlan.findMany({
+            where: { createdAt: { gte: sixMonthsAgo } },
+            select: { paidAmount: true, createdAt: true }
+        });
+
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const revenueByMonth: Record<string, number> = {};
+        const hostsByMonth: Record<string, number> = {};
+
+        for (let i = 0; i < 6; i++) {
+            const d = new Date();
+            d.setMonth(d.getMonth() - i);
+            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
+            revenueByMonth[key] = 0;
+            hostsByMonth[key] = 0;
+        }
+
+        monthlyRevenueRaw.forEach(item => {
+            const d = new Date(item.createdAt);
+            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
+            if (revenueByMonth[key] !== undefined) revenueByMonth[key] += item.paidAmount;
+        });
+
+        const monthlyHostsRaw = await prisma.quizHost.findMany({
+            where: { createdAt: { gte: sixMonthsAgo } },
+            select: { createdAt: true }
+        });
+
+        monthlyHostsRaw.forEach(item => {
+            const d = new Date(item.createdAt);
+            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
+            if (hostsByMonth[key] !== undefined) hostsByMonth[key] += 1;
+        });
+
+        // 3. Host Revenue Ranking
+        const hostRankingRaw = await prisma.subscriptionPlan.groupBy({
+            by: ['hostId'],
+            _sum: {
+                paidAmount: true
+            },
+            orderBy: {
+                _sum: {
+                    paidAmount: 'desc'
+                }
+            },
+            take: 5
+        });
+
+        const hostIds = hostRankingRaw.map(h => h.hostId);
+        const hostsInfo = await prisma.quizHost.findMany({
+            where: { id: { in: hostIds } },
+            include: { user: { select: { name: true } } }
+        });
+
+        const hostRanking = hostRankingRaw.map(item => ({
+            name: hostsInfo.find(h => h.id === item.hostId)?.user?.name || 'Unknown Host',
+            revenue: item._sum.paidAmount || 0
+        }));
+
+        const chartData = {
+            distributions: { subscriptions: subDistribution },
+            timelines: {
+                revenue: Object.entries(revenueByMonth).map(([month, amount]) => ({ month, amount })).reverse(),
+                hosts: Object.entries(hostsByMonth).map(([month, count]) => ({ month, count })).reverse()
+            },
+            ranking: hostRanking
+        };
+
         return (
-            <div className="space-y-8">
+            <div className="space-y-12">
                 <div>
                     <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
                         {t('superuser.title')}
@@ -65,10 +224,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <StatCard icon={Users} label={t('superuser.hosts')} value="24" color="indigo" />
-                    <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value="156" color="pink" />
-                    <StatCard icon={Trophy} label={t('superuser.participants')} value="1.2k" color="emerald" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard icon={Users} label={t('superuser.hosts')} value={totalHosts.toString()} color="indigo" />
+                    <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value={totalQuizzes.toString()} color="pink" />
+                    <StatCard icon={Trophy} label={t('superuser.activePlans')} value={activeSubscribers.toString()} color="emerald" />
+                    <StatCard icon={Palette} label={t('superuser.revenue')} value={`$${totalRevenue.toLocaleString()}`} color="indigo" />
+                </div>
+
+                <div className="space-y-6">
+                    <h2 className="text-xl font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                        {t('superuser.analytics')}
+                    </h2>
+                    <StatsCharts data={chartData} />
                 </div>
             </div>
         );
@@ -202,8 +369,108 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     </div>
                 </div>
             </div>
+
+            {/* Extra Revenue Statistics Section */}
+            {hostProfile?.subscriptionPlans?.[0] && hostProfile.subscriptionPlans[0].subscription && (
+                <div className="bg-custom-dark dark:bg-white p-8 lg:p-12 rounded-4xl shadow-2xl relative overflow-hidden transition-colors mt-8">
+                    {/* Background decorations */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-custom-purple/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-custom-pink/20 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
+                    
+                    <div className="relative z-10 flex flex-col lg:flex-row gap-8 lg:items-center">
+                        <div className="lg:w-1/3 space-y-4">
+                            <h2 className="text-3xl font-black text-white dark:text-custom-dark tracking-tight uppercase">
+                                {t('revenue.title') || 'Extra Revenue'}
+                            </h2>
+                            <p className="text-custom-cream/60 dark:text-custom-dark/60 font-medium italic">
+                                {t('revenue.subtitle') || 'Insights'}
+                            </p>
+                            
+                            {(() => {
+                                const plan = hostProfile.subscriptionPlans[0];
+                                const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
+                                // For simplicity, sessions played = maxSessions - sessionsLeft
+                                const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
+                                const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
+                                const revData = getExtraRevenue(players, sessionsPlayed);
+                                
+                                // Determine text based on typical pricing structure hints
+                                // This assumes monthly as default, unless duration specifies otherwise
+                                let durationStr = plan.subscription?.name?.toLowerCase() || 'monthly';
+                                if (durationStr.includes('annual') || durationStr.includes('year') || durationStr.includes('12')) {
+                                    durationStr = 'annual';
+                                } else if (durationStr.includes('semestral') || durationStr.includes('6')) {
+                                    durationStr = 'semestral';
+                                } else {
+                                    durationStr = 'monthly';
+                                }
+
+                                const narrativeText = t(`revenue.${durationStr}`, {
+                                    sessions: sessionsPlayed,
+                                    players: players,
+                                    revenue: revData.totalExtraRevenue
+                                });
+
+                                return (
+                                    <>
+                                        <div className="bg-white/5 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/10 dark:border-custom-dark/10 backdrop-blur-md mt-6">
+                                            <p className="text-white dark:text-custom-dark leading-relaxed font-medium">
+                                                {narrativeText}
+                                            </p>
+                                        </div>
+                                    </>
+                                );
+                            })()}
+                        </div>
+                        
+                        <div className="lg:w-2/3 lg:pl-12 mt-8 lg:mt-0 lg:border-l border-white/10 dark:border-custom-dark/10">
+                            {(() => {
+                                const plan = hostProfile.subscriptionPlans[0];
+                                const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
+                                const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
+                                const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
+                                const revData = getExtraRevenue(players, sessionsPlayed);
+                                
+                                return (
+                                    <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-2 gap-6">
+                                        <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
+                                            <DollarSign className="text-amber-400 mb-4" size={28} />
+                                            <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
+                                                ${revData.totalExtraRevenue}
+                                            </p>
+                                            <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.totalExtraRevenue') || 'Total Extra Revenues'}</p>
+                                        </div>
+                                        <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
+                                            <UsersIcon className="text-custom-cyan mb-4" size={28} />
+                                            <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
+                                                ${revData.newCustomerRevenue}
+                                            </p>
+                                            <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.newCustomers')}</p>
+                                        </div>
+                                        <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
+                                            <TrendingUp className="text-custom-pink mb-4" size={28} />
+                                            <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
+                                                ${revData.upsellExistingRevenue}
+                                            </p>
+                                            <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.upselling')}</p>
+                                        </div>
+                                        <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
+                                            <Clock className="text-emerald-400 mb-4" size={28} />
+                                            <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
+                                                {revData.extraHours}h
+                                            </p>
+                                            <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.extraHours')}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
+
 }
 
 function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, label: string, value: string, color: string, isGlass?: boolean }) {

@@ -198,6 +198,51 @@
 
     --chart-5: 340 75% 55%;
   }
+
+
+  /* 1. Configurazione Standard (Firefox) */
+  * {
+    scrollbar-width: thin;
+    /* Usa le variabili definite nel tuo @theme */
+    scrollbar-color: var(--color-custom-dark) var(--color-custom-cream);
+  }
+
+  .dark * {
+    scrollbar-color: var(--color-custom-cream) var(--color-custom-dark);
+  }
+
+  /* 2. Configurazione Webkit (Chrome, Safari, Edge) */
+  
+  /* Dimensione della scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;  /* Molto sottile */
+    height: 5px; /* Per scroll orizzontale */
+  }
+
+  /* Track (Sfondo) */
+  ::-webkit-scrollbar-track {
+    background: var(--color-custom-cream);
+  }
+
+  /* Thumb (Barra mobile) */
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-custom-dark);
+    border-radius: 100px; /* Apici arrotondati */
+  }
+
+  /* Gestione Dark Mode per Webkit */
+  .dark ::-webkit-scrollbar-track {
+    background: var(--color-custom-dark);
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-custom-cream);
+  }
+
+  /* Rimoziome Frecce */
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
 }
 
 @layer utilities {

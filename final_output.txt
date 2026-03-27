@@ -1,0 +1,131 @@
+﻿node : prisma:client che
+ckPlatformCaching:postin
+stall false +16ms
+At line:1 char:1
++ node 
+final_diagnostic.js > 
+output.txt 2>&1; 
+Get-Content output.txt
++ ~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo      
+        : NotSpecified  
+  : (prisma:client c.   
+ ..all false +16ms:S    
+tring) [], RemoteEx    
+ception
+    + FullyQualifiedErr 
+   orId : NativeComman  
+  dError
+ 
+prisma:client checkPlatf
+ormCaching:ciName 
+undefined +0ms
+prisma:client dirname C:
+\Users\rober\Desktop\ZiQ
+u-Next\node_modules\.pri
+sma\client +1ms
+prisma:client 
+relativePath 
+../../../prisma +0ms
+prisma:client cwd C:\Use
+rs\rober\Desktop\ZiQu-Ne
+xt\prisma +0ms
+prisma:client 
+clientVersion 6.19.2 
++0ms
+prisma:client Prisma 
+Client call: +3ms
+prisma:client 
+prisma.user.findMany({
+  where: {
+    name: {
+      contains: "Amara",
+      mode: 
+"insensitive"
+    }
+  },
+  include: {
+    hostProfile: {
+      include: {
+        
+subscriptionPlans: {
+          where: {
+            status: 
+"ACTIVE"
+          },
+          include: {
+            
+subscription: true
+          }
+        }
+      }
+    }
+  }
+}) +1ms
+prisma:client Generated 
+request: +0ms
+prisma:client {
+  "modelName": "User",
+  "action": "findMany",
+  "query": {
+    "arguments": {
+      "where": {
+        "name": {
+          "contains": 
+"Amara",
+          "mode": 
+"insensitive"
+        }
+      }
+    },
+    "selection": {
+      "$composites": 
+true,
+      "$scalars": true,
+      "hostProfile": {
+        "arguments": {},
+        "selection": {
+          
+"$composites": true,
+          "$scalars": 
+true,
+          
+"subscriptionPlans": {
+            
+"arguments": {
+              "where": {
+                
+"status": "ACTIVE"
+              }
+            },
+            
+"selection": {
+              
+"$composites": true,
+              
+"$scalars": true,
+              
+"subscription": {
+                
+"arguments": {},
+                
+"selection": {
+                  
+"$composites": true,
+                  
+"$scalars": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+ +0ms
+Found 1 users matching "Amara":
+- User: Amara Beer Lab (ID: cmn49chdr001n5mkkn1e3qd1p)
+  Active Plan: Basic (Plan ID: cmn1lx8l900005mhk4wtvxgqc)
+  Active Plan: Ultimate (Plan ID: cmn47jnv9001g5mkkzqscukh2)

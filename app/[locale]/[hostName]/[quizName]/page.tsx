@@ -488,10 +488,19 @@ export default function HostPage({ params }: HostPageProps) {
     const isReveal = gameState === 'REVEAL';
 
     // Font utility
+    const GOOGLE_FONT_NAMES = ['Inter', 'Roboto', 'Outfit', 'Playfair Display', 'Montserrat', 'Fira Code', 'Comic Neue'];
+
     const getFontFamily = (fontName: string) => {
         if (!fontName) return 'inherit';
         if (fontName.includes(' ')) return `"${fontName}", sans-serif`;
         return `${fontName}, sans-serif`;
+    };
+
+    // If fontFamily is a custom uploaded OTF (not a Google Font), generate the @font-face rule
+    const getCustomFontFace = (fontName: string) => {
+        if (!fontName || GOOGLE_FONT_NAMES.includes(fontName)) return '';
+        const filename = fontName.replace(/\s+/g, '_') + '.otf';
+        return `@font-face { font-family: '${fontName}'; src: url('/fonts/${filename}') format('opentype'); }`;
     };
 
     return (
@@ -507,6 +516,7 @@ export default function HostPage({ params }: HostPageProps) {
             {theme && (
                 <style dangerouslySetInnerHTML={{
                     __html: `
+                    ${getCustomFontFace(theme.fontFamily)}
                     :root {
                         --theme-primary: ${theme.primaryColor || '#fb64b6'};
                         --theme-secondary: ${theme.secondaryColor || '#2dd4bf'};
@@ -651,7 +661,7 @@ export default function HostPage({ params }: HostPageProps) {
                                         />
                                     </div>
                                     <p className={cn("mt-[1.5vh] font-black uppercase text-[1rem] tracking-[0.2em] text-center w-full drop-shadow-sm leading-tight", theme ? "theme-text-secondary" : "text-custom-yellow")}>
-                                        {t('scanToEnter')}
+                                        {t('scanToEnter')} 
                                     </p>
                                 </div>
                                 
@@ -828,7 +838,7 @@ export default function HostPage({ params }: HostPageProps) {
                                             };
 
                                             const revealStyles = isReveal ? getRevealColor(currentQuestion.scoringType, ans.points) : (isPressure ? "bg-red-950/20 border-red-900/50 text-red-500 hover:border-red-600" : (theme ? "bg-white/5 border-white/10  active:scale-95 text-white" : "bg-white/5 border-white/10 active:scale-95 text-white"));
-                                            const iconStyles = isReveal ? getIconBgColor(currentQuestion.scoringType, ans.points) : (isPressure ? "bg-red-900 text-red-200" : (theme ? "theme-bg-primary text-white" : "bg-custom-purple text-custom-cream"));
+                                            const iconStyles = isReveal ? getIconBgColor(currentQuestion.scoringType, ans.points) : (isPressure ? "bg-red-900 text-red-200" : (theme ? "theme-bg-secondary text-white" : "bg-custom-purple text-custom-cream"));
 
                                             return (
                                                 <div

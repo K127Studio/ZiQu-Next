@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function ThemesPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
     const session = await getServerSession(authOptions);
-    const t = await getTranslations('Dashboard');
+    const t = await getTranslations('SuperAdmin');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
         redirect(`/${locale}/dashboard`);
@@ -47,17 +47,17 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
             <div className="flex justify-between items-end">
                 <div>
                     <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
-                        Themes Management
+                        {t('themesTitle')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        Create and manage visual themes for quizzes
+                        {t('themesSubtitle')}
                     </p>
                 </div>
                 <Link
                     href={`/${locale}/dashboard/themes/create`}
                     className="bg-custom-purple text-white px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
                 >
-                    <Plus size={16} /> Create Theme
+                    <Plus size={16} /> {t('createTheme')}
                 </Link>
             </div>
 
@@ -94,14 +94,14 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
                         {/* Details Area */}
                         <div className="p-6 space-y-4">
                             <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                <span>Primary</span>
+                                <span>{t('primary')}</span>
                                 <div className="flex items-center gap-2">
                                     <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.primaryColor || '#ccc' }}></span>
                                     {theme.primaryColor}
                                 </div>
                             </div>
                             <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                <span>Secondary</span>
+                                <span>{t('secondary')}</span>
                                 <div className="flex items-center gap-2">
                                     <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.secondaryColor || '#ccc' }}></span>
                                     {theme.secondaryColor}
@@ -112,7 +112,7 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
                             
                             <div className="flex justify-between items-center pt-2">
                                 <span className="text-[10px] uppercase font-black tracking-widest text-custom-dark/30 dark:text-custom-cream/30">
-                                    Added {new Date(theme.createdAt).toLocaleDateString()}
+                                    {t('added')} {new Date(theme.createdAt).toLocaleDateString()}
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <Link 
@@ -131,7 +131,7 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
 
             {themes.length === 0 && (
                 <div className="text-center py-20 bg-white/50 dark:bg-custom-dark/50 rounded-4xl border border-dashed border-custom-dark/20 dark:border-custom-cream/20 font-medium">
-                    No themes found. Click "Create Theme" to get started.
+                    {t('noThemes')}
                 </div>
             )}
         </div>
