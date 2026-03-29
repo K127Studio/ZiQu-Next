@@ -40,7 +40,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: "Image not found" }, { status: 404 });
     }
 
-    return new Response(imageBuffer, {
+    return new Response(Buffer.from(imageBuffer as Uint8Array), {
       headers: {
         "Content-Type": "image/png", // Should ideally be dynamic, but this is a safe default
         "Cache-Control": "public, max-age=31536000, immutable",
