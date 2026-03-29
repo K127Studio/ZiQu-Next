@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { Plus, Edit2, CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
 import DeleteSubscriptionButton from "@/components/DeleteSubscriptionButton";
+import { getCurrencySymbol } from "@/lib/currencies";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                 {plansWithPrices.map((plan) => {
                     const hasStripe = plan.stripePrices.length > 0;
                     return (
-                        <div key={plan.id} className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-all hover:shadow-xl hover:shadow-custom-purple/10 flex flex-col gap-6">
+                        <div key={plan.id} className="bg-white dark:bg-custom-dark p-4 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-all hover:shadow-xl hover:shadow-custom-purple/10 flex flex-col gap-6">
                             <div className="flex justify-between items-start">
                                 <div>
                                     <h3 className="text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-white mb-2">{plan.name}</h3>
@@ -101,7 +102,7 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                                         >
                                             <span className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/50 dark:text-custom-cream/50 mb-1">{price.label}</span>
                                             <span className="text-lg font-black text-custom-purple">
-                                                {price.currency === 'EUR' ? '€' : '$'}{price.amount.toFixed(2)}
+                                                {getCurrencySymbol(price.currency)}{price.amount.toFixed(2)}
                                             </span>
                                         </div>
                                     ))}

@@ -8,6 +8,7 @@ import { CheckoutForm } from "@/components/CheckoutForm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { getCurrencyForHost } from "@/lib/currencies";
 
 export default async function CheckoutPage({
     params,
@@ -50,7 +51,8 @@ export default async function CheckoutPage({
     // Fetch plan details from Stripe
     let plan;
     try {
-        plan = await getPriceDetails(priceId);
+        const targetCurrency = getCurrencyForHost(hostProfile.country, locale);
+        plan = await getPriceDetails(priceId, targetCurrency);
     } catch (err) {
         console.error("Failed to fetch plan details:", err);
         redirect(`/${locale}/plans`);

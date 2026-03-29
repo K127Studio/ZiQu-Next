@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { stripe } from "@/lib/stripe";
 
 export async function GET(req: NextRequest) {
     try {
@@ -113,6 +114,61 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error("[SubscriptionPlan Update Error]", error);
+        return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    }
+}
+
+export async function DELETE(req: NextRequest) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session || (session.user as any).role !== "SUPERUSER") {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const { searchParams } = new URL(req.url);
+        const hostId = searchParams.get("hostId");
+
+        if (!hostId) {
+            return NextResponse.json({ error: "No hostId provided" }, { status: 400 });
+        }
+
+        const plan = await (prisma as any).subscriptionPlan.findFirst({
+            where: { 
+                hostId,
+                status: "ACTIVE"
+            },
+            orderBy: { createdAt: "desc" }
+        });
+
+        if (!plan) {
+            return NextResponse.json({ error: "No active plan found" }, { status: 404 });
+        }
+
+        // Cancel in Stripe if applicable
+        if (plan.stripeSubscriptionId) {
+            try {
+                await stripe.subscriptions.cancel(plan.stripeSubscriptionId);
+                console.log(`Cancelled Stripe subscription ${plan.stripeSubscriptionId}`);
+            } catch (stripeErr: any) {
+                console.error("Failed to cancel Stripe subscription:", stripeErr.message);
+                // Continue with DB deletion even if Stripe fails, or maybe just log it
+            }
+        }
+
+        // Delete the subscription plan record
+        await (prisma as any).subscriptionPlan.delete({
+            where: { id: plan.id }
+        });
+
+        // Reset the host's legacy subscription status
+        await (prisma as any).quizHost.update({
+            where: { id: hostId },
+            data: { subscriptionId: null }
+        });
+
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.error("[SubscriptionPlan Delete Error]", error);
         return NextResponse.json({ error: "Internal error" }, { status: 500 });
     }
 }

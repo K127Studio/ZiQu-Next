@@ -1,0 +1,127 @@
+{
+  "us": {
+    "beer_price": 7.00,
+    "dinner_price": 20.00,
+    "currency": "USD"
+  },
+  "at": {
+    "beer_price": 4.90,
+    "dinner_price": 15.00,
+    "currency": "EUR"
+  },
+  "be": {
+    "beer_price": 4.60,
+    "dinner_price": 16.50,
+    "currency": "EUR"
+  },
+  "bg": {
+    "beer_price": 1.85,
+    "dinner_price": 10.50,
+    "currency": "EUR"
+  },
+  "hr": {
+    "beer_price": 3.60,
+    "dinner_price": 13.00,
+    "currency": "EUR"
+  },
+  "cy": {
+    "beer_price": 4.20,
+    "dinner_price": 15.00,
+    "currency": "EUR"
+  },
+  "ee": {
+    "beer_price": 5.20,
+    "dinner_price": 12.50,
+    "currency": "EUR"
+  },
+  "fi": {
+    "beer_price": 7.50,
+    "dinner_price": 18.00,
+    "currency": "EUR"
+  },
+  "fr": {
+    "beer_price": 6.50,
+    "dinner_price": 18.00,
+    "currency": "EUR"
+  },
+  "de": {
+    "beer_price": 4.50,
+    "dinner_price": 15.50,
+    "currency": "EUR"
+  },
+  "gr": {
+    "beer_price": 5.00,
+    "dinner_price": 12.00,
+    "currency": "EUR"
+  },
+  "ie": {
+    "beer_price": 6.80,
+    "dinner_price": 19.00,
+    "currency": "EUR"
+  },
+  "it": {
+    "beer_price": 5.00,
+    "dinner_price": 16.00,
+    "currency": "EUR"
+  },
+  "lv": {
+    "beer_price": 4.50,
+    "dinner_price": 11.00,
+    "currency": "EUR"
+  },
+  "lt": {
+    "beer_price": 5.00,
+    "dinner_price": 11.50,
+    "currency": "EUR"
+  },
+  "lu": {
+    "beer_price": 5.50,
+    "dinner_price": 21.00,
+    "currency": "EUR"
+  },
+  "mt": {
+    "beer_price": 3.60,
+    "dinner_price": 15.00,
+    "currency": "EUR"
+  },
+  "nl": {
+    "beer_price": 6.00,
+    "dinner_price": 18.50,
+    "currency": "EUR"
+  },
+  "pt": {
+    "beer_price": 2.50,
+    "dinner_price": 10.50,
+    "currency": "EUR"
+  },
+  "sk": {
+    "beer_price": 2.60,
+    "dinner_price": 9.50,
+    "currency": "EUR"
+  },
+  "si": {
+    "beer_price": 3.30,
+    "dinner_price": 12.50,
+    "currency": "EUR"
+  },
+  "es": {
+    "beer_price": 3.00,
+    "dinner_price": 13.00,
+    "currency": "EUR"
+  },
+  "jp": {
+    "beer_price": 630.00,
+    "dinner_price": 1200.00,
+    "currency": "JPY"
+  },
+  "cn": {
+    "beer_price": 15.00,
+    "dinner_price": 45.00,
+    "currency": "CNY"
+  },
+  "kr": {
+    "beer_price": 4500.00,
+    "dinner_price": 10000.00,
+    "currency": "KRW"
+  }
+}

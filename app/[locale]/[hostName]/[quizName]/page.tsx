@@ -10,7 +10,8 @@ import {
     Gamepad2,
     Users,
     CheckCircle2,
-    AlertCircle
+    AlertCircle,
+    Copy
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
@@ -62,6 +63,7 @@ export default function HostPage({ params }: HostPageProps) {
     const [gameSessionId, setGameSessionId] = useState<number | null>(null);
     const [hasRehydrated, setHasRehydrated] = useState(false);
     const [isSessionLimitModalOpen, setIsSessionLimitModalOpen] = useState(false);
+    const [hasCopiedUrl, setHasCopiedUrl] = useState(false);
 
     // Players & Progress
     const [players, setPlayers] = useState<Player[]>([]);
@@ -230,12 +232,9 @@ export default function HostPage({ params }: HostPageProps) {
     const startQuiz = async () => {
         // 0. Check session limit
         const activePlan = quizData?.host?.subscriptionPlans?.[0];
-        if (activePlan) {
-            const sessionsLeft = activePlan.sessionsLeft;
-            if (sessionsLeft <= 0) {
-                setIsSessionLimitModalOpen(true);
-                return;
-            }
+        if (!activePlan || activePlan.sessionsLeft <= 0) {
+            setIsSessionLimitModalOpen(true);
+            return;
         }
 
         const newSessionId = Date.now();
@@ -506,7 +505,8 @@ export default function HostPage({ params }: HostPageProps) {
     return (
         <div className={cn(
             "h-screen w-screen flex flex-col items-center overflow-hidden transition-all duration-1000 relative select-none",
-            theme ? "theme-font bg-transparent" : (
+            theme?.fontFamily ? "theme-font-family" : "",
+            theme ? "bg-transparent" : (
                 gameState === 'LOBBY' ? "bg-linear-to-br from-custom-dark via-custom-purple to-custom-pink" :
                     (gameState === 'QUESTION' || gameState === 'REVEAL') ? (isPressure ? "animate-pressure-combined" : "bg-[#0f172a]") :
                         "custom-bg"
@@ -522,7 +522,7 @@ export default function HostPage({ params }: HostPageProps) {
                         --theme-secondary: ${theme.secondaryColor || '#2dd4bf'};
                         --theme-font: ${getFontFamily(theme.fontFamily)};
                     }
-                    .theme-font { font-family: var(--theme-font); }
+                    .theme-font-family { font-family: var(--theme-font); }
                     .theme-text-primary { color: var(--theme-primary); }
                     .theme-bg-primary { background-color: var(--theme-primary); }
                     .theme-border-primary { border-color: var(--theme-primary); }
@@ -531,9 +531,6 @@ export default function HostPage({ params }: HostPageProps) {
                     .theme-bg-secondary { background-color: var(--theme-secondary); }
                     .theme-border-secondary { border-color: var(--theme-secondary); }
                     .theme-shadow-secondary { box-shadow: 0 0 30px var(--theme-secondary); }
-                    
-                    /* Override some specific elements for theme completeness */
-                    ${theme.fontFamily ? `* { font-family: var(--theme-font) !important; }` : ''}
                 `}} />
             )}
 
@@ -593,10 +590,10 @@ export default function HostPage({ params }: HostPageProps) {
                                             </div>
                                         )}
                                         <div className="flex flex-col">
-                                            <p className={cn("font-black uppercase tracking-[0.3em] text-xs  opacity-70 mb-1", theme ? "theme-text-primary" : "text-custom-cyan")}>
+                                            <p className={cn("font-black font-sans uppercase tracking-[0.3em] text-xs  opacity-70 mb-1", theme ? "theme-text-primary" : "text-custom-cyan")}>
                                                 {t('hostedBy')}
                                             </p>
-                                            <p className="text-white font-black uppercase tracking-tight text-lg leading-none drop-shadow-lg">
+                                            <p className="text-white font-black font-sans uppercase tracking-tight text-lg leading-none drop-shadow-lg">
                                                 {quizData?.host?.user?.name}
                                             </p>
                                         </div>
@@ -613,7 +610,7 @@ export default function HostPage({ params }: HostPageProps) {
                                         {showMediaProgress && (
                                             <div className="w-full min-w-[120px] space-y-1 self-end animate-in fade-in slide-in-from-top-2 duration-500 backdrop-blur-sm p-2 rounded-lg bg-black/10">
                                                 <div className="flex justify-between items-center text-[0.5rem] font-black uppercase tracking-widest text-white/70">
-                                                    <span>{tCommon('loading')}...</span>
+                                                    <span className="font-sans">{tCommon('loading')}...</span>
                                                     <span>{Math.floor(visualProgress)}%</span>
                                                 </div>
                                                 <div className="h-1 bg-white/10 rounded-full overflow-hidden">
@@ -646,19 +643,43 @@ export default function HostPage({ params }: HostPageProps) {
                         <main className="w-full flex-1 flex gap-[3vw] px-[1vw] pb-[2vh] overflow-hidden">
                             {/* Left: QR Interaction */}
                             <div className="w-[30%] flex flex-col justify-between items-center bg-black/10 backdrop-blur-xxs rounded-4xl p-[3vh] border theme-border-primary shadow-2xl animate-in zoom-in-95 duration-700">
-                                <div className="flex items-center gap-[1vw] border-b theme-border-primary pb-[2vh] mb-[2vh] w-full shrink-0">
+                                <div className="h-[8vh] min-h-[70px] flex items-center gap-[1vw] border-b theme-border-primary pb-[2vh] mb-[2vh] w-full shrink-0">
                                     <Gamepad2 className={theme ? "theme-text-secondary" : "text-custom-pink"} size={40} />
-                                    <h2 className="text-[1.8rem] font-black text-white uppercase italic tracking-tight">{t('join')}</h2>
+                                    <h2 className="text-[1.8rem] font-black text-white uppercase italic tracking-tight leading-none">{t('join')}</h2>
                                 </div>
 
                                 <div className="flex-1 flex flex-col items-center justify-center w-full min-h-0">
-                                    <div className="bg-white rounded-[1.2rem] shadow-[0_0_50px_rgba(0,0,0,0.3)] border-[0.5rem] border-white/5 group active:scale-95 transition-all duration-500 cursor-pointer h-[25vh] aspect-square p-[1vh] flex items-center justify-center shrink-0">
+                                    <div 
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(joinLink);
+                                            setHasCopiedUrl(true);
+                                            setTimeout(() => setHasCopiedUrl(false), 2000);
+                                        }}
+                                        className="relative bg-white rounded-[1.2rem] shadow-[0_0_50px_rgba(0,0,0,0.3)] border-[0.5rem] border-white/5 group active:scale-95 transition-all duration-500 cursor-pointer h-[25vh] aspect-square p-[1vh] flex items-center justify-center shrink-0 overflow-hidden"
+                                    >
                                         <QRCodeSVG
                                             value={`${joinLink}`}
                                             size={512}
                                             level="L"
                                             className="w-full h-full rounded-md"
                                         />
+                                        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2 p-2 rounded-md">
+                                            {hasCopiedUrl ? (
+                                                <>
+                                                    <CheckCircle2 className="text-emerald-400 shrink-0" size={32} />
+                                                    <span className="text-emerald-400 font-bold text-xs uppercase tracking-widest text-center leading-tight">
+                                                        {tCommon('copied') || 'Copied!'}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Copy className="text-white drop-shadow-md shrink-0" size={32} />
+                                                    <span className="text-white font-sans font-bold text-xs uppercase tracking-widest drop-shadow-md text-center leading-tight">
+                                                        {tCommon('copyLink') || 'Copy Link'}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
                                     </div>
                                     <p className={cn("mt-[1.5vh] font-black uppercase text-[1rem] tracking-[0.2em] text-center w-full drop-shadow-sm leading-tight", theme ? "theme-text-secondary" : "text-custom-yellow")}>
                                         {t('scanToEnter')} 
@@ -674,11 +695,11 @@ export default function HostPage({ params }: HostPageProps) {
                             </div>
 
                             {/* Right: Player List & Action */}
-                            <div className="flex-1 flex flex-col rounded-4xl p-[3vh] border theme-border-primary shadow-2xl animate-in fade-in duration-700">
-                                <div className="flex justify-between items-center border-b theme-border-primary pb-[2vh] mb-[2vh] shrink-0">
+                            <div className="flex-1 flex flex-col rounded-4xl p-[3vh] border theme-border-primary shadow-2xl animate-in fade-in duration-700 min-h-0">
+                                <div className="h-[8vh] min-h-[70px] flex justify-between items-center border-b theme-border-primary pb-[2vh] mb-[2vh] shrink-0">
                                     <div className="flex items-center gap-[1vw]">
                                         <Users className={theme ? "theme-text-secondary" : "text-custom-pink"} size={40} />
-                                        <h2 className="text-[1.8rem] font-black text-white uppercase italic tracking-tight">{t('players')}</h2>
+                                        <h2 className="text-[1.8rem] font-black text-white uppercase italic tracking-tight leading-none">{t('players')}</h2>
                                     </div>
                                     <div className="flex items-baseline gap-2">
                                         <span className={cn(
@@ -697,7 +718,7 @@ export default function HostPage({ params }: HostPageProps) {
                                         <button 
                                             onClick={startQuiz} 
                                             className={cn(
-                                                "w-full py-[2.5vh] rounded-2xl font-black text-[1.4rem] uppercase tracking-[0.3em] shadow-[0_20px_50px_rgba(16,185,129,0.2)] hover:scale-[1.02] hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 text-white",
+                                                "w-full py-[2.5vh] rounded-2xl font-sans font-black text-[1.4rem] uppercase tracking-[0.3em] shadow-[0_20px_50px_rgba(16,185,129,0.2)] hover:scale-[1.02] hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 text-white",
                                                 theme ? "theme-bg-primary hover:opacity-90" : "bg-emerald-500 hover:bg-emerald-400"
                                             )}
                                         >

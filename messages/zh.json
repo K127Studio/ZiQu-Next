@@ -15,7 +15,8 @@
         "desc": "现代化的 UI 设计，让您的观众沉浸其中。"
       }
     },
-    "footer": "© 2026 ZiQu - 高级互动测验平台"
+    "footer": "© 2026 ZiQu - 高级互动测验平台",
+    "whyLink": "为什么选择 ZiQu？"
   },
   "Home": {
     "title": "创新测验平台",
@@ -39,7 +40,9 @@
     "deleteThemeTitle": "删除主题？",
     "deleteThemeConfirm": "您确定要删除这个主题吗？",
     "deleteSubscriptionTitle": "删除订阅？",
-    "deleteSubscriptionConfirm": "您确定要删除这个订阅吗？"
+    "deleteSubscriptionConfirm": "您确定要删除这个订阅吗？",
+    "copyLink": "复制链接",
+    "copied": "已复制！"
   },
   "Dashboard": {
     "title": "仪表板",
@@ -60,7 +63,7 @@
     "renewal": "续订",
     "sessionsLeft": "剩余场次",
     "activeQuiz": "进行中测验",
-    "viewPlans": "查看方案",
+    "viewPlans": "探索我们的订阅计划",
     "superuser": {
       "title": "超级用户仪表板",
       "subtitle": "全局系统管理",
@@ -85,9 +88,9 @@
     "revenue": {
       "title": "产生的额外收入",
       "subtitle": "了解该应用程序为您的业务带来的价值。",
-      "monthly": "这个月你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 欧元的额外收入！",
-      "semestral": "在这六个月里，你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 欧元的额外收入！",
-      "annual": "今年你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 欧元的额外收入！",
+      "monthly": "这个月你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 的额外收入！",
+      "semestral": "在这六个月里，你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 的额外收入！",
+      "annual": "今年你玩了 {sessions} 场比赛，吸引了 {players} 名玩家，产生了 {revenue} 的额外收入！",
       "newCustomers": "新客户收入",
       "upselling": "向现有客户追加销售",
       "extraHours": "额外参与时间",
@@ -107,11 +110,11 @@
     "renewal": "续订",
     "sessionsLeft": "剩余场次",
     "activeQuiz": "进行中测验",
-    "phonePlaceholder": "+39 123 456 7890",
+    "phonePlaceholder": "+86 123 4567 8901",
     "street": "地址 / 街道",
-    "streetPlaceholder": "例如: Via Roma, 12",
+    "streetPlaceholder": "例如: 中山路 100 号",
     "city": "城市",
-    "cityPlaceholder": "例如: 米兰",
+    "cityPlaceholder": "例如: 上海",
     "zipCode": "邮政编码",
     "zipCodePlaceholder": "例如: 20121",
     "country": "国家",
@@ -133,7 +136,12 @@
       "change": "更改",
       "deleteBanner": "删除横幅"
     },
-    "viewPlans": "查看方案"
+    "viewPlans": "探索我们的订阅计划",
+    "billing": {
+      "title": "账单信息",
+      "subtitle": "这些详细信息用于开具发票和官方通信。"
+    },
+    "brandingSection": "品牌与身份"
   },
   "Quizzes": {
     "title": "我的测验",
@@ -185,9 +193,9 @@
     "selectCountry": "选择国家",
     "emailPlaceholder": "例如: host@example.com",
     "hostNamePlaceholder": "例如: Galaxy Games",
-    "phonePlaceholder": "例如: +39 123 456 7890",
-    "streetPlaceholder": "例如: Via Roma, 12",
-    "cityPlaceholder": "例如: 米兰",
+    "phonePlaceholder": "例如: +86 123 4567 8901",
+    "streetPlaceholder": "例如: 中山路 100 号",
+    "cityPlaceholder": "例如: 上海",
     "zipCodePlaceholder": "例如: 20121",
     "invalidEmail": "请输入有效的电子邮件地址",
     "invalidPhone": "电话号码只能包含数字、空格和符号 (+, -, (, ))",
@@ -369,7 +377,11 @@
     "subtitle": "订阅管理",
     "message": "您已创建当前方案中可用的所有测验（共 {max} 个，已创建 {count} 个）。如需创建新测验，请升级到更高版本的方案。",
     "upgradeBtn": "立即升级",
-    "cancel": "取消"
+    "cancel": "取消",
+    "noPlanTitle": "释放您的潜力！ 🚀",
+    "noPlanSubtitle": "开始您的第一个订阅计划",
+    "noPlanMessage": "您目前没有有效的订阅计划。立即订阅以创建令人惊叹的互动测验！",
+    "firstPlanBtn": "查看计划"
   },
   "SessionLimitModal": {
     "title": "已达到阶段上限",
@@ -485,17 +497,169 @@
     "duration6Months": "6个月",
     "duration1Year": "1年",
     "status": "状态",
-    "paidAmount": "已付金额（€）",
+    "paidAmount": "已付金额",
     "currency": "货币",
-    "transactionId": "交易 ID",
+    "transactionId": "交易ID",
     "sessionsLeft": "剩余场次",
     "discountCode": "折扣码",
     "invoiceSent": "已发送发票",
-    "stripeInfo": "Stripe 信息",
-    "stripeSubId": "订阅 ID（Stripe）",
-    "stripeCustomerId": "客户 ID",
-    "stripeSessionId": "场次 ID",
+    "stripeInfo": "Stripe信息",
+    "stripeSubId": "Stripe订阅ID",
+    "stripeCustomerId": "Stripe客户ID",
+    "stripeSessionId": "Stripe支付会话ID",
     "cancel": "取消",
-    "saveChanges": "保存更改"
+    "saveChanges": "保存更改",
+    "confirmDeleteTitle": "删除订阅计划",
+    "confirmDeleteMessage": "您确定要删除此有效计划吗？如果链接到Stripe，订阅将立即取消。",
+    "delete": "删除"
+  },
+  "WhyZiQu": {
+    "title": "为什么选择 ZiQu？",
+    "subtitle": "将您的场所转变为互动游戏竞技场，提升您的收入。",
+    "heroDesc": "ZiQu 是为您设计的全方位平台，让酒吧和餐厅业主能够提供难忘的体验，而无需操心手动组织的压力。",
+    "whyLink": "为什么选择 ZiQu？",
+    "sections": {
+      "value": {
+        "title": "无与伦比的价值",
+        "desc": "提高客户留存率并增加平均消费。益智问答之夜让人们在桌旁停留更久，在比赛的同时点更多的饮品和食物。"
+      },
+      "noPaper": {
+        "title": "零压力，零纸张",
+        "desc": "告别制作复杂的 PPT 或打印数百张答题纸。我们的数字化系统实时处理一切。"
+      },
+      "affordable": {
+        "title": "高性价比",
+        "desc": "不再向外部问答机构支付数百欧元的费用。ZiQu 以极低的成本提供专业级的体验，完全由您自己管理。"
+      },
+      "aiPower": {
+        "title": "AI 内容创作",
+        "desc": "使用我们的旗舰计划，您无需编写任何问题。只需选定主题，我们的 AI 就会在几秒钟内生成完整且高质量的问答游戏。"
+      },
+      "immersive": {
+        "title": "游戏化体验",
+        "desc": "将电子游戏的快感带入您的酒吧。通过限时问题、电影级配乐、流畅动画和自定义头像，让您的客户完全沉浸其中。"
+      }
+    },
+    "cta": "现在开启您的首场问答",
+    "data": {
+      "title": "行业数据 2025-2026",
+      "intro": "数字问答对经营场所影响的真实统计数据。",
+      "footfall": {
+        "title": "客流量与停留时间",
+        "traffic": "+20%-40%",
+        "trafficDesc": "周中晚上的客流量平均增长。",
+        "dwell": "+100%",
+        "dwellDesc": "停留时间翻倍，从 60 分钟增加到 120 分钟。",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "参与者倾向于成为问答之夜的常客。"
+      },
+      "consumption": {
+        "title": "消费统计 (餐饮)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "总销售额平均增长。成功案例的营业额甚至能翻三倍。",
+        "drinks": "+15-25%",
+        "drinksDesc": "游戏的回合制性质鼓励顾客在休息期间点新饮品。",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "2025 年估计的每桌/每组平均消费额。"
+      }
+    },
+    "badge": "为场所业主而生",
+    "dataBadge": "真实数据 — 行业 2025-2026",
+    "featuresTitle": "所有您需要的功能。",
+    "featuresHighlight": "仅此而已。",
+    "viewPlansBtn": "查看方案",
+    "startFree": "免费开始",
+    "navPlans": "方案",
+    "stats": {
+      "footfall": "客流量",
+      "dwellTime": "停留时间",
+      "revenue": "收入",
+      "loyalty": "忠诚度"
+    },
+    "footfallLabels": {
+      "traffic": "客流量增长",
+      "dwell": "停留时间",
+      "loyalty": "客户忠诚度"
+    },
+    "consumptionLabels": {
+      "total": "总销售额",
+      "drinks": "饮品销售",
+      "avgCheck": "桌均消费"
+    },
+    "cta2": {
+      "headline": "准备好了吗",
+      "headlineHighlight": "开始吧！",
+      "desc": "加入数百家已经通过 ZiQu 改变夜晚的场所。",
+      "startFree": "免费开始",
+      "viewPlans": "查看方案",
+      "guarantee1": "5分钟内完成设置",
+      "guarantee2": "无需任何硬件",
+      "guarantee3": "随时取消订阅"
+    },
+    "calculatorCTA": {
+      "title": "准备好查看数据了吗？",
+      "desc": "立即计算 ZiQu 能为您的业务带来多少增长。无需承诺，仅凭真实数据。",
+      "btn": "计算利润"
+    }
+  },
+  "Calculator": {
+    "badge": "收益计算器",
+    "title": "计算您的\n额外收入。",
+    "intro": "输入您的场所数据，了解通过 ZiQu 问答之夜可以额外获得多少收入。基于 2025-2026 年行业数据的估算。",
+    "countryLabel": "🌍 国家",
+    "beerLabel": "啤酒",
+    "dinnerLabel": "晚餐",
+    "tablesLabel": "🪑 活跃桌数",
+    "tablesSuffix": "桌",
+    "playersLabel": "👥 每桌人数",
+    "playersSuffix": "人",
+    "nightsLabel": "📅 每月问答之夜",
+    "nightsSuffix": "晚",
+    "dinnerToggleLabel": "🍽️ 包含晚餐",
+    "dinnerToggleDesc": "+20% 的顾客在问答期间点餐",
+    "sourceNote": "估算基于 2025-2026 年行业数据。实际结果可能因地点、形式和当地营销而有所不同。",
+    "mainResultLabel": "预计每月额外收入",
+    "perNightLabel": "夜",
+    "perYearLabel": "年",
+    "extraClientsLabel": "额外顾客 / 夜",
+    "extraClientsSub": "总计 (+30%)",
+    "extraDrinksLabel": "额外饮品 / 夜",
+    "drinkRevenueLabel": "饮品收入 / 夜",
+    "drinkRevenueSub": "来自额外消费",
+    "foodUpsellLabel": "餐食追加销售 / 夜",
+    "foodUpsellSub": "+20% 顾客用餐",
+    "foodDisabled": "已禁用",
+    "annualTitle": "年度预测",
+    "annualDrink": "饮品收入",
+    "annualFood": "餐食追加",
+    "annualTotal": "年度合计",
+    "cta": "开始用 ZiQu 创收",
+    "navBack": "为什么选择 ZiQu",
+    "navStart": "免费开始",
+    "chartTitle": "您的场馆预计年收入",
+    "chartWith": "使用 ZiQu",
+    "chartWithout": "没有知识竞赛之夜",
+    "hasAgencyToggle": "🎭 已经提供问答活动？",
+    "hasAgencyDesc": "使用外部机构或主持人",
+    "agencyCostLabel": "💸 每晚机构成本",
+    "agencyCostSuffix": "/ 晚",
+    "chartAgency": "使用外部机构",
+    "chartZiquNet": "使用 ZiQu",
+    "explanationTitle": "降低成本，最大化互动。",
+    "explanationText": "传统的问答机构每晚可能花费 50 到 350 {currency}。ZiQu 允许您的员工通过平板电脑主持游戏，从而消除这些成本，同时提供更吸引人的体验。\n\n凭借类似视频游戏的界面、沉浸式配乐和自定义头像，玩家在看到自己的头像在屏幕上庆祝或因答错而生气时会感到兴奋。这是传统机构无法提供的互动水平。",
+    "occupancyLabel": "📊 平均入住率（淡季夜晚）",
+    "occupancySuffix": "% 容量",
+    "agencySavings": "使用 ZiQu 每月节省 {amount} 的机构费用！",
+    "basicPlanNote": "* 数据基于基础计划计算",
+    "trendTitle": "累计收入趋势",
+    "paramsTitle": "场地参数",
+    "eventsTitle": "每月活动",
+    "optionsTitle": "选项",
+    "calcResultMonth": "预计额外收入（每月）",
+    "grossPerNights": "总计，对于 {nights} 晚",
+    "ziquCostExcluded": "ZiQu 的费用未包含在金额中",
+    "whyZiquWins": "为什么 ZiQu 能击败外部代理商？",
+    "explanationTextDynamic": "配备外部主持人和租用抢答器的常规测验服务平均每晚收费 {minCost} 到 {maxCost} {sym}。ZiQu 从根本上削减了这些成本，同时提供了更具吸引力的体验：您自己的员工可以在吧台前主持，点燃您真正客户的热情！动画、屏幕上的化身、交互式模因和电子游戏配乐能吸引人们比老式文本测验停留更长的时间，从而带来惊人的平均客单价。",
+    "sourceNoteMath": "* 估算为数学预测，可能会因具体菜单价格而异。"
   }
 }

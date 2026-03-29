@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Link } from "@/lib/navigation";
-import { ArrowRight, Gamepad2, Trophy, Clock, CheckCircle2, Zap, Rocket, Star } from "lucide-react";
+import { ArrowRight, Zap, Rocket, Star } from "lucide-react";
+import Navbar from "@/components/marketing/Navbar";
+import Hero from "@/components/marketing/Hero";
 
 export default function Home() {
   const t = useTranslations("Home");
@@ -8,30 +10,9 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-custom-cream dark:bg-custom-dark transition-colors duration-500 overflow-hidden relative selection:bg-custom-purple selection:text-white font-sans">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-custom-purple/10 dark:bg-custom-purple/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-custom-cyan/10 dark:bg-custom-cyan/10 rounded-full blur-[120px] animate-pulse delay-700" />
-      </div>
+      <Navbar variant="absolute" page="home" />
 
-      {/* Navigation */}
-      <nav className="relative z-10 max-w-7xl mx-auto px-6 py-8 flex justify-between items-center">
-        <div className="flex items-center gap-3 group px-4 py-2 bg-white/20 dark:bg-custom-dark/20 backdrop-blur-xl rounded-2xl border border-custom-dark/10 dark:border-custom-cream/10 transition-all hover:border-custom-purple/50">
-          <div className="w-10 h-10 bg-linear-to-br from-custom-purple to-custom-pink rounded-xl flex items-center justify-center shadow-lg shadow-custom-purple/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
-            <Trophy className="text-white" size={20} strokeWidth={2.5} />
-          </div>
-          <span className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tighter">ZiQu</span>
-        </div>
-        <Link
-          href="/login"
-          className="bg-white dark:bg-custom-dark text-custom-dark dark:text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-dark hover:text-white dark:hover:bg-white dark:hover:text-custom-dark transition-all duration-500 shadow-xl shadow-custom-dark/5 dark:shadow-none border border-custom-dark/10 dark:border-custom-cream/10"
-        >
-          {t("login")}
-        </Link>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 pt-20 pb-32 text-center">
+      <Hero pt="pt-40 md:pt-48">
         <div className="inline-flex items-center gap-2 bg-custom-purple/10 dark:bg-custom-purple/20 px-6 py-2 rounded-full mb-10 animate-bounce">
           <span className="text-[10px] font-black uppercase tracking-widest text-custom-purple dark:text-custom-cyan">
             {tL("brandSubtitle")}
@@ -39,7 +20,7 @@ export default function Home() {
         </div>
 
         <h1 className="text-7xl md:text-9xl font-black text-custom-dark dark:text-white uppercase tracking-tight mb-8 leading-[0.9] transition-colors">
-          {t("title").split(' ').map((word, i) => (
+          {t("title").split(' ').map((word: string, i: number) => (
             <span key={i} className={i % 2 !== 0 ? "text-transparent bg-clip-text bg-linear-to-r from-custom-purple to-custom-cyan" : ""}>
               {word}{' '}
             </span>
@@ -59,6 +40,7 @@ export default function Home() {
             <ArrowRight className="group-hover:translate-x-2 transition-transform" />
           </Link>
         </div>
+      </Hero>
 
         {/* Features Preview */}
         <div className="mt-32 grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -80,12 +62,17 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </section>
 
       {/* Footer */}
-      <footer className="relative z-10 max-w-7xl mx-auto px-6 py-12 border-t border-custom-dark/10 dark:border-custom-cream/10 text-center">
+      <footer className="relative z-10 max-w-7xl mx-auto px-6 py-12 border-t border-custom-dark/10 dark:border-custom-cream/10 text-center flex flex-col items-center gap-6">
+        <Link
+          href="/for-venues"
+          className="text-custom-purple dark:text-custom-cyan px-6 py-2 rounded-xl font-black uppercase text-[10px] tracking-[0.2em] hover:bg-custom-purple/10 transition-all duration-300 border border-custom-purple/20 shadow-lg shadow-custom-purple/5"
+        >
+          {tL("whyLink")}
+        </Link>
         <p className="text-custom-dark/30 dark:text-custom-cream/30 text-[10px] font-black uppercase tracking-widest transition-colors">
-          {tL("footer")}
+          ZiQu 2026 - {tL("footer")}
         </p>
       </footer>
     </main>

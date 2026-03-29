@@ -1,6 +1,51 @@
 @import 'tailwindcss';
 
+@property --color-custom-purple {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.702 0.23 293.36);
+}
+
+@property --color-custom-pink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.714 0.23 353.49);
+}
+
+@property --color-custom-cyan {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.781 0.17 197.64);
+}
+
+@property --color-custom-yellow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.817 0.2 81.65);
+}
+
+@property --color-custom-cream {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.99 0.02 95);
+}
+
+@property --color-custom-dark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.25 0.01 90);
+}
+
 @plugin 'tailwindcss-animate';
+@plugin '@designbycode/tailwindcss-text-stroke';
+
+@font-face {
+  font-family: 'ViewFont';
+  src: url('/fonts/view.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -332,6 +377,8 @@
   --color-custom-yellow: oklch(0.817 0.2 81.65);
   --color-custom-cream: oklch(0.99 0.02 95);
   --color-custom-dark: oklch(0.25 0.01 90);
+
+  --font-view: 'ViewFont', sans-serif;
 }
 
 /*
@@ -417,7 +464,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease, text-decoration-color 1.2s ease, fill 1.2s ease, stroke 1.2s ease, --color-custom-purple 1.2s ease, --color-custom-pink 1.2s ease, --color-custom-cyan 1.2s ease, --color-custom-yellow 1.2s ease, --color-custom-cream 1.2s ease, --color-custom-dark 1.2s ease;
   }
   body {
     @apply bg-background text-foreground;

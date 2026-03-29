@@ -15,7 +15,8 @@
         "desc": "Modern UI designed to keep your audience hooked and excited."
       }
     },
-    "footer": "© 2026 ZiQu - Advanced Interactive Quiz Platform"
+    "footer": "© 2026 ZiQu - Advanced Interactive Quiz Platform",
+    "whyLink": "Why ZiQu?"
   },
   "Home": {
     "title": "Innovative Quiz Platform",
@@ -39,7 +40,9 @@
     "deleteThemeTitle": "Delete Theme?",
     "deleteThemeConfirm": "Are you sure you want to delete this theme?",
     "deleteSubscriptionTitle": "Delete Subscription?",
-    "deleteSubscriptionConfirm": "Are you sure you want to delete this subscription?"
+    "deleteSubscriptionConfirm": "Are you sure you want to delete this subscription?",
+    "copyLink": "Copy Link",
+    "copied": "Copied!"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -91,7 +94,8 @@
       "upselling": "Upselling to Existing",
       "extraHours": "Extra Engagement Time",
       "totalExtraRevenue": "Total Extra Revenues"
-    }
+    },
+    "viewPlans": "Discover our subscription plans"
   },
   "Settings": {
     "title": "Settings",
@@ -132,7 +136,12 @@
       "change": "Change",
       "deleteBanner": "Delete Banner"
     },
-    "viewPlans": "View Plans & Upgrade"
+    "viewPlans": "Discover our subscription plans",
+    "billing": {
+      "title": "Billing Information",
+      "subtitle": "These details are used for invoicing and official communications."
+    },
+    "brandingSection": "Branding & Identity"
   },
   "Quizzes": {
     "title": "My Quizzes",
@@ -347,7 +356,7 @@
   },
   "Plans": {
     "title": "Choose Your Plan",
-    "subtitle": "Unlock Zenith's full potential with our flexible plans",
+    "subtitle": "Unlock ZiQu's full potential with our flexible plans",
     "monthly": "Monthly",
     "semestral": "6 Months",
     "annual": "Annual",
@@ -355,11 +364,11 @@
     "getStarted": "Get Started",
     "currentPlan": "Current Plan",
     "features": {
-        "maxQuizzes": "Up to {count} Quizzes",
-        "unlimitedQuizzes": "Unlimited Quizzes",
-        "maxSessions": "{count} Sessions/Month",
-        "unlimitedSessions": "Unlimited Sessions",
-        "aiAssistant": "AI Assistant Included"
+      "maxQuizzes": "Up to {count} Quizzes",
+      "unlimitedQuizzes": "Unlimited Quizzes",
+      "maxSessions": "{count} Sessions/Month",
+      "unlimitedSessions": "Unlimited Sessions",
+      "aiAssistant": "AI Assistant Included"
     },
     "back": "Back to Dashboard"
   },
@@ -368,7 +377,11 @@
     "subtitle": "Subscription Management",
     "message": "You have already created all the quizzes available for your current plan ({count} of {max}). To create new ones, you need to upgrade to a higher plan.",
     "upgradeBtn": "Upgrade Now",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "noPlanTitle": "Unlock Your Potential! 🚀",
+    "noPlanSubtitle": "Get started with your first plan",
+    "noPlanMessage": "You don't have an active subscription plan yet. Subscribe now to create amazing, interactive quizzes and engage your audience like never before!",
+    "firstPlanBtn": "Explore Plans"
   },
   "SessionLimitModal": {
     "title": "Session Limit Reached",
@@ -484,17 +497,169 @@
     "duration6Months": "6 months",
     "duration1Year": "1 year",
     "status": "Status",
-    "paidAmount": "Paid Amount (€)",
+    "paidAmount": "Paid Amount",
     "currency": "Currency",
     "transactionId": "Transaction ID",
     "sessionsLeft": "Sessions Left",
     "discountCode": "Discount Code",
     "invoiceSent": "Invoice Sent",
-    "stripeInfo": "Stripe Infos",
-    "stripeSubId": "Subscription ID (Stripe)",
-    "stripeCustomerId": "Customer ID",
-    "stripeSessionId": "Session ID",
+    "stripeInfo": "Stripe Information",
+    "stripeSubId": "Stripe Subscription ID",
+    "stripeCustomerId": "Stripe Customer ID",
+    "stripeSessionId": "Stripe Checkout Session ID",
     "cancel": "Cancel",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "confirmDeleteTitle": "Delete Subscription Plan",
+    "confirmDeleteMessage": "Are you sure you want to delete this active plan? If linked to Stripe, the subscription will be cancelled immediately.",
+    "delete": "Delete"
+  },
+  "WhyZiQu": {
+    "title": "Why Choose ZiQu?",
+    "subtitle": "Transform your venue into an interactive gaming arena and boost your revenue.",
+    "heroDesc": "ZiQu is the all-in-one platform designed for bar and restaurant owners who want to offer an unforgettable experience without the stress of manual organization.",
+    "whyLink": "Why ZiQu?",
+    "sections": {
+      "value": {
+        "title": "Unmatched Value",
+        "desc": "Boost customer retention and increase average spend. A trivia night keeps people at their tables longer, ordering more drinks and food while they compete."
+      },
+      "noPaper": {
+        "title": "Zero Stress, Zero Paper",
+        "desc": "Forget about creating complex PowerPoint presentations or printing hundreds of answer sheets. Our digital system handles everything in real-time."
+      },
+      "affordable": {
+        "title": "Budget Friendly",
+        "desc": "Stop paying hundreds to external quiz agencies. ZiQu offers a professional-grade experience for a fraction of the cost, fully managed by you."
+      },
+      "aiPower": {
+        "title": "AI Content Creation",
+        "desc": "With our Ultimate Plan, you don't even need to write questions. Just pick a topic, and our AI will generate a complete, high-quality quiz in seconds."
+      },
+      "immersive": {
+        "title": "The Videogame Experience",
+        "desc": "Bring the excitement of a videogame to your bar. With pressure questions, cinematic soundtracks, smooth animations, and custom avatars, your customers will be fully immersed."
+      }
+    },
+    "cta": "Start Your First Quiz Now",
+    "data": {
+      "title": "Industry Data 2025-2026",
+      "intro": "Real-world statistics on the impact of digital quizzes in venues.",
+      "footfall": {
+        "title": "Footfall & Dwell Time",
+        "traffic": "+20%-40%",
+        "trafficDesc": "Average increase in traffic observed during midweek nights.",
+        "dwell": "+100%",
+        "dwellDesc": "Dwell time doubles, increasing from 60 to 120 minutes.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "Participants likely to become regulars for quiz nights."
+      },
+      "consumption": {
+        "title": "Consumption (Food & Drink)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "Average increase in total sales. Top-tier cases can triple the turnover.",
+        "drinks": "+15-25%",
+        "drinksDesc": "The round-based nature encourages groups to order new drinks.",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "Average check per table/group estimated for 2025."
+      }
+    },
+    "badge": "For Venue Owners",
+    "dataBadge": "Verified Data — Industry 2025-2026",
+    "featuresTitle": "Everything you need.",
+    "featuresHighlight": "Nothing more.",
+    "viewPlansBtn": "View Plans",
+    "startFree": "Start for Free",
+    "navPlans": "Plans",
+    "stats": {
+      "footfall": "Footfall",
+      "dwellTime": "Dwell Time",
+      "revenue": "Revenue",
+      "loyalty": "Loyalty"
+    },
+    "footfallLabels": {
+      "traffic": "Increased Footfall",
+      "dwell": "Dwell Time",
+      "loyalty": "Customer Loyalty"
+    },
+    "consumptionLabels": {
+      "total": "Total Sales",
+      "drinks": "Drink Sales",
+      "avgCheck": "Avg. Check / Table"
+    },
+    "cta2": {
+      "headline": "Ready to",
+      "headlineHighlight": "Start?",
+      "desc": "Join hundreds of venues already transforming their nights with ZiQu.",
+      "startFree": "Start for Free",
+      "viewPlans": "View Plans",
+      "guarantee1": "5-min setup",
+      "guarantee2": "No hardware",
+      "guarantee3": "Cancel anytime"
+    },
+    "calculatorCTA": {
+      "title": "Ready to see the numbers?",
+      "desc": "Instantly calculate how much your business can grow with ZiQu. No commitment, just real data.",
+      "btn": "Calculate Profits"
+    }
+  },
+  "Calculator": {
+    "badge": "Revenue Calculator",
+    "title": "Calculate your\nExtra Revenue.",
+    "intro": "Enter your venue details and discover how much extra revenue you can generate with ZiQu quiz nights. Estimate based on industry data 2025-2026.",
+    "countryLabel": "Country",
+    "beerLabel": "Beer",
+    "dinnerLabel": "Dinner",
+    "tablesLabel": "🪑 Active tables",
+    "tablesSuffix": "tables",
+    "playersLabel": "👥 People per table",
+    "playersSuffix": "people",
+    "nightsLabel": "📅 Quiz nights per month",
+    "nightsSuffix": "nights",
+    "dinnerToggleLabel": "Include dinner",
+    "dinnerToggleDesc": "+20% of guests order food during the quiz",
+    "sourceNote": "Estimates based on industry data 2025-2026. Actual results may vary based on location, format, and local marketing.",
+    "mainResultLabel": "Estimated Monthly Extra Revenue",
+    "perNightLabel": "night",
+    "perYearLabel": "year",
+    "extraClientsLabel": "Extra Guests / night",
+    "extraClientsSub": "total (+30%)",
+    "extraDrinksLabel": "Extra Drinks / night",
+    "drinkRevenueLabel": "Drink Revenue / night",
+    "drinkRevenueSub": "from extra consumption",
+    "foodUpsellLabel": "Food Upsell / night",
+    "foodUpsellSub": "+20% guests at dinner",
+    "foodDisabled": "disabled",
+    "annualTitle": "Annual Projection",
+    "annualDrink": "Drink Revenue",
+    "annualFood": "Food Upsell",
+    "annualTotal": "Total Year",
+    "cta": "Start earning with ZiQu",
+    "navBack": "Why ZiQu",
+    "navStart": "Start Free",
+    "chartTitle": "Estimated annual revenues of your venue",
+    "chartWith": "With ZiQu",
+    "chartWithout": "Without Quiz Nights",
+    "hasAgencyToggle": "Already hosting quizzes?",
+    "hasAgencyDesc": "Using an external agency or host",
+    "agencyCostLabel": "💸 Agency cost per night",
+    "agencyCostSuffix": "/ night",
+    "chartAgency": "With External Agency",
+    "chartZiquNet": "With ZiQu",
+    "explanationTitle": "Cut costs, maximize engagement.",
+    "explanationText": "Standard quiz agencies with a host and physical keypads can cost between 50 and 350 {currency} per night. ZiQu eliminates these costs by allowing your own staff to run the game from a tablet, while offering a vastly more engaging experience.\n\nWith a video-game-like interface, immersive soundtracks, and custom avatars, your audience will be instantly hooked: players will cheer when their avatar celebrates on the big screen, and laugh when it looks angry after a wrong answer. A level of interactivity that no traditional agency can match.",
+    "occupancyLabel": "📊 Average Occupancy (Slow Nights)",
+    "occupancySuffix": "% of capacity",
+    "agencySavings": "Save {amount}/month on agency costs with ZiQu!",
+    "basicPlanNote": "* Data calculated on the Basic plan",
+    "trendTitle": "Cumulative Revenue Trend",
+    "paramsTitle": "Venue Parameters",
+    "eventsTitle": "Events / Month",
+    "optionsTitle": "Options",
+    "calcResultMonth": "Estimated Extra Revenue (Monthly)",
+    "grossPerNights": "Gross, for {nights} nights",
+    "ziquCostExcluded": "ZiQu cost excluded from the amount",
+    "whyZiquWins": "Why does ZiQu crush external agencies?",
+    "explanationTextDynamic": "Standard quiz services with an external host and rented buzzers typically ask for {minCost} to {maxCost} {sym} per night on average. ZiQu completely eliminates these costs by offering a vastly more engaging experience: your own staff can host from the counter, setting your actual customers on fire! The animations, on-screen avatars, reactive memes, and videogame soundtracks keep people hooked for much longer than a boring text quiz, leading to jaw-dropping average checks.",
+    "sourceNoteMath": "* Estimates are mathematical projections and may vary depending on the specific menu."
   }
 }

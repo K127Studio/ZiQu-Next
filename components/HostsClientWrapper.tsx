@@ -182,9 +182,9 @@ export function HostsClientWrapper({
                             {/* Header (Always visible) */}
                             <div 
                                 onClick={() => toggleAccordion(host.id)}
-                                className={`flex flex-col md:flex-row items-center justify-between p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors gap-4 ${expandedHost === host.id ? 'bg-slate-50 dark:bg-slate-900/50' : ''}`}
+                                className={`grid grid-cols-1 md:grid-cols-12 items-center p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors gap-4 ${expandedHost === host.id ? 'bg-slate-50 dark:bg-slate-900/50' : ''}`}
                             >
-                                <div className="flex items-center gap-4 w-full md:w-1/3">
+                                <div className="flex items-center gap-4 md:col-span-5">
                                     <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 items-center justify-center flex">
                                         {host.logo ? (
                                             <img src={`/api/host/image?type=logo&userId=${host.userId}`} className="w-full h-full object-cover" alt="Logo" />
@@ -202,25 +202,23 @@ export function HostsClientWrapper({
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-6 w-full md:w-auto md:flex-1 justify-between md:justify-center px-4">
-                                     <div className="hidden md:flex flex-col items-center gap-1 w-1/4 group">
-                                        <div className="flex items-center gap-2">
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); setModifyingHost(host); }}
-                                                className={`w-24 h-8 text-center border rounded-lg text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all shadow-sm flex items-center gap-2 group-hover:scale-105 ${getPlanStyle(host.subscription?.name)}`}
-                                            >
-                                                <span className="group-hover:hidden mx-auto">{host.subscription?.name || t('unassigned')}</span>
-                                                <span className="hidden group-hover:block mx-auto">{t('modify')}</span>
-                                            </button>
-                                        </div>
-                                    </div>      <div className="text-center hidden sm:block">
-                                        <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">{t('revenue')}</div>
-                                        <div className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{formatRevenue(host.revenue)}</div>
-                                    </div>
+                                <div className="hidden md:flex justify-center md:col-span-3 group">
+                                    <button 
+                                        onClick={(e) => { e.stopPropagation(); setModifyingHost(host); }}
+                                        className={`w-28 h-8 text-center border rounded-lg text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all shadow-sm flex items-center justify-center group-hover:scale-105 ${getPlanStyle(host.subscription?.name)}`}
+                                    >
+                                        <span className="group-hover:hidden truncate px-2">{host.subscription?.name || t('unassigned')}</span>
+                                        <span className="hidden group-hover:block truncate px-2">{t('modify')}</span>
+                                    </button>
                                 </div>
 
-                                <div className="flex items-center justify-end w-full md:w-auto gap-4">
-                                    {expandedHost === host.id ? <ChevronUp className="text-custom-dark/40 dark:text-custom-cream/40" /> : <ChevronDown className="text-custom-dark/40 dark:text-custom-cream/40" />}
+                                <div className="text-center hidden sm:block md:col-span-3">
+                                    <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">{t('revenue')}</div>
+                                    <div className="font-bold text-emerald-600 dark:text-emerald-400 text-sm truncate">{formatRevenue(host.revenue)}</div>
+                                </div>
+
+                                <div className="flex items-center justify-end md:col-span-1">
+                                    {expandedHost === host.id ? <ChevronUp className="text-custom-dark/40 dark:text-custom-cream/40 shrink-0" /> : <ChevronDown className="text-custom-dark/40 dark:text-custom-cream/40 shrink-0" />}
                                 </div>
                             </div>
 

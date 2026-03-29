@@ -15,7 +15,8 @@
         "desc": "オーディエンスを飽きさせないモダンなUIデザイン。"
       }
     },
-    "footer": "© 2026 ZiQu - 高度なインタラクティブクイズプラットフォーム"
+    "footer": "© 2026 ZiQu - 高度なインタラクティブクイズプラットフォーム",
+    "whyLink": "なぜ ZiQu なのか？"
   },
   "Home": {
     "title": "革新的なクイズプラットフォーム",
@@ -39,7 +40,9 @@
     "deleteThemeTitle": "テーマを削除しますか？",
     "deleteThemeConfirm": "このテーマを削除してもよろしいですか？",
     "deleteSubscriptionTitle": "プランを削除しますか？",
-    "deleteSubscriptionConfirm": "このプランを削除してもよろしいですか？"
+    "deleteSubscriptionConfirm": "このプランを削除してもよろしいですか？",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました！"
   },
   "Dashboard": {
     "title": "ダッシュボード",
@@ -60,7 +63,7 @@
     "renewal": "更新",
     "sessionsLeft": "残りセッション数",
     "activeQuiz": "アクティブなクイズ",
-    "viewPlans": "プランを表示",
+    "viewPlans": "サブスクリプションプランを見る",
     "superuser": {
       "title": "スーパーユーザーダッシュボード",
       "subtitle": "グローバルシステム管理",
@@ -133,7 +136,12 @@
       "change": "変更",
       "deleteBanner": "バナーを削除"
     },
-    "viewPlans": "プランを表示"
+    "viewPlans": "サブスクリプションプランを見る",
+    "billing": {
+      "title": "請求情報",
+      "subtitle": "これらの詳細は、請求書の作成および公式な連絡に使用されます。"
+    },
+    "brandingSection": "ブランディングとアイデンティティ"
   },
   "Quizzes": {
     "title": "マイ・クイズ",
@@ -369,7 +377,11 @@
     "subtitle": "サブスクリプション管理",
     "message": "現在のプランで作成可能なすべてのクイズを作成済みです（{max} 個中 {count} 個）。新しいクイズを作成するには、上位プランへのアップグレードが必要です。",
     "upgradeBtn": "今すぐアップグレード",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "noPlanTitle": "ポテンシャルを引き出そう！ 🚀",
+    "noPlanSubtitle": "最初のプランを始めましょう",
+    "noPlanMessage": "現在有効なサブスクリプションがありません。今すぐ登録して、素晴らしいクイズを作成しましょう！",
+    "firstPlanBtn": "プランを見る"
   },
   "SessionLimitModal": {
     "title": "セッション制限に達しました",
@@ -485,17 +497,169 @@
     "duration6Months": "6ヶ月",
     "duration1Year": "1年",
     "status": "ステータス",
-    "paidAmount": "支払い金額（€）",
+    "paidAmount": "支払金額",
     "currency": "通貨",
-    "transactionId": "取引ID",
+    "transactionId": "トランザクションID",
     "sessionsLeft": "残りセッション数",
     "discountCode": "割引コード",
-    "invoiceSent": "請求書送付済み",
+    "invoiceSent": "請求書送信済み",
     "stripeInfo": "Stripe情報",
-    "stripeSubId": "サブスクリプションID（Stripe）",
-    "stripeCustomerId": "顧客ID",
-    "stripeSessionId": "セッションID",
+    "stripeSubId": "StripeサブスクリプションID",
+    "stripeCustomerId": "Stripe顧客ID",
+    "stripeSessionId": "StripeチェックアウトセッションID",
     "cancel": "キャンセル",
-    "saveChanges": "変更を保存"
+    "saveChanges": "変更を保存",
+    "confirmDeleteTitle": "プランを削除",
+    "confirmDeleteMessage": "このアクティブなプランを削除してもよろしいですか？ Stripeにリンクされている場合、サブスクリプションは直ちにキャンセルされます。",
+    "delete": "削除"
+  },
+  "WhyZiQu": {
+    "title": "なぜ ZiQu なのか？",
+    "subtitle": "あなたのお店をインタラクティブなゲームアリーナに変え、収益を最大化しましょう。",
+    "heroDesc": "ZiQu は、手動での運営にストレスを感じることなく、忘れられない体験を提供したいバーやレストランのオーナー向けに設計されたオールインワン・プラットフォームです。",
+    "whyLink": "なぜ ZiQu なのか？",
+    "sections": {
+      "value": {
+        "title": "比類なき価値",
+        "desc": "リピーター率の向上と客単価のアップ。クイズナイトは滞在時間を延ばし、競い合いながらドリンクやフードの注文を促します。"
+      },
+      "noPaper": {
+        "title": "ストレスゼロ、ペーパーレス",
+        "desc": "複雑なプレゼン資料の作成や、何百枚もの解答用紙の印刷はもう不要です。デジタルシステムがすべてをリアルタイムで処理します。"
+      },
+      "affordable": {
+        "title": "圧倒的なコストパフォーマンス",
+        "desc": "外部のクイズ企画会社に数百ユーロもの費用を払うのはやめましょう。ZiQu はプロ級の体験をわずかな費用で提供し、すべて自分たちで管理できます。"
+      },
+      "aiPower": {
+        "title": "AI によるコンテンツ作成",
+        "desc": "Ultimate プランなら、問題作成も不要です。テーマを指定するだけで、AI が数秒で高品質なクイズを自動生成します。"
+      },
+      "immersive": {
+        "title": "ビデオゲームのような没入感",
+        "desc": "お店にビデオゲームの興奮を。プレッシャー問題、サウンドトラック、アニメーション、カスタムアバターにより、お客様は完全に没入します。"
+      }
+    },
+    "cta": "最初のクイズを開始する",
+    "data": {
+      "title": "業界データ 2025-2026",
+      "intro": "デジタルクイズが店舗に与える影響に関する実データ。",
+      "footfall": {
+        "title": "客数と滞在時間",
+        "traffic": "+20%-+40%",
+        "trafficDesc": "平日の夜間の客数の平均増加率。",
+        "dwell": "+100%",
+        "dwellDesc": "滞在時間が 60 分から 120 分へと倍増。",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "参加者がクイズナイトの常連客になる割合。"
+      },
+      "consumption": {
+        "title": "消費データ (飲食)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "全体の売上の平均増加。成功事例では売上が 3 倍になることも。",
+        "drinks": "+15-25%",
+        "drinksDesc": "ラウンド制のゲーム進行により、休憩中の追加注文を促進。",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "2025 年の 1 テーブル/グループあたりの平均客単価予測。"
+      }
+    },
+    "badge": "店舗オーナー向け",
+    "dataBadge": "公式データ — 業界 2025-2026",
+    "featuresTitle": "必要なものはすべて揃っています。",
+    "featuresHighlight": "それだけです。",
+    "viewPlansBtn": "プランを見る",
+    "startFree": "無料で始める",
+    "navPlans": "プラン",
+    "stats": {
+      "footfall": "来客数",
+      "dwellTime": "滞在時間",
+      "revenue": "売上",
+      "loyalty": "リピート率"
+    },
+    "footfallLabels": {
+      "traffic": "来客数の増加",
+      "dwell": "滞在時間",
+      "loyalty": "顧客ロイヤルティ"
+    },
+    "consumptionLabels": {
+      "total": "総売上",
+      "drinks": "ドリンク売上",
+      "avgCheck": "1テーブルあたりの平均"
+    },
+    "cta2": {
+      "headline": "始める準備は",
+      "headlineHighlight": "できていますか？",
+      "desc": "すでにZiQuで夜のイベントを変革している数百の店舗に参加しましょう。",
+      "startFree": "無料で始める",
+      "viewPlans": "プランを見る",
+      "guarantee1": "5分でセットアップ",
+      "guarantee2": "ハードウェア不要",
+      "guarantee3": "いつでもキャンセル可"
+    },
+    "calculatorCTA": {
+      "title": "実際の数字を見てみませんか？",
+      "desc": "ZiQu導入でどれくらい収益が向上するか、今すぐシミュレーション。登録不要、リアルな予測数据。",
+      "btn": "利益を計算する"
+    }
+  },
+  "Calculator": {
+    "badge": "収益計算ツール",
+    "title": "あなたの\n追加収益を計算しましょう。",
+    "intro": "店舗のデータを入力して、ZiQu クイズナイトでどれだけの追加収益を生み出せるか確認してください。2025-2026年の業界データに基づく試算。",
+    "countryLabel": "🌍 国",
+    "beerLabel": "ビール",
+    "dinnerLabel": "ディナー",
+    "tablesLabel": "🪑 アクティブテーブル数",
+    "tablesSuffix": "テーブル",
+    "playersLabel": "👥 1テーブルあたりの人数",
+    "playersSuffix": "人",
+    "nightsLabel": "📅 月のクイズナイト数",
+    "nightsSuffix": "夜",
+    "dinnerToggleLabel": "🍽️ ディナーを含む",
+    "dinnerToggleDesc": "+20%のお客様がクイズ中に食事を注文",
+    "sourceNote": "2025-2026年の業界データに基づく推算。実際の結果は、場所、形式、地元のマーケティングによって異なる場合があります。",
+    "mainResultLabel": "推定月間追加収益",
+    "perNightLabel": "夜",
+    "perYearLabel": "年",
+    "extraClientsLabel": "追加客数 / 夜",
+    "extraClientsSub": "合計 (+30%)",
+    "extraDrinksLabel": "追加ドリンク / 夜",
+    "drinkRevenueLabel": "ドリンク収益 / 夜",
+    "drinkRevenueSub": "追加消費から",
+    "foodUpsellLabel": "フードアップセル / 夜",
+    "foodUpsellSub": "+20%のゲストが食事",
+    "foodDisabled": "無効",
+    "annualTitle": "年間予測",
+    "annualDrink": "ドリンク収益",
+    "annualFood": "フードアップセル",
+    "annualTotal": "年間合計",
+    "cta": "ZiQu で収益を上げ始めましょう",
+    "navBack": "なぜ ZiQu なのか",
+    "navStart": "無料で始める",
+    "chartTitle": "店舗の推定年間収益",
+    "chartWith": "ZiQu あり",
+    "chartWithout": "クイズナイトなし",
+    "hasAgencyToggle": "🎭 すでにクイズを提供していますか？",
+    "hasAgencyDesc": "外部機関や司会者を利用している",
+    "agencyCostLabel": "💸 1泊あたりの機関費用",
+    "agencyCostSuffix": "/ 夜",
+    "chartAgency": "外部代理店を利用",
+    "chartZiquNet": "ZiQuを利用",
+    "explanationTitle": "コストを削減し、エンゲージメントを最大化します。",
+    "explanationText": "従来のクイズ企画会社は1晩あたり50〜350{currency}の費用がかかります。ZiQuでは、スタッフがタブレットからゲームを進行できるため、これらのコストを削減しつつ、はるかに没入感のある体験を提供できます。\n\nビデオゲームのようなUI、サウンドトラック、カスタムアバターにより、プレイヤーは自分のアバターが画面で喜んだり、間違えて怒ったりするのを見て熱狂します。従来の会社にはないインタラクティブな体験です。",
+    "occupancyLabel": "📊 平均稼働率（閑散期の夜）",
+    "occupancySuffix": "% 収容人数",
+    "agencySavings": "ZiQuで毎月{amount}の代理店費用を節約！",
+    "basicPlanNote": "* データはBasicプランに基づいています",
+    "trendTitle": "累積収益トレンド",
+    "paramsTitle": "会場パラメータ",
+    "eventsTitle": "イベント / 月",
+    "optionsTitle": "オプション",
+    "calcResultMonth": "推定追加収益（月間）",
+    "grossPerNights": "総額、{nights}夜間",
+    "ziquCostExcluded": "ZiQuの費用は金額から除外されています",
+    "whyZiquWins": "ZiQuが外部エージェンシーを圧倒する理由とは？",
+    "explanationTextDynamic": "外部の司会者やレンタルブザーを使用する通常のクイズサービスは、1晩あたり平均で{minCost}〜{maxCost}{sym}を請求します。ZiQuはこれらのコストを根本から削減し、圧倒的に魅力的な体験を提供します。あなた自身のスタッフがカウンターから進行を務め、本当の顧客の熱狂に火をつけることができます！アニメーション、画面上のアバター、反応するミーム、ビデオゲームのサウンドトラックは、古いテキストクイズよりもはるかに長く人々を引き留め、驚くべき平均客単価につながります。",
+    "sourceNoteMath": "* 見積もりは数学的な予測であり、特定のメニュー価格によって異なる場合があります。"
   }
 }

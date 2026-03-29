@@ -18,6 +18,7 @@ import {
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { Palette, CreditCard } from 'lucide-react';
+import Simple from './darkModeSwitch/Simple';
 
 export function Sidebar() {
     const { data: session, update } = useSession();
@@ -84,32 +85,12 @@ export function Sidebar() {
                         </Link>
                     );
                 })}
-                <div className="mt-auto flex items-center justify-between ps-4 py-2 mb-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-lg transition-colors border border-custom-dark/5 dark:border-custom-cream/5">
-                    <span className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest">{t('theme')}</span>
-                    <div className="flex bg-white/50 dark:bg-custom-dark/50 p-1 rounded-xl shadow-inner border border-custom-dark/10 dark:border-custom-cream/10 mr-1">
-                        <button
-                            onClick={() => setTheme('light')}
-                            className={cn(
-                                "p-1.5 rounded-lg transition-all",
-                                mounted && theme === 'light'
-                                    ? "text-custom-purple bg-white dark:bg-custom-dark/80 shadow-sm"
-                                    : "text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-dark dark:hover:text-custom-cream"
-                            )}
-                        >
-                            <Sun size={16} />
-                        </button>
-                        <button
-                            onClick={() => setTheme('dark')}
-                            className={cn(
-                                "p-1.5 rounded-lg transition-all",
-                                mounted && theme === 'dark'
-                                    ? "text-custom-purple bg-white dark:bg-custom-dark/80 shadow-sm"
-                                    : "text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-dark dark:hover:text-custom-cream"
-                            )}
-                        >
-                            <Moon size={16} />
-                        </button>
-                    </div>
+                <div className="mt-auto flex items-center justify-between px-4 py-3 mb-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl transition-colors border border-custom-dark/5 dark:border-custom-cream/5 group">
+                    <span className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest leading-none translate-y-0.5">{t('theme')}</span>
+                    <Simple 
+                        className="text-custom-dark/60 dark:text-custom-cream/60 hover:text-custom-purple dark:hover:text-custom-cyan transition-colors"
+                        duration={750}
+                    />
                 </div>
             </nav>
 

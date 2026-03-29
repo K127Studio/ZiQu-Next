@@ -15,7 +15,8 @@
         "desc": "UI moderna diseñada para mantener a tu audiencia enganchada y emocionada."
       }
     },
-    "footer": "© 2026 ZiQu - Plataforma de Quiz Interactiva Avanzada"
+    "footer": "© 2026 ZiQu - Plataforma de Quiz Interactiva Avanzada",
+    "whyLink": "¿Por qué ZiQu?"
   },
   "Home": {
     "title": "Plataforma de Cuestionarios Innovadora",
@@ -39,7 +40,9 @@
     "deleteThemeTitle": "¿Eliminar Tema?",
     "deleteThemeConfirm": "¿Estás seguro de que deseas eliminar este tema?",
     "deleteSubscriptionTitle": "¿Eliminar Suscripción?",
-    "deleteSubscriptionConfirm": "¿Estás seguro de que deseas eliminar esta suscripción?"
+    "deleteSubscriptionConfirm": "¿Estás seguro de que deseas eliminar esta suscripción?",
+    "copyLink": "Copiar Enlace",
+    "copied": "¡Copiado!"
   },
   "Dashboard": {
     "title": "Panel de Control",
@@ -60,7 +63,7 @@
     "renewal": "Renovación",
     "sessionsLeft": "Sesiones Restantes",
     "activeQuiz": "Quizzes Activos",
-    "viewPlans": "Ver Planes",
+    "viewPlans": "Descubre nuestros planes de suscripción",
     "superuser": {
       "title": "Panel de Superusuario",
       "subtitle": "Gestión global del sistema",
@@ -107,11 +110,11 @@
     "renewal": "Renovación",
     "sessionsLeft": "Sesiones Restantes",
     "activeQuiz": "Quizzes Activos",
-    "phonePlaceholder": "+39 123 456 7890",
+    "phonePlaceholder": "+34 123 456 7890",
     "street": "Dirección / Calle",
-    "streetPlaceholder": "ej. Via Roma, 12",
+    "streetPlaceholder": "ej. Calle Mayor, 10",
     "city": "Ciudad",
-    "cityPlaceholder": "ej. Milán",
+    "cityPlaceholder": "ej. Madrid",
     "zipCode": "Código Postal",
     "zipCodePlaceholder": "ej. 20121",
     "country": "País",
@@ -133,7 +136,12 @@
       "change": "Cambiar",
       "deleteBanner": "Eliminar Banner"
     },
-    "viewPlans": "Ver Planes"
+    "viewPlans": "Descubre nuestros planes de suscripción",
+    "billing": {
+      "title": "Información de Facturación",
+      "subtitle": "Estos datos son necesarios para la generación de facturas y comunicaciones oficiales."
+    },
+    "brandingSection": "Branding e Identidad"
   },
   "Quizzes": {
     "title": "Mis Cuestionarios",
@@ -185,9 +193,9 @@
     "selectCountry": "Seleccionar país",
     "emailPlaceholder": "ej. host@ejemplo.com",
     "hostNamePlaceholder": "ej. Galaxy Games",
-    "phonePlaceholder": "ej. +39 123 456 7890",
-    "streetPlaceholder": "ej. Via Roma, 12",
-    "cityPlaceholder": "ej. Milán",
+    "phonePlaceholder": "ej. +34 123 456 7890",
+    "streetPlaceholder": "ej. Calle Mayor, 10",
+    "cityPlaceholder": "ej. Madrid",
     "zipCodePlaceholder": "ej. 20121",
     "invalidEmail": "Introduce un correo electrónico válido",
     "invalidPhone": "El teléfono solo puede contener dígitos, espacios y símbolos (+, -, (, ))",
@@ -369,7 +377,11 @@
     "subtitle": "Gestión de Suscripción",
     "message": "Ya has creado todos los cuestionarios disponibles para tu plan actual ({count} de {max}). Para crear nuevos, necesitas actualizar a un plan superior.",
     "upgradeBtn": "Actualizar Ahora",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "noPlanTitle": "¡Desbloquea tu potencial! 🚀",
+    "noPlanSubtitle": "Empieza con tu primer plan",
+    "noPlanMessage": "Aún no tienes un plan de suscripción activo. ¡Suscríbete ahora para crear increíbles cuestionarios interactivos!",
+    "firstPlanBtn": "Explorar Planes"
   },
   "SessionLimitModal": {
     "title": "Límite de Sesiones Alcanzado",
@@ -485,17 +497,169 @@
     "duration6Months": "6 meses",
     "duration1Year": "1 año",
     "status": "Estado",
-    "paidAmount": "Importe Pagado (€)",
+    "paidAmount": "Monto Pagado",
     "currency": "Moneda",
     "transactionId": "ID de Transacción",
     "sessionsLeft": "Sesiones Restantes",
     "discountCode": "Código de Descuento",
     "invoiceSent": "Factura Enviada",
     "stripeInfo": "Información de Stripe",
-    "stripeSubId": "ID de Suscripción (Stripe)",
-    "stripeCustomerId": "ID de Cliente",
-    "stripeSessionId": "ID de Sesión",
+    "stripeSubId": "Stripe Subscription ID",
+    "stripeCustomerId": "Stripe Customer ID",
+    "stripeSessionId": "ID de Sesión de Pago",
     "cancel": "Cancelar",
-    "saveChanges": "Guardar Cambios"
+    "saveChanges": "Guardar Cambios",
+    "confirmDeleteTitle": "Eliminar Plan",
+    "confirmDeleteMessage": "¿Estás seguro de que deseas eliminar este plan? Si está vinculado a Stripe, la suscripción se cancelará.",
+    "delete": "Eliminar"
+  },
+  "WhyZiQu": {
+    "title": "¿Por qué elegir ZiQu?",
+    "subtitle": "Transforma tu local en una arena de juego interactiva y aumenta tus ingresos.",
+    "heroDesc": "ZiQu es la plataforma todo-en-uno diseñada para dueños de bares y restaurantes que quieren ofrecer una experiencia inolvidable sin el estrés de la organización manual.",
+    "whyLink": "¿Por qué ZiQu?",
+    "sections": {
+      "value": {
+        "title": "Valor Inigualable",
+        "desc": "Mejora la fidelización de clientes y aumenta el gasto medio. Una noche de trivia mantiene a la gente más tiempo a sus mesas, pidiendo más bebidas y comida."
+      },
+      "noPaper": {
+        "title": "Cero Estrés, Cero Papel",
+        "desc": "Olvídate de crear presentaciones complejas o imprimir cientos de hojas de respuestas. Nuestro sistema digital gestiona todo en tiempo real."
+      },
+      "affordable": {
+        "title": "Presupuesto Amigable",
+        "desc": "Deja de pagar cientos de euros a agencias externas. ZiQu ofrece una experiencia profesional por una fracción del costo, gestionada íntegramente por ti."
+      },
+      "aiPower": {
+        "title": "Creación por IA",
+        "desc": "Con nuestro Plan Ultimate, no necesitas escribir preguntas. Elige un tema y nuestra IA generará un quiz completo de alta calidad en segundos."
+      },
+      "immersive": {
+        "title": "Experiencia de Videojuego",
+        "desc": "Lleva la emoción de un videojuego a tu bar. Con preguntas de presión, bandas sonoras, animaciones y avatares personalizados, tus clientes estarán totalmente inmersos."
+      }
+    },
+    "cta": "Lanza tu primer Quiz",
+    "data": {
+      "title": "Datos del Sector 2025-2026",
+      "intro": "Estadísticas reales sobre el impacto de los quizzes digitales en los locales.",
+      "footfall": {
+        "title": "Afluencia y Estancia",
+        "traffic": "+20%-40%",
+        "trafficDesc": "Incremento medio de tráfico observado en noches de entre semana.",
+        "dwell": "+100%",
+        "dwellDesc": "El tiempo de estancia se duplica, pasando de 60 a 120 minutos.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "Los participantes suelen convertirse en habituales de las noches de quiz."
+      },
+      "consumption": {
+        "title": "Consumo (F&B)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "Incremento medio en ventas totales. Casos de éxito logran triplicar la facturación.",
+        "drinks": "+15-25%",
+        "drinksDesc": "La dinámica por rondas incentiva a los grupos a pedir nuevas bebidas.",
+        "avgCheck": "40-45 €",
+        "avgCheckDesc": "Ticket medio por mesa/grupo estimado para 2025."
+      }
+    },
+    "badge": "Para Dueños de Locales",
+    "dataBadge": "Dato Verificado — Industria 2025-2026",
+    "featuresTitle": "Todo lo que necesitas.",
+    "featuresHighlight": "Nada más.",
+    "viewPlansBtn": "Ver Planes",
+    "startFree": "Empieza Gratis",
+    "navPlans": "Planes",
+    "stats": {
+      "footfall": "Afluencia",
+      "dwellTime": "Estancia",
+      "revenue": "Ingresos",
+      "loyalty": "Fidelización"
+    },
+    "footfallLabels": {
+      "traffic": "Incremento de Afluencia",
+      "dwell": "Tiempo de Estancia",
+      "loyalty": "Fidelización de Clientes"
+    },
+    "consumptionLabels": {
+      "total": "Ventas Totales",
+      "drinks": "Venta de Bebidas",
+      "avgCheck": "Ticket Medio / Mesa"
+    },
+    "cta2": {
+      "headline": "¿Listo para",
+      "headlineHighlight": "Empezar?",
+      "desc": "Únete a cientos de locales que ya están transformando sus noches con ZiQu.",
+      "startFree": "Empieza Gratuitamente",
+      "viewPlans": "Ver Planes",
+      "guarantee1": "Configuración en 5 min",
+      "guarantee2": "Sin hardware",
+      "guarantee3": "Cancela cuando quieras"
+    },
+    "calculatorCTA": {
+      "title": "¿Listo para ver los números?",
+      "desc": "Calcula al instante cuánto puede crecer tu negocio con ZiQu. Sin compromiso, solo datos reales.",
+      "btn": "Calcular Beneficios"
+    }
+  },
+  "Calculator": {
+    "badge": "Calculadora de Ingresos",
+    "title": "Calcula tus\nIngresos Extra.",
+    "intro": "Introduce los datos de tu local y descubre cuántos ingresos adicionales puedes generar con las noches de quiz ZiQu. Estimación basada en datos del sector 2025-2026.",
+    "countryLabel": "🌍 País",
+    "beerLabel": "Cerveza",
+    "dinnerLabel": "Cena",
+    "tablesLabel": "🪑 Mesas activas",
+    "tablesSuffix": "mesas",
+    "playersLabel": "👥 Personas por mesa",
+    "playersSuffix": "personas",
+    "nightsLabel": "📅 Noches de quiz al mes",
+    "nightsSuffix": "noches",
+    "dinnerToggleLabel": "🍽️ Incluir cena",
+    "dinnerToggleDesc": "+20% de clientes piden comida durante el quiz",
+    "sourceNote": "Estimaciones basadas en datos del sector 2025-2026. Los resultados reales pueden variar según la ubicación, el formato y el marketing local.",
+    "mainResultLabel": "Ingresos Extra Mensuales Estimados",
+    "perNightLabel": "noche",
+    "perYearLabel": "año",
+    "extraClientsLabel": "Clientes Extra / noche",
+    "extraClientsSub": "total (+30%)",
+    "extraDrinksLabel": "Bebidas Extra / noche",
+    "drinkRevenueLabel": "Ingresos Bebidas / noche",
+    "drinkRevenueSub": "de consumo extra",
+    "foodUpsellLabel": "Upsell Comida / noche",
+    "foodUpsellSub": "+20% clientes a cenar",
+    "foodDisabled": "desactivado",
+    "annualTitle": "Proyección Anual",
+    "annualDrink": "Ingresos Bebidas",
+    "annualFood": "Upsell Comida",
+    "annualTotal": "Total Año",
+    "cta": "Empieza a ganar con ZiQu",
+    "navBack": "Por qué ZiQu",
+    "navStart": "Empieza Gratis",
+    "chartTitle": "Ingresos anuales estimados de tu local",
+    "chartWith": "Con ZiQu",
+    "chartWithout": "Sin Noches de Quiz",
+    "hasAgencyToggle": "🎭 ¿Ya ofreces noches de quiz?",
+    "hasAgencyDesc": "Usando una agencia externa o animador",
+    "agencyCostLabel": "💸 Coste de agencia por noche",
+    "agencyCostSuffix": "/ noche",
+    "chartAgency": "Con Agencia Externa",
+    "chartZiquNet": "Con ZiQu",
+    "explanationTitle": "Reduce costes, maximiza la participación.",
+    "explanationText": "Las agencias de quiz tradicionales pueden costar entre 50 y 350 {currency} por noche. ZiQu elimina estos gastos permitiendo que tu propio personal dirija el juego, ofreciendo al mismo tiempo una experiencia mucho más inmersiva.\n\nCon una interfaz tipo videojuego, bandas sonoras y avatares personalizados, el público estará cautivado: los jugadores celebrarán al ver su avatar festejar en pantalla, o reirán cuando se enfade por un error. Un nivel de interactividad que ninguna agencia te puede ofrecer.",
+    "occupancyLabel": "📊 Ocupación Media (Noches Flojas)",
+    "occupancySuffix": "% de capacidad",
+    "agencySavings": "¡Ahorra {amount}/mes en costos de agencia con ZiQu!",
+    "basicPlanNote": "* Datos calculados en el plan Basic",
+    "trendTitle": "Tendencia de Ingresos Acumulados",
+    "paramsTitle": "Parámetros del Local",
+    "eventsTitle": "Eventos / Mes",
+    "optionsTitle": "Opciones",
+    "calcResultMonth": "Ingreso Extra Estimado (Mensual)",
+    "grossPerNights": "Bruto, por {nights} noches",
+    "ziquCostExcluded": "Costo de ZiQu excluido del total",
+    "whyZiquWins": "¿Por qué ZiQu arrasa con las agencias externas?",
+    "explanationTextDynamic": "Los servicios de quiz normales con un presentador externo y pulsadores alquilados piden de media entre {minCost} y {maxCost} {sym} por noche. ZiQu elimina estos costos de raíz ofreciendo una experiencia inmensamente más atractiva: ¡tu propio personal puede presentar desde la barra, encendiendo el entusiasmo de tus verdaderos clientes! Las animaciones, los avatares en pantalla, los memes reactivos y la banda sonora de videojuego retienen a las personas mucho más tiempo que un viejo quiz de texto, traduciéndose en tickets medios asombrosos.",
+    "sourceNoteMath": "* Las estimaciones son proyecciones matemáticas y pueden variar según el listado específico."
   }
 }

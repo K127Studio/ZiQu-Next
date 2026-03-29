@@ -8,7 +8,7 @@ import { NextIntlClientProvider } from 'next-intl';
 export function Providers({ children, locale, messages }: { children: React.ReactNode; locale: string, messages: any }) {
     return (
         <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                 <SessionProvider>{children}</SessionProvider>
             </ThemeProvider>
         </NextIntlClientProvider>

@@ -19,12 +19,14 @@ export function QuizLimitModal({ isOpen, onClose, currentCount, maxCount }: Quiz
 
     if (!isOpen) return null;
 
+    const isNoPlan = maxCount === 0;
+
     return (
         <BaseModal
             isOpen={isOpen}
             onClose={onClose}
-            title={t('title')}
-            subtitle={t('subtitle')}
+            title={isNoPlan ? t('noPlanTitle') : t('title')}
+            subtitle={isNoPlan ? t('noPlanSubtitle') : t('subtitle')}
             maxWidth="max-w-md"
         >
             <div className="flex flex-col items-center text-center space-y-6 py-4">
@@ -33,7 +35,7 @@ export function QuizLimitModal({ isOpen, onClose, currentCount, maxCount }: Quiz
                 </div>
                 
                 <p className="text-custom-dark/70 dark:text-custom-cream/70 font-medium leading-relaxed">
-                    {t('message', { count: currentCount, max: maxCount })}
+                    {isNoPlan ? t('noPlanMessage') : t('message', { count: currentCount, max: maxCount })}
                 </p>
 
                 <div className="flex flex-col w-full gap-3 mt-4">
@@ -42,7 +44,7 @@ export function QuizLimitModal({ isOpen, onClose, currentCount, maxCount }: Quiz
                         className="w-full bg-custom-purple text-white px-8 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
                     >
                         <ArrowUpCircle size={20} />
-                        {t('upgradeBtn')}
+                        {isNoPlan ? t('firstPlanBtn') : t('upgradeBtn')}
                     </button>
                     <button
                         onClick={onClose}

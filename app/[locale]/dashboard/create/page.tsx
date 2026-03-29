@@ -22,10 +22,12 @@ export default function CreateQuizPage() {
             .then(res => res.json())
             .then(data => {
                 if (data) {
+                    const activePlan = data.subscriptionPlans?.[0];
                     const current = data._count?.quizzes || 0;
-                    const max = data.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1;
+                    const max = activePlan?.subscription?.maxQuizzes ?? 0;
                     setQuota({ current, max });
-                    if (max !== null && current >= max) {
+                    
+                    if (!activePlan || (max !== null && current >= max)) {
                         setIsLimitReached(true);
                     }
                 }

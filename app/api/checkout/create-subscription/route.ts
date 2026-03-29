@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
+import { getCurrencyForHost } from "@/lib/currencies";
 
 export async function POST(req: Request) {
     try {
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { priceId } = body;
+        const { priceId, locale } = body;
 
         if (!priceId) {
             return NextResponse.json({ error: "Price ID is required" }, { status: 400 });
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
         if (!hostProfile) {
             return NextResponse.json({ error: "Host profile not found" }, { status: 404 });
         }
+
+        const currency = getCurrencyForHost(hostProfile.country, locale || "en");
 
         // 2. Get or create Stripe Customer
         let customerId;
@@ -60,6 +63,7 @@ export async function POST(req: Request) {
         const subscription = await stripe.subscriptions.create({
             customer: customerId,
             items: [{ price: priceId }],
+            currency: currency,
             payment_behavior: 'default_incomplete',
             payment_settings: { save_default_payment_method: 'on_subscription' },
             expand: ['latest_invoice.payment_intent'],

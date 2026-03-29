@@ -11,11 +11,12 @@
 
  ------------integrate statistics in the dashoboards for hosts and superdamin
 
+--------------host gameplay page, fix alignemnts 
  
 [TODO]
 -verfify that when host lauches quiz lastsession, quizplayed and total players infos are updated
 
--verify currencies bugs (50% done)
+-verify currencies bugs (75% done)
 
 -verify unassined plans fallbacks
 
@@ -29,7 +30,6 @@
 
 -implement basic - premium - ultimate features in the quiz creation form 
 
--host gameplay page, fix alignemnts 
 
 -consider superadmin stripe pk and sk credentials save/edit in admin dashboard
 check all the chekout logic

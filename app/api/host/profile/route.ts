@@ -54,15 +54,13 @@ export async function PATCH(req: Request) {
     const bannerFile = formData.get("banner") as File | null;
     const phone = formData.get("phone") as string | null;
     const name = formData.get("name") as string | null;
-    const country = formData.get("country") as string | null;
     const city = formData.get("city") as string | null;
     const zipCode = formData.get("zipCode") as string | null;
     const street = formData.get("street") as string | null;
     const deleteBanner = formData.get("deleteBanner") === "true";
     const deleteLogo = formData.get("deleteLogo") === "true";
 
-    // Validation
-    if (name === "" || country === "" || city === "" || zipCode === "" || street === "") {
+    if (name === "" || city === "" || zipCode === "" || street === "") {
         return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
@@ -75,7 +73,6 @@ export async function PATCH(req: Request) {
 
     const updateData: any = {};
     if (phone !== null) updateData.phone = phone;
-    if (country !== null) updateData.country = country;
     if (city !== null) updateData.city = city;
     if (zipCode !== null) updateData.zipCode = zipCode;
     if (street !== null) updateData.street = street;

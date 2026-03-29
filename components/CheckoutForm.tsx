@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { 
     CreditCard, 
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/navigation';
+import { getCurrencySymbol } from '@/lib/currencies';
 
 interface UserProfile {
     name: string;
@@ -42,6 +43,7 @@ interface CheckoutFormProps {
 
 export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     const t = useTranslations('Checkout');
+    const locale = useLocale();
     const router = useRouter();
     const stripe = useStripe();
     const elements = useElements();
@@ -95,6 +97,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                 body: JSON.stringify({
                     priceId: plan.id,
                     coupon: coupon,
+                    locale: locale,
                 }),
             });
 
@@ -182,6 +185,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                     <div className="p-6 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10">
                         <CardElement 
                             options={{
+                                hidePostalCode: true,
                                 style: {
                                     base: {
                                         fontSize: '16px',
@@ -217,7 +221,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                                         Billed {plan.interval}
                                     </p>
                                 </div>
-                                <p className="font-black text-custom-dark dark:text-white">€{plan.amount.toFixed(2)}</p>
+                                <p className="font-black text-custom-dark dark:text-white">{getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}</p>
                             </div>
 
                             <div className="pt-4 border-t border-slate-100 dark:border-white/10 space-y-4">
@@ -239,7 +243,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
 
                                 <div className="flex justify-between items-center pt-4">
                                     <span className="text-sm font-bold text-custom-dark/60 dark:text-custom-cream/60 uppercase tracking-widest">{t('total')}</span>
-                                    <span className="text-3xl font-black text-custom-dark dark:text-white">€{plan.amount.toFixed(2)}</span>
+                                    <span className="text-3xl font-black text-custom-dark dark:text-white">{getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}</span>
                                 </div>
                             </div>
                         </div>

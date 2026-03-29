@@ -17,6 +17,8 @@ import StatsCharts from "@/components/StatsCharts";
 
 import { getTranslations } from "next-intl/server";
 import { DollarSign, Clock, Users as UsersIcon, TrendingUp } from 'lucide-react';
+import { getCurrencyFromLocale, getCurrencySymbol } from "@/lib/currencies";
+import countryPricesData from "@/lib/country_prices.json";
 
 export const dynamic = "force-dynamic";
 
@@ -30,12 +32,20 @@ export const dynamic = "force-dynamic";
  * @returns {Object} Un oggetto contenente il breakdown del guadagno.
  */
 function getExtraRevenue(
+  countryCode: string | null | undefined,
   totalPlayers: number, 
   sessions: number, 
-  avgTicket = 18, 
   attractionRate = 0.30, 
   upsellRate = 0.25
 ) {
+  let avgTicket = 18; // Default fallback
+  if (countryCode) {
+    const code = countryCode.toLowerCase();
+    const countryData = (countryPricesData as any)[code];
+    if (countryData) {
+      avgTicket = countryData.beer_price + countryData.dinner_price;
+    }
+  }
   // 1. NUOVI RICAVI
   const newCustomers = totalPlayers * attractionRate;
   const newCustomerRevenue = newCustomers * avgTicket;
@@ -224,11 +234,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     <StatCard icon={Users} label={t('superuser.hosts')} value={totalHosts.toString()} color="indigo" />
                     <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value={totalQuizzes.toString()} color="pink" />
                     <StatCard icon={Trophy} label={t('superuser.activePlans')} value={activeSubscribers.toString()} color="emerald" />
-                    <StatCard icon={Palette} label={t('superuser.revenue')} value={`$${totalRevenue.toLocaleString()}`} color="indigo" />
+                    <StatCard icon={Palette} label={t('superuser.revenue')} value={`${getCurrencySymbol('usd')}${totalRevenue.toLocaleString()}`} color="indigo" />
                 </div>
 
                 <div className="space-y-6">
@@ -329,7 +339,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 </div>
 
                 {/* Quick Actions / Info */}
-                <div className="flex flex-col h-full space-y-6">
+                <Link href="/plans" className="flex flex-col h-full space-y-6">
                     <div className="bg-custom-purple/10 dark:bg-custom-purple/20 border border-custom-purple/10 dark:border-custom-purple/30 p-8 rounded-4xl transition-colors flex-1 flex flex-col justify-center">
                         <h3 className="text-custom-purple dark:text-custom-cyan font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2 transition-colors">
                             {t('subscription')} <ExternalLink size={14} />
@@ -367,7 +377,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             </Link>
                         )}
                     </div>
-                </div>
+                </Link>
             </div>
 
             {/* Extra Revenue Statistics Section */}
@@ -392,7 +402,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 // For simplicity, sessions played = maxSessions - sessionsLeft
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
-                                const revData = getExtraRevenue(players, sessionsPlayed);
+                                const revData = getExtraRevenue(hostProfile.country, players, sessionsPlayed);
                                 
                                 // Determine text based on typical pricing structure hints
                                 // This assumes monthly as default, unless duration specifies otherwise
@@ -429,28 +439,31 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
-                                const revData = getExtraRevenue(players, sessionsPlayed);
+                                const revData = getExtraRevenue(hostProfile.country, players, sessionsPlayed);
+                                
+                                const currency = getCurrencyFromLocale(locale);
+                                const symbol = getCurrencySymbol(currency);
                                 
                                 return (
                                     <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-2 gap-6">
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
                                             <DollarSign className="text-amber-400 mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                ${revData.totalExtraRevenue}
+                                                {symbol}{revData.totalExtraRevenue}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.totalExtraRevenue') || 'Total Extra Revenues'}</p>
                                         </div>
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
                                             <UsersIcon className="text-custom-cyan mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                ${revData.newCustomerRevenue}
+                                                {symbol}{revData.newCustomerRevenue}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.newCustomers')}</p>
                                         </div>
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
                                             <TrendingUp className="text-custom-pink mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                ${revData.upsellExistingRevenue}
+                                                {symbol}{revData.upsellExistingRevenue}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.upselling')}</p>
                                         </div>
@@ -498,7 +511,7 @@ function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, lab
                     {label}
                 </p>
                 <p className={cn(
-                    "text-3xl font-black tracking-tight transition-colors",
+                    "text-2xl font-black tracking-tight transition-colors",
                     isGlass ? "text-white" : "text-slate-900 dark:text-white"
                 )}>
                     {value}

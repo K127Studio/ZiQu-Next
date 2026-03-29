@@ -24,9 +24,6 @@ export function PlayerList({ players, className }: PlayerListProps) {
                             alt={player.name}
                             className="w-full h-full object-cover"
                         />
-                        <div className="absolute bottom-0 right-0 left-0 bg-custom-dark/60 text-white text-[10px] py-0.5 text-center font-bold">
-                            {player.score} {tCommon('points')}
-                        </div>
                     </div>
                     <span className="font-bold text-lg text-white drop-shadow-md truncate max-w-full">
                         {player.name}

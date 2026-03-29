@@ -127,7 +127,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
 
         // Validate
         let isFormValid = true;
-        const requiredFields = ['name', 'email', 'country', 'city', 'zipCode', 'street'];
+        const requiredFields = ['name', 'email', 'city', 'zipCode', 'street'];
         const newErrors: Record<string, string> = {};
 
         requiredFields.forEach(field => {
@@ -345,19 +345,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
 
                 {/* Address Fields */}
                 <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-custom-dark/5 dark:border-custom-cream/5">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('country')}</label>
-                        <select
-                            name="country"
-                            value={formData.country}
-                            onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                            onBlur={handleBlur}
-                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white outline-none"
-                        >
-                            <option value="">{t('selectCountry')}</option>
-                            {countryList.map(c => <option key={c.code} value={c.code}>{c.emoji} {c.name}</option>)}
-                        </select>
-                    </div>
+
                     <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('city')}</label>
                         <input
