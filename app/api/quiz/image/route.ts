@@ -17,7 +17,7 @@ export async function GET(req: Request) {
           return new NextResponse("Image not found", { status: 404 });
         }
 
-        return new NextResponse(question.image, {
+        return new NextResponse(Buffer.from(question.image as Uint8Array), {
           headers: {
             "Content-Type": "image/jpeg",
             "Cache-Control": "public, max-age=31536000, immutable"
