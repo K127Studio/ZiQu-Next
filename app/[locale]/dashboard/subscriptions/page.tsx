@@ -61,7 +61,7 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                 </div>
                 <Link
                     href={`/${locale}/dashboard/subscriptions/create`}
-                    className="bg-custom-purple text-white px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
+                    className="bg-custom-purple text-white px-6 py-3 rounded-lg font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
                 >
                     <Plus size={16} /> {t('createPlan')}
                 </Link>
@@ -71,7 +71,7 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                 {plansWithPrices.map((plan) => {
                     const hasStripe = plan.stripePrices.length > 0;
                     return (
-                        <div key={plan.id} className="bg-white dark:bg-custom-dark p-4 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-all hover:shadow-xl hover:shadow-custom-purple/10 flex flex-col gap-6">
+                        <div key={plan.id} className="bg-white dark:bg-custom-dark p-4 rounded-2xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-all hover:shadow-xl hover:shadow-custom-purple/10 flex flex-col gap-6">
                             <div className="flex justify-between items-start">
                                 <div>
                                     <h3 className="text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-white mb-2">{plan.name}</h3>

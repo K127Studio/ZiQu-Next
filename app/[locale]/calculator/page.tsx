@@ -305,7 +305,7 @@ export default function CalculatorPage() {
                                             />
                                         </div>
                                         
-                                        <div className="mt-6 p-2 rounded-lg bg-gradient-to-br from-emerald-500/20 to-emerald-400/5 border border-emerald-500/30">
+                                        <div className="mt-6 p-2 rounded-lg bg-linear-to-br from-emerald-500/20 to-emerald-400/5 border border-emerald-500/30">
                                             <div className="text-emerald-600 dark:text-emerald-400 text-sm font-black text-center mb-1">
                                                 {t('agencySavings', { amount: `${sym}${Math.max(0, (agencyCost * nightsPerMonth) - (prices.currency === 'JPY' ? 2500 : (prices.currency === 'KRW' ? 25000 : 16.99))).toLocaleString()}` })}
                                             </div>
@@ -325,7 +325,7 @@ export default function CalculatorPage() {
                     
                         {/* HERO STATS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="relative group overflow-hidden bg-gradient-to-br from-custom-purple to-indigo-600 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-custom-purple/30">
+                            <div className="relative group overflow-hidden bg-linear-to-br from-custom-purple to-indigo-600 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-custom-purple/30">
                                 <div className="absolute top-0 right-0 p-8 opacity-10">
                                     <TrendingUp size={120} />
                                 </div>
@@ -377,7 +377,7 @@ export default function CalculatorPage() {
                                     color="text-emerald-500" 
                                 />
                             ) : (
-                                <div className="bg-custom-dark/5 dark:bg-custom-cream/5 rounded-[2rem] p-6 border border-transparent flex flex-col items-center justify-center text-center opacity-50">
+                                <div className="bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl p-6 border border-transparent flex flex-col items-center justify-center text-center opacity-50">
                                     <Utensils className="text-custom-dark/20 dark:text-custom-cream/20 mb-3" size={24} />
                                     <div className="text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">
                                         {t('foodDisabled')}
@@ -387,8 +387,8 @@ export default function CalculatorPage() {
                         </div>
 
                         {/* EXPLANATION BLOCK */}
-                        <div className="bg-custom-pink/10 dark:bg-custom-purple/5 border border-custom-purple/20 rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden group">
-                            <div className="absolute -right-10 -bottom-10 opacity-5 scale-150 rotate-12 transition-transform duration-500 group-hover:scale-[1.7] group-hover:rotate-[20deg] pointer-events-none">
+                        <div className="bg-custom-pink/10 dark:bg-custom-purple/5 border border-custom-purple/20 rounded-2xl p-8 md:p-10 relative overflow-hidden group">
+                            <div className="absolute -right-10 -bottom-10 opacity-5 scale-150 rotate-12 transition-transform duration-500 group-hover:scale-[1.7] group-hover:rotate-20 pointer-events-none">
                                 <Gamepad2 size={250} />
                             </div>
                             <h3 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tighter mb-4 relative z-10">

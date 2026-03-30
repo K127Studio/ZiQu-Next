@@ -12,7 +12,8 @@ import {
     CheckCircle2, 
     AlertCircle,
     Tag,
-    ArrowRight
+    ArrowRight,
+    X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/navigation';
@@ -43,6 +44,7 @@ interface CheckoutFormProps {
 
 export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     const t = useTranslations('Checkout');
+    const tPromo = useTranslations('Promotions.checkout');
     const locale = useLocale();
     const router = useRouter();
     const stripe = useStripe();
@@ -50,6 +52,9 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     
     const [profile, setProfile] = useState<UserProfile>(initialProfile);
     const [coupon, setCoupon] = useState('');
+    const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
+    const [appliedPromo, setAppliedPromo] = useState<{ id: string, percentOff: number, name: string } | null>(null);
+    const [couponError, setCouponError] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isProfileEditing, setIsProfileEditing] = useState(false);
@@ -79,6 +84,40 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
         }
     };
 
+    const handleVerifyCoupon = async () => {
+        if (!coupon) return;
+        setIsVerifyingCoupon(true);
+        setCouponError(null);
+        try {
+            const res = await fetch('/api/checkout/verify-promo-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: coupon }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                // Check if the error is a translation key
+                throw new Error(data.error || 'invalidCoupon');
+            }
+            setAppliedPromo({
+                id: data.stripePromotionCodeId,
+                percentOff: data.percentOff,
+                name: data.name
+            });
+        } catch (err: any) {
+            setCouponError(err.message);
+            setAppliedPromo(null);
+        } finally {
+            setIsVerifyingCoupon(false);
+        }
+    };
+
+    const handleRemoveCoupon = () => {
+        setAppliedPromo(null);
+        setCoupon('');
+        setCouponError(null);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!stripe || !elements) return;
@@ -96,7 +135,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     priceId: plan.id,
-                    coupon: coupon,
+                    promoCodeId: appliedPromo?.id || null,
                     locale: locale,
                 }),
             });
@@ -225,25 +264,79 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             </div>
 
                             <div className="pt-4 border-t border-slate-100 dark:border-white/10 space-y-4">
-                                <div className="relative">
-                                    <input 
-                                        type="text"
-                                        placeholder={t('discountCode')}
-                                        value={coupon}
-                                        onChange={(e) => setCoupon(e.target.value.toUpperCase())}
-                                        className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-custom-purple transition-all pr-12"
-                                    />
-                                    <button 
-                                        type="button"
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-custom-purple hover:text-custom-cyan transition-colors"
-                                    >
-                                        <Tag size={16} />
-                                    </button>
-                                </div>
+                                {!appliedPromo ? (
+                                    <div className="space-y-2">
+                                        <div className="relative">
+                                            <input 
+                                                type="text"
+                                                placeholder={t('discountCode')}
+                                                value={coupon}
+                                                onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+                                                className={cn(
+                                                    "w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest outline-none focus:ring-2 transition-all pr-24",
+                                                    couponError ? "ring-2 ring-red-500/50 border-red-500/20" : "focus:ring-custom-purple"
+                                                )}
+                                            />
+                                            <button 
+                                                type="button"
+                                                disabled={!coupon || isVerifyingCoupon}
+                                                onClick={handleVerifyCoupon}
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 bg-custom-purple text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-custom-cyan transition-all disabled:opacity-50 disabled:grayscale"
+                                            >
+                                                {isVerifyingCoupon ? <Loader2 size={12} className="animate-spin" /> : tPromo('verifyBtn')}
+                                            </button>
+                                        </div>
+                                        {couponError && (
+                                            <p className="text-[10px] font-bold text-red-500 uppercase tracking-wider ml-1 italic">
+                                                {tPromo(couponError)}
+                                            </p>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-4 flex items-center justify-between group animate-in zoom-in-95 duration-300">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                                <Tag size={14} className="text-emerald-500" />
+                                            </div>
+                                            <div>
+                                                <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest leading-none mb-1">{tPromo('discountApplied')}</p>
+                                                <p className="text-xs font-bold text-custom-dark/60 dark:text-custom-cream/60 uppercase">{appliedPromo.name}</p>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            type="button" 
+                                            onClick={handleRemoveCoupon}
+                                            className="p-2 hover:bg-red-500/10 text-red-500 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    </div>
+                                )}
 
-                                <div className="flex justify-between items-center pt-4">
-                                    <span className="text-sm font-bold text-custom-dark/60 dark:text-custom-cream/60 uppercase tracking-widest">{t('total')}</span>
-                                    <span className="text-3xl font-black text-custom-dark dark:text-white">{getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}</span>
+                                <div className="space-y-4 pt-2">
+                                    {appliedPromo && (
+                                        <div className="flex justify-between items-center text-xs font-bold">
+                                            <span className="text-emerald-500 uppercase tracking-widest">{tPromo('discountRow', { percent: appliedPromo.percentOff })}</span>
+                                            <span className="text-emerald-500">
+                                                -{getCurrencySymbol(plan.currency)}{(plan.amount * (appliedPromo.percentOff / 100)).toFixed(2)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-white/10">
+                                        <span className="text-sm font-bold text-custom-dark/60 dark:text-custom-cream/60 uppercase tracking-widest">{t('total')}</span>
+                                        <div className="flex flex-col items-end">
+                                            {appliedPromo && (
+                                                <span className="text-xs text-custom-dark/30 dark:text-custom-cream/30 line-through font-bold">
+                                                    {getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}
+                                                </span>
+                                            )}
+                                            <span className="text-3xl font-black text-custom-dark dark:text-white">
+                                                {getCurrencySymbol(plan.currency)}
+                                                {(plan.amount * (1 - (appliedPromo?.percentOff || 0) / 100)).toFixed(2)}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -276,8 +369,8 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                         </button>
                     </div>
 
-                    <div className="p-6 text-center">
-                        <p className="text-[10px] font-bold text-custom-dark/30 dark:text-custom-cream/30 uppercase tracking-[0.2em] leading-relaxed">
+                    <div className="p-6 pb-0 text-center">
+                        <p className="text-xs font-bold text-custom-dark/30 dark:text-custom-cream/30 uppercase tracking-[0.2em] leading-relaxed">
                             {t('terms')}
                         </p>
                     </div>

@@ -10,6 +10,17 @@ export const localeCurrencyMap: Record<string, string> = {
 };
 
 /**
+ * Static conversion rates (Base: 1 USD)
+ */
+export const EXCHANGE_RATES: Record<string, number> = {
+    usd: 1,
+    eur: 0.95,
+    jpy: 153.0,
+    cny: 7.25,
+    krw: 1385.0
+};
+
+/**
  * Ritorna la valuta associata a un locale. 
  * Se il locale non è mappato, ritorna la valuta di default (USD).
  */
@@ -53,4 +64,26 @@ export function getCurrencySymbol(currency: string): string {
         default:
             return "$";
     }
+}
+
+/**
+ * Converte un importo da una valuta all'altra usando i tassi statici.
+ */
+export function convertAmount(amount: number, fromCurrency: string, toCurrency: string): number {
+    const from = fromCurrency.toLowerCase();
+    const to = toCurrency.toLowerCase();
+
+    if (from === to) return amount;
+
+    const rateFrom = EXCHANGE_RATES[from];
+    const rateTo = EXCHANGE_RATES[to];
+
+    if (!rateFrom || !rateTo) {
+        console.warn(`[CurrencyConversion] Rate not found for ${from} or ${to}. Returning original amount.`);
+        return amount;
+    }
+
+    // Passiamo prima per il dollaro (base 1) e poi convertiamo nella valuta target
+    const amountInUsd = amount / rateFrom;
+    return amountInUsd * rateTo;
 }

@@ -186,3 +186,59 @@ enum ScoringType {
   SEMI
   PENALTY
 }
+
+enum PromoterType {
+  INTERNAL
+  INFLUENCER
+  SALES_AGENT
+  PARTNER
+  EMPLOYEE
+  VIP_CUSTOMER
+}
+
+enum DiscountDuration {
+  ONCE
+  FOREVER
+  REPEATING
+}
+
+model Promoter {
+  id             String       @id @default(cuid())
+  name           String
+  type           PromoterType
+  email          String?
+  commissionRate Float?       @default(0)
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  promoCodes     PromoCode[]
+}
+
+model DiscountRule {
+  id               String           @id @default(cuid())
+  stripeCouponId   String           @unique
+  name             String
+  percentOff       Float
+  duration         DiscountDuration
+  durationInMonths Int?
+  active           Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  promoCodes       PromoCode[]
+}
+
+model PromoCode {
+  id                    String       @id @default(cuid())
+  stripePromotionCodeId String       @unique
+  code                  String       @unique
+  promoterId            String
+  discountRuleId        String
+  expiresAt             DateTime?
+  maxRedemptions        Int?
+  firstTimeTransaction  Boolean      @default(false)
+  active                Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  promoter              Promoter     @relation(fields: [promoterId], references: [id], onDelete: Cascade)
+  discountRule          DiscountRule @relation(fields: [discountRuleId], references: [id], onDelete: Cascade)
+}

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { priceId, locale } = body;
+        const { priceId, locale, promoCodeId } = body;
 
         if (!priceId) {
             return NextResponse.json({ error: "Price ID is required" }, { status: 400 });
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
         // 2. Get or create Stripe Customer
         let customerId;
-        const lastPlan = await (prisma.subscriptionPlan as any).findFirst({
+        const lastPlan = await (prisma as any).subscriptionPlan.findFirst({
             where: { hostId: hostProfile.id },
             orderBy: { createdAt: 'desc' }
         });
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
         }
 
         // 3. Create Subscription in Stripe
-        const subscription = await stripe.subscriptions.create({
+        const subscriptionOptions: any = {
             customer: customerId,
             items: [{ price: priceId }],
             currency: currency,
@@ -71,7 +71,13 @@ export async function POST(req: Request) {
                 userId: (session.user as any).id,
                 hostId: hostProfile.id,
             }
-        });
+        };
+
+        if (promoCodeId) {
+            subscriptionOptions.promotion_code = promoCodeId;
+        }
+
+        const subscription = await stripe.subscriptions.create(subscriptionOptions);
 
         const invoice = subscription.latest_invoice as any;
         const paymentIntent = invoice.payment_intent;
@@ -82,11 +88,28 @@ export async function POST(req: Request) {
 
         // 4. Create PENDING plan in DB
         // Fetch subscription details to know max sessions etc.
-        const subDetails = await prisma.subscription.findUnique({
-            where: { id: (await prisma.subscription.findFirst({ where: { OR: [{ stripePriceIdMonthly: priceId }, { stripePriceIdSemestral: priceId }, { stripePriceIdAnnual: priceId }] } }))?.id }
+        const subDetails = await (prisma as any).subscription.findUnique({
+            where: { id: (await (prisma as any).subscription.findFirst({ where: { OR: [{ stripePriceIdMonthly: priceId }, { stripePriceIdSemestral: priceId }, { stripePriceIdAnnual: priceId }] } }))?.id }
         });
 
         if (!subDetails) throw new Error("Subscription template not found");
+
+        // CLEANUP: Delete any existing PENDING plans for this host from previous failed attempts
+        await (prisma as any).subscriptionPlan.deleteMany({
+            where: {
+                hostId: hostProfile.id,
+                status: "PENDING"
+            }
+        });
+
+        // Fetch code string for DB record if promoCodeId was used
+        let usedPromoCode = null;
+        if (promoCodeId) {
+            const pc = await (prisma as any).promoCode.findUnique({
+                where: { stripePromotionCodeId: promoCodeId }
+            });
+            usedPromoCode = pc?.code;
+        }
 
         await (prisma.subscriptionPlan as any).create({
             data: {
@@ -101,6 +124,7 @@ export async function POST(req: Request) {
                 sessionsLeft: subDetails.maxSessionsPerMonth || 0,
                 currency: paymentIntent.currency.toUpperCase(),
                 paidAmount: paymentIntent.amount / 100,
+                discountCode: usedPromoCode,
             }
         });
 

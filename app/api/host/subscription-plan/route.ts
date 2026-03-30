@@ -72,35 +72,35 @@ export async function POST(req: NextRequest) {
         const isFreePlan = subDetails?.name.toLowerCase() === 'free';
         const defaultSessions = isFreePlan ? 99 : (subDetails?.maxSessionsPerMonth || 0);
 
-        const planData = {
+        const planData: any = {
             subscriptionId,
             startDate: startDate ? new Date(startDate) : new Date(),
             endDate: endDate ? new Date(endDate) : new Date(new Date().setFullYear(new Date().getFullYear() + 1)),
             duration,
-            transactionId,
             invoiceSent,
-            paidAmount,
-            discountCode,
-            stripeSubscriptionId,
-            stripeCustomerId,
-            stripeCheckoutSessionId,
-            currency,
             status,
             sessionsLeft: sessionsLeft !== undefined ? sessionsLeft : defaultSessions
         };
 
         if (planId) {
-            // Update existing plan
+            // Update existing plan - strictly exclude immutable fields
             await (prisma as any).subscriptionPlan.update({
                 where: { id: planId },
                 data: planData
             });
         } else {
-            // Create new plan
+            // Create new plan - allow setting all fields for initial record
             await (prisma as any).subscriptionPlan.create({
                 data: {
                     hostId,
-                    ...planData
+                    ...planData,
+                    paidAmount,
+                    currency,
+                    discountCode,
+                    transactionId,
+                    stripeSubscriptionId,
+                    stripeCustomerId,
+                    stripeCheckoutSessionId
                 }
             });
         }

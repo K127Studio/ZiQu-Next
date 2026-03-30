@@ -73,25 +73,27 @@ export default async function CheckoutPage({
             {/* Header */}
             <header className="bg-white dark:bg-custom-dark border-b border-slate-100 dark:border-white/5 py-4 px-6 sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
-                    <Link 
+                    <Link
                         href={`/${locale}/plans`}
                         className="flex items-center gap-2 text-custom-dark/60 dark:text-custom-cream/60 hover:text-custom-purple transition-colors text-xs font-black uppercase tracking-widest group"
                     >
                         <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
                         {t('backToPlans')}
                     </Link>
-                    
-                    <div className="text-xl font-black italic tracking-tighter text-custom-dark dark:text-white">
-                        ZiQu <span className="text-custom-purple uppercase">{t('title')}</span>
-                    </div>
-                    
+
+                    <Link href="/" className="flex items-center gap-3 group">
+                        <span className="text-4xl font-black text-custom-pink font-view dark:text-custom-pink text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter transition-transform group-hover:scale-105 active:scale-95">
+                            ZiQu
+                        </span>
+                    </Link>
+
                     <div className="w-20" /> {/* Spacer */}
                 </div>
             </header>
 
             <main className="pb-20">
                 <StripeWrapper>
-                    <CheckoutForm 
+                    <CheckoutForm
                         initialProfile={initialProfile}
                         plan={plan}
                     />

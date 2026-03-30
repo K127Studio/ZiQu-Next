@@ -44,7 +44,7 @@ export async function POST(req: Request) {
         }
 
         // Password complexity validation
-        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<> \-_]).{8,}$/;
         if (!passwordRegex.test(password)) {
             return NextResponse.json(
                 { error: 'Password does not meet complexity requirements' },

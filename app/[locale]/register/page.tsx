@@ -58,7 +58,7 @@ export default function RegisterPage() {
             const phoneRegex = /^[0-9+\s\(\)\-]+$/;
             if (!phoneRegex.test(value)) errorMsg = t('invalidPhone');
         } else if (name === 'password') {
-            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<> \-_]).{8,}$/;
             if (!passwordRegex.test(value)) errorMsg = t('passwordTooWeak');
         } else if (name === 'confirmPassword' && value !== formData.password) {
             errorMsg = t('passwordsDoNotMatch');
@@ -137,7 +137,7 @@ export default function RegisterPage() {
         }
 
         if (formData.password) {
-            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<> \-_]).{8,}$/;
             if (!passwordRegex.test(formData.password)) {
                 newErrors.password = t('passwordTooWeak');
                 isFormValid = false;

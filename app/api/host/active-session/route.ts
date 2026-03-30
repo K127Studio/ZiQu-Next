@@ -85,8 +85,14 @@ export async function POST(req: Request) {
                     maxSessions = hostUser.hostProfile.subscription.maxSessionsPerMonth;
                 }
 
-                if (subId) {
-                    activePlan = await prisma.subscriptionPlan.create({
+                // IMPORTANT: Check for any PENDING plans before creating a default fallback
+                // If a user is in the middle of checkout, there will be a PENDING plan.
+                const pendingPlan = await (prisma as any).subscriptionPlan.findFirst({
+                    where: { hostId, status: 'PENDING' }
+                });
+
+                if (subId && !pendingPlan) {
+                    activePlan = await (prisma as any).subscriptionPlan.create({
                         data: {
                             hostId,
                             subscriptionId: subId,

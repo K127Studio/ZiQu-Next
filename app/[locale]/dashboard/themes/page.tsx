@@ -55,7 +55,7 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
                 </div>
                 <Link
                     href={`/${locale}/dashboard/themes/create`}
-                    className="bg-custom-purple text-white px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
+                    className="bg-custom-purple text-white px-6 py-3 rounded-lg font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
                 >
                     <Plus size={16} /> {t('createTheme')}
                 </Link>
@@ -63,7 +63,7 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {themes.map((theme) => (
-                    <div key={theme.id} className="relative bg-white dark:bg-custom-dark rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden group transition-all hover:shadow-xl hover:shadow-custom-purple/10">
+                    <div key={theme.id} className="relative bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden group transition-all hover:shadow-xl hover:shadow-custom-purple/10">
                         {/* Preview Area */}
                         <div 
                             className="h-32 w-full relative overflow-hidden"

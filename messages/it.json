@@ -261,6 +261,8 @@
     "hosts": "Host",
     "themes": "Temi",
     "subscriptions": "Abbonamenti",
+    "promoters": "Promoter",
+    "promotions": "Promozioni",
     "returnAdmin": "Torna ad Admin"
   },
   "QuizForm": {
@@ -661,5 +663,133 @@
     "whyZiquWins": "Perché ZiQu sbanca rispetto alle Agenzie?",
     "explanationTextDynamic": "I normali servizi quiz con animatore esterno e pulsantiere in affitto chiedono in media dai {minCost} ai {maxCost} {sym} a serata. ZiQu abbatte alla radice questi costi offrendo un'esperienza immensamente più coinvolgente: può essere il tuo stesso staff a condurre dal banco, infiammando l'entusiasmo della tua vera clientela! Le animazioni, gli avatar sullo schermo, i meme reattivi e la colonna sonora da videogioco trattengono le persone molto più a lungo di un vecchio quiz testuale, traducendosi in scontrini medi sbalorditivi.",
     "sourceNoteMath": "* Le stime sono proiezioni matematiche e possono variare in base al listino specifico."
+  },
+  "Promoters": {
+    "title": "Gestione Promoter",
+    "subtitle": "Gestisci i partner, influencer e agenti commerciali che promuovono ZiQu",
+    "createBtn": "Nuovo Promoter",
+    "searchPlaceholder": "Cerca per nome o email...",
+    "table": {
+      "name": "Nome",
+      "type": "Tipo",
+      "email": "Email",
+      "commission": "Commissione",
+      "status": "Stato",
+      "active": "Attivo",
+      "inactive": "Non Attivo",
+      "actions": "Azioni"
+    },
+    "types": {
+      "INTERNAL": "Interno",
+      "INFLUENCER": "Influencer",
+      "SALES_AGENT": "Agente di Vendita",
+      "PARTNER": "Partner Corporate",
+      "EMPLOYEE": "Dipendente",
+      "VIP_CUSTOMER": "Cliente VIP"
+    },
+    "noEmail": "Nessuna email fornita",
+    "subscriptionCount": "{count, plural, one {# SOTTOSCRIZIONE} other {# SOTTOSCRIZIONI}}",
+    "show": "Mostra",
+    "prev": "Indietro",
+    "next": "Avanti",
+    "showing": "Mostrati {from} - {to} di {total}",
+    "promoCodes": "Codici Promo",
+    "collaboratesSince": "Collabora con noi dal",
+    "amountOwed": "Compensi da corrispondere",
+    "noPromoCodes": "Nessun codice associato",
+    "form": {
+      "addTitle": "Aggiungi Promoter",
+      "editTitle": "Modifica Promoter",
+      "name": "Nome",
+      "email": "Email (Opzionale)",
+      "type": "Tipo del Promoter",
+      "commission": "Percentuale Commissione (%)",
+      "active": "Attivo",
+      "save": "Salva",
+      "saving": "Salvataggio..."
+    },
+    "messages": {
+      "saveSuccess": "Promoter salvato con successo!",
+      "deleteSuccess": "Promoter eliminato!",
+      "deleteConfirm": "Sei sicuro di voler eliminare questo promoter?",
+      "noPromoters": "Nessun promoter trovato.",
+      "promoterDetails": "Dettagli Promoter"
+    }
+  },
+  "Promotions": {
+    "title": "Gestione Promozioni",
+    "subtitle": "Crea e gestisci i codici sconto Stripe per i tuoi partner",
+    "backToList": "Torna all'elenco",
+    "createBtn": "Nuova Promozione",
+    "searchPlaceholder": "Cerca codice o promoter...",
+    "table": {
+      "code": "Codice",
+      "promoter": "Promoter",
+      "rule": "Regola (Coupon)",
+      "usage": "Utilizzo",
+      "expires": "Scadenza",
+      "status": "Stato",
+      "actions": "Azioni"
+    },
+    "form": {
+      "title": "Crea Promozione",
+      "titleEdit": "Modifica Promozione",
+      "step1Title": "1. Scegli Regola Sconto",
+      "step1Desc": "Seleziona la percentuale di sconto e la durata del coupon Stripe.",
+      "step2Title": "2. Seleziona Promoter",
+      "step2Desc": "Associa il codice a un influencer o agente commerciale.",
+      "step3Title": "3. Dettagli Codice",
+      "step3Desc": "Ultimi dettagli prima della creazione su Stripe e Database.",
+      "next": "Avanti",
+      "prev": "Indietro",
+      "finish": "Crea Codice",
+      "creating": "Creazione...",
+      "codeLabel": "Codice Promozionale (es. MARCO20)",
+      "codePlaceholder": "ES. SUMMER2025",
+      "expiresLabel": "Data di Scadenza (Opzionale)",
+      "maxRedemptions": "Limite Utilizzi (Opzionale)",
+      "maxRedemptionsPlaceholder": "Illimitato",
+      "firstTimeOnly": "Solo per nuovi clienti",
+      "firstTimeOnlyDesc": "Il codice funzionerà solo se il cliente non ha mai effettuato acquisti.",
+      "active": "Attivo"
+    },
+    "steps": {
+      "of": "di",
+      "step": "Passaggio"
+    },
+    "messages": {
+      "saveSuccess": "Codice promozionale salvato con successo!",
+      "createSuccess": "Codice promozionale creato con successo!",
+      "deleteConfirm": "Sei sicuro di voler disattivare questo codice?",
+      "noPromotions": "Nessuna promozione trovata."
+    },
+    "checkout": {
+      "verifyBtn": "Verifica",
+      "verifying": "Verifica...",
+      "discountApplied": "Sconto applicato!",
+      "invalidCoupon": "Codice non valido o scaduto.",
+      "firstTimeOnlyError": "Questo codice è solo per nuovi clienti.",
+      "discountRow": "Sconto ({percent}%)",
+      "remove": "Rimuovi"
+    }
+  },
+  "DiscountRules": {
+    "title": "Regole di Sconto",
+    "createBtn": "Nuova Regola",
+    "form": {
+      "title": "Crea Regola (Coupon Stripe)",
+      "name": "Nome della Regola",
+      "namePlaceholder": "es. VIP Discount 25%",
+      "percent": "Percentuale di Sconto (%)",
+      "duration": "Durata",
+      "months": "Numero di Mesi",
+      "save": "Salva Regola",
+      "saving": "Salvataggio..."
+    },
+    "durations": {
+      "ONCE": "Solo una volta",
+      "FOREVER": "Per sempre",
+      "REPEATING": "Ripetuto per {months} mesi"
+    }
   }
 }

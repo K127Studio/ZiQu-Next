@@ -261,6 +261,8 @@
     "hosts": "Hosts",
     "themes": "Themes",
     "subscriptions": "Subscriptions",
+    "promoters": "Promoters",
+    "promotions": "Promotions",
     "returnAdmin": "Return to Admin"
   },
   "QuizForm": {
@@ -661,5 +663,133 @@
     "whyZiquWins": "Why does ZiQu crush external agencies?",
     "explanationTextDynamic": "Standard quiz services with an external host and rented buzzers typically ask for {minCost} to {maxCost} {sym} per night on average. ZiQu completely eliminates these costs by offering a vastly more engaging experience: your own staff can host from the counter, setting your actual customers on fire! The animations, on-screen avatars, reactive memes, and videogame soundtracks keep people hooked for much longer than a boring text quiz, leading to jaw-dropping average checks.",
     "sourceNoteMath": "* Estimates are mathematical projections and may vary depending on the specific menu."
+  },
+  "Promoters": {
+    "title": "Promoters Management",
+    "subtitle": "Manage partners, influencers, and sales agents promoting ZiQu",
+    "createBtn": "New Promoter",
+    "searchPlaceholder": "Search by name or email...",
+    "table": {
+      "name": "Name",
+      "type": "Type",
+      "email": "Email",
+      "commission": "Commission",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "actions": "Actions"
+    },
+    "types": {
+      "INTERNAL": "Internal",
+      "INFLUENCER": "Influencer",
+      "SALES_AGENT": "Sales Agent",
+      "PARTNER": "Corporate Partner",
+      "EMPLOYEE": "Employee",
+      "VIP_CUSTOMER": "VIP Customer"
+    },
+    "noEmail": "No email provided",
+    "subscriptionCount": "{count, plural, one {# SUBSCRIPTION} other {# SUBSCRIPTIONS}}",
+    "show": "Show",
+    "prev": "Previous",
+    "next": "Next",
+    "showing": "Showing {from} - {to} of {total}",
+    "promoCodes": "Promo Codes",
+    "collaboratesSince": "Collaborating since",
+    "amountOwed": "Amount owed",
+    "noPromoCodes": "No associated codes",
+    "form": {
+      "addTitle": "Add Promoter",
+      "editTitle": "Edit Promoter",
+      "name": "Name",
+      "email": "Email (Optional)",
+      "type": "Promoter Type",
+      "commission": "Commission Rate (%)",
+      "active": "Active",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "messages": {
+      "saveSuccess": "Promoter saved successfully!",
+      "deleteSuccess": "Promoter deleted!",
+      "deleteConfirm": "Are you sure you want to delete this promoter?",
+      "noPromoters": "No promoters found.",
+      "promoterDetails": "Promoter Details"
+    }
+  },
+  "Promotions": {
+    "title": "Promotions Management",
+    "subtitle": "Create and manage Stripe promo codes for your partners",
+    "backToList": "Back to listing",
+    "createBtn": "New Promotion",
+    "searchPlaceholder": "Search code or promoter...",
+    "table": {
+      "code": "Code",
+      "promoter": "Promoter",
+      "rule": "Rule (Coupon)",
+      "usage": "Usage",
+      "expires": "Expires",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "form": {
+      "title": "Create Promotion",
+      "titleEdit": "Edit Promotion",
+      "step1Title": "1. Choose Discount Rule",
+      "step1Desc": "Select the discount percentage and the Stripe coupon duration.",
+      "step2Title": "2. Select Promoter",
+      "step2Desc": "Associate the code with an influencer or sales agent.",
+      "step3Title": "3. Code Details",
+      "step3Desc": "Final details before Stripe and Database creation.",
+      "next": "Next",
+      "prev": "Back",
+      "finish": "Create Code",
+      "creating": "Creating...",
+      "codeLabel": "Promo Code (e.g., SUMMER25)",
+      "codePlaceholder": "E.G. SUMMER2025",
+      "expiresLabel": "Expiration Date (Optional)",
+      "maxRedemptions": "Max Redemptions (Optional)",
+      "maxRedemptionsPlaceholder": "Unlimited",
+      "firstTimeOnly": "First purchase only",
+      "firstTimeOnlyDesc": "The code will only work if the customer has never made a purchase.",
+      "active": "Active"
+    },
+    "steps": {
+      "of": "of",
+      "step": "Step"
+    },
+    "messages": {
+      "saveSuccess": "Promo code saved successfully!",
+      "createSuccess": "Promo code created successfully!",
+      "deleteConfirm": "Are you sure you want to deactivate this code?",
+      "noPromotions": "No promotions found."
+    },
+    "checkout": {
+      "verifyBtn": "Verify",
+      "verifying": "Verifying...",
+      "discountApplied": "Discount applied!",
+      "invalidCoupon": "Invalid or expired code.",
+      "firstTimeOnlyError": "This code is for first-time customers only.",
+      "discountRow": "Discount ({percent}%)",
+      "remove": "Remove"
+    }
+  },
+  "DiscountRules": {
+    "title": "Discount Rules",
+    "createBtn": "New Rule",
+    "form": {
+      "title": "Create Rule (Stripe Coupon)",
+      "name": "Rule Name",
+      "namePlaceholder": "e.g. VIP Discount 25%",
+      "percent": "Discount Percentage (%)",
+      "duration": "Duration",
+      "months": "Number of Months",
+      "save": "Save Rule",
+      "saving": "Saving..."
+    },
+    "durations": {
+      "ONCE": "Once",
+      "FOREVER": "Forever",
+      "REPEATING": "Repeating for {months} months"
+    }
   }
 }

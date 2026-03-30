@@ -1,8 +1,29 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Save, Loader2, AlertCircle, Trash2 } from 'lucide-react';
+import { Save, Loader2, AlertCircle, Trash2, Copy, Check } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { ConfirmationModal } from './ConfirmationModal';
+
+function CopyButton({ value }: { value: string }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = () => {
+        if (!value) return;
+        navigator.clipboard.writeText(value);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <button
+            onClick={handleCopy}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-white/80 dark:bg-custom-dark/80 backdrop-blur-sm rounded-lg opacity-0 group-hover:opacity-100 transition-all hover:bg-custom-purple hover:text-white text-custom-dark/60 dark:text-custom-cream/60 z-20"
+            title="Copy to clipboard"
+        >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+        </button>
+    );
+}
 
 interface Subscription {
     id: string;
@@ -305,7 +326,21 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                     {/* Group 2: Payment & Limits */}
                     <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
                         <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('paidAmount') || 'Payment & Billing'}</h3>
-                        
+                        <div className="grid grid-cols-1 gap-4">
+                           <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('transactionId')}</label>
+                                <div className="relative group">
+                                    <input
+                                        type="text"
+                                        value={activePlan?.id || 'NEW_PLAN'}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed pr-10"
+                                    />
+                                    <CopyButton value={activePlan?.id || ''} />
+                                </div>
+                            </div>
+                        </div>
+
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('paidAmount')}</label>
@@ -314,8 +349,8 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                                     min="0"
                                     step="any"
                                     value={paidAmount}
-                                    onChange={e => setPaidAmount(Number(e.target.value))}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    readOnly
+                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
                                 />
                             </div>
                             <div className="space-y-2">
@@ -323,30 +358,22 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                                 <input
                                     type="text"
                                     value={currency}
-                                    onChange={e => setCurrency(e.target.value)}
+                                    readOnly
                                     placeholder="EUR"
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('transactionId')}</label>
-                                <input
-                                    type="text"
-                                    value={transactionId}
-                                    onChange={e => setTransactionId(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                                />
-                            </div>
+                        <div className="grid grid-cols-1 gap-4">
+              
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('discountCode')}</label>
                                 <input
                                     type="text"
                                     value={discountCode}
-                                    onChange={e => setDiscountCode(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    readOnly
+                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
                                 />
                             </div>
                         </div>
@@ -371,32 +398,41 @@ export function SubscriptionPlanModal({ isOpen, onClose, hostId, hostName, subsc
                         
                         <div className="space-y-2">
                             <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSubId')}</label>
-                            <input
-                                type="text"
-                                value={stripeSubId}
-                                onChange={e => setStripeSubId(e.target.value)}
-                                className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeCustomerId')}</label>
+                            <div className="relative group">
                                 <input
                                     type="text"
-                                    value={stripeCust}
-                                    onChange={e => setStripeCust(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                                    value={stripeSubId}
+                                    readOnly
+                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
                                 />
+                                <CopyButton value={stripeSubId} />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeCustomerId')}</label>
+                                <div className="relative group">
+                                    <input
+                                        type="text"
+                                        value={stripeCust}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                    />
+                                    <CopyButton value={stripeCust} />
+                                </div>
                             </div>
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSessionId')}</label>
-                                <input
-                                    type="text"
-                                    value={stripeSess}
-                                    onChange={e => setStripeSess(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
-                                />
+                                <div className="relative group">
+                                    <input
+                                        type="text"
+                                        value={stripeSess}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                    />
+                                    <CopyButton value={stripeSess} />
+                                </div>
                             </div>
                         </div>
                     </div>

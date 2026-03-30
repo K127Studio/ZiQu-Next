@@ -13,7 +13,10 @@ import {
     LogOut,
     User,
     Moon,
-    Sun
+    Sun,
+    Megaphone,
+    Ticket,
+    Tag
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -47,6 +50,8 @@ export function Sidebar() {
         navItems = [
             { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
             { name: t('hosts'), href: '/dashboard/hosts', icon: User },
+            { name: t('promoters'), href: '/dashboard/promoters', icon: Megaphone },
+            { name: t('promotions'), href: '/dashboard/promotions', icon: Tag },
             { name: t('themes'), href: '/dashboard/themes', icon: Palette },
             { name: t('subscriptions'), href: '/dashboard/subscriptions', icon: CreditCard },
         ];
