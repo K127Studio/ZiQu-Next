@@ -130,7 +130,7 @@ export default function PlansPage() {
                                 key={cycle}
                                 onClick={() => setBillingCycle(cycle)}
                                 className={cn(
-                                    "flex-1 md:flex-none px-6 md:px-10 py-3.5 rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest transition-all duration-300 relative",
+                                    "flex-1 md:flex-none px-4 md:px-10 py-3.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 relative",
                                     billingCycle === cycle
                                         ? "bg-white text-custom-dark shadow-[0_8px_20px_rgba(0,0,0,0.12)] scale-[1.02] dark:shadow-[0_8px_20px_rgba(255,255,255,0.05)]"
                                         : "text-custom-dark/50 dark:text-white/40 hover:text-custom-dark dark:hover:text-white"
