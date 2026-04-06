@@ -22,7 +22,40 @@
     "title": "Piattaforma Quiz Innovativa",
     "subtitle": "Coinvolgi il tuo pubblico con sfide interattive",
     "getStarted": "Inizia Ora",
-    "login": "Accedi"
+    "login": "Accedi",
+    "dataBadge": "Dati Reali — Ricerche di settore 2025-2026",
+    "data": {
+      "title": "Dati di Settore 2025-2026",
+      "intro": "Statistiche reali sull'impatto dei quiz digitali nei locali.",
+      "footfall": {
+        "title": "Affluenza e Permanenza",
+        "traffic": "+20-40%",
+        "trafficDesc": "Incremento medio di traffico riscontrato nelle serate infrasettimanali.",
+        "dwell": "+100%",
+        "dwellDesc": "Il tempo di permanenza raddoppia, passando da 60 a 120 minuti.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "Degli utenti diventano frequentatori abituali delle serate quiz."
+      },
+      "consumption": {
+        "title": "Consumi (Food & Drink)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "Aumento medio delle vendite totali. Casi di successo arrivano a triplicare il fatturato.",
+        "drinks": "+15-25%",
+        "drinksDesc": "La natura a turni del gioco incentiva l'ordinazione di nuove bevande.",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "Scontrino medio per tavolo/gruppo stimato per il 2025."
+      }
+    },
+    "footfallLabels": {
+      "traffic": "Incremento Affluenza",
+      "dwell": "Tempo di Permanenza",
+      "loyalty": "Fidelizzazione Clienti"
+    },
+    "consumptionLabels": {
+      "total": "Vendite Totali",
+      "drinks": "Vendita Bevande",
+      "avgCheck": "Scontrino Medio / Tavolo"
+    }
   },
   "Common": {
     "save": "Salva",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "Elimina Abbonamento?",
     "deleteSubscriptionConfirm": "Sei sicuro di voler eliminare questo abbonamento?",
     "copyLink": "Copia Link",
-    "copied": "Copiato!"
+    "copied": "Copiato!",
+    "isMissing": "manca",
+    "mustBeNumber": "deve essere un numero"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -515,7 +550,7 @@
     "confirmDeleteMessage": "Sei sicuro di voler eliminare questo piano? Se collegato a Stripe, l'abbonamento verrà cancellato.",
     "delete": "Elimina"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "Perché Scegliere ZiQu?",
     "subtitle": "Trasforma il tuo locale in un'arena di gioco interattiva e aumenta i tuoi ricavi.",
     "heroDesc": "ZiQu è la piattaforma all-in-one pensata per i proprietari di bar e ristoranti che vogliono offrire un'esperienza indimenticabile senza lo stress dell'organizzazione manuale.",
@@ -543,30 +578,7 @@
       }
     },
     "cta": "Lancia il Tuo Primo Quiz",
-    "data": {
-      "title": "Dati di Settore 2025-2026",
-      "intro": "Statistiche reali sull'impatto dei quiz digitali nei locali.",
-      "footfall": {
-        "title": "Affluenza e Permanenza",
-        "traffic": "+20-40%",
-        "trafficDesc": "Incremento medio di traffico riscontrato nelle serate infrasettimanali.",
-        "dwell": "+100%",
-        "dwellDesc": "Il tempo di permanenza raddoppia, passando da 60 a 120 minuti.",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "Degli utenti diventano frequentatori abituali delle serate quiz."
-      },
-      "consumption": {
-        "title": "Consumi (Food & Drink)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "Aumento medio delle vendite totali. Casi di successo arrivano a triplicare il fatturato.",
-        "drinks": "+15-25%",
-        "drinksDesc": "La natura a turni del gioco incentiva l'ordinazione di nuove bevande.",
-        "avgCheck": "€40-45",
-        "avgCheckDesc": "Scontrino medio per tavolo/gruppo stimato per il 2025."
-      }
-    },
     "badge": "Per i Proprietari di Locali",
-    "dataBadge": "Dato Vero — Industry Data 2025-2026",
     "featuresTitle": "Tutto quello che ti serve.",
     "featuresHighlight": "Niente di più.",
     "viewPlansBtn": "Vedi i Piani",
@@ -577,26 +589,6 @@
       "dwellTime": "Permanenza",
       "revenue": "Ricavi",
       "loyalty": "Fidelizzazione"
-    },
-    "footfallLabels": {
-      "traffic": "Incremento Affluenza",
-      "dwell": "Tempo di Permanenza",
-      "loyalty": "Fidelizzazione Clienti"
-    },
-    "consumptionLabels": {
-      "total": "Vendite Totali",
-      "drinks": "Vendita Bevande",
-      "avgCheck": "Scontrino Medio / Tavolo"
-    },
-    "cta2": {
-      "headline": "Pronto a",
-      "headlineHighlight": "Iniziare?",
-      "desc": "Unisciti a centinaia di locali che stanno già trasformando le loro serate con ZiQu.",
-      "startFree": "Inizia Gratuitamente",
-      "viewPlans": "Vedi i Piani",
-      "guarantee1": "Setup in 5 minuti",
-      "guarantee2": "Nessun hardware",
-      "guarantee3": "Cancella quando vuoi"
     },
     "calculatorCTA": {
       "title": "Pronto a vedere i numeri?",
@@ -635,7 +627,6 @@
     "annualDrink": "Drink Revenue",
     "annualFood": "Food Upsell",
     "annualTotal": "Totale Anno",
-    "cta": "Inizia a guadagnare con ZiQu",
     "navBack": "Perché ZiQu",
     "navStart": "Inizia Gratis",
     "chartTitle": "Stima revenues annue del tuo locale",
@@ -662,7 +653,17 @@
     "ziquCostExcluded": "Costo ZiQu escluso dall'ammontare",
     "whyZiquWins": "Perché ZiQu sbanca rispetto alle Agenzie?",
     "explanationTextDynamic": "I normali servizi quiz con animatore esterno e pulsantiere in affitto chiedono in media dai {minCost} ai {maxCost} {sym} a serata. ZiQu abbatte alla radice questi costi offrendo un'esperienza immensamente più coinvolgente: può essere il tuo stesso staff a condurre dal banco, infiammando l'entusiasmo della tua vera clientela! Le animazioni, gli avatar sullo schermo, i meme reattivi e la colonna sonora da videogioco trattengono le persone molto più a lungo di un vecchio quiz testuale, traducendosi in scontrini medi sbalorditivi.",
-    "sourceNoteMath": "* Le stime sono proiezioni matematiche e possono variare in base al listino specifico."
+    "sourceNoteMath": "* Le stime sono proiezioni matematiche e possono variare in base al listino specifico.",
+        "cta": {
+      "headline": "Pronto a",
+      "headlineHighlight": "Iniziare?",
+      "desc": "Unisciti a centinaia di locali che stanno già trasformando le loro serate con ZiQu.",
+      "startFree": "Inizia Gratuitamente",
+      "viewPlans": "Vedi i Piani",
+      "guarantee1": "Setup in 5 minuti",
+      "guarantee2": "Nessun hardware",
+      "guarantee3": "Cancella quando vuoi"
+    }
   },
   "Promoters": {
     "title": "Gestione Promoter",
@@ -791,5 +792,22 @@
       "FOREVER": "Per sempre",
       "REPEATING": "Ripetuto per {months} mesi"
     }
-  }
+  },
+    "Footer": {
+      "description": "Migliora l'esperienza del tuo locale con quiz intelligenti e interattivi e insight basati sui dati.",
+      "product": "Prodotto",
+      "features": "Funzionalità",
+      "pricing": "Prezzi",
+      "calculator": "Calcolatore ROI",
+      "workWithUs": "Lavora con noi",
+      "company": "Azienda",
+      "about": "Chi siamo",
+      "blog": "Blog",
+      "contact": "Contatti",
+      "legal": "Note Legali",
+      "privacy": "Privacy Policy",
+      "terms": "Termini di Servizio",
+      "cookies": "Cookie Policy",
+      "allRights": "Tutti i diritti riservati."
+    }
 }

@@ -1,4 +1,4 @@
-import { SubscriptionForm } from '@/components/SubscriptionForm';
+import { SubscriptionForm } from '@/components/superadmin/subscriptions/SubscriptionForm';
 import { prisma } from '@/lib/prisma';
 
 export default async function CreateSubscriptionPage() {

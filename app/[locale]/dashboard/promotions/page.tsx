@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { PromotionsClientWrapper } from "@/components/PromotionsClientWrapper";
+import { PromotionsClientWrapper } from "@/components/superadmin/promotions/PromotionsClientWrapper";
 
 export const dynamic = "force-dynamic";
 

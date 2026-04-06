@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { PromotionFormFullPage } from "@/components/PromotionFormFullPage";
+import { PromotionForm } from "@/components/superadmin/promotions/PromotionForm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +17,5 @@ export default async function NewPromotionPage({
         redirect(`/${locale}/dashboard`);
     }
 
-    return <PromotionFormFullPage locale={locale} />;
+    return <PromotionForm locale={locale} />;
 }

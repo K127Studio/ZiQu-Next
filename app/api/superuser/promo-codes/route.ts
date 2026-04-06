@@ -11,7 +11,16 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        const { searchParams } = new URL(req.url);
+        const q = searchParams.get("q") || "";
+
         const codes = await (prisma as any).promoCode.findMany({
+            where: q ? {
+                OR: [
+                    { code: { contains: q, mode: 'insensitive' } },
+                    { promoter: { name: { contains: q, mode: 'insensitive' } } }
+                ]
+            } : {},
             include: {
                 promoter: true,
                 discountRule: true

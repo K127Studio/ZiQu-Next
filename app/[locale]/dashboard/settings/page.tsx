@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { countries, ICountry, getEmojiFlag, TCountryCode } from 'countries-list';
 import { getCountryCallingCode } from 'libphonenumber-js';
-import Link from 'next/link';
+import { Link } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter, usePathname } from '@/lib/navigation';

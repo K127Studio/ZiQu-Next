@@ -22,7 +22,40 @@
     "title": "创新测验平台",
     "subtitle": "通过互动挑战吸引您的听众",
     "getStarted": "现在开始",
-    "login": "登录"
+    "login": "登录",
+    "dataBadge": "真实数据 — 行业 2025-2026",
+    "data": {
+      "title": "行业数据 2025-2026",
+      "intro": "数字问答对经营场所影响的真实统计数据。",
+      "footfall": {
+        "title": "客流量与停留时间",
+        "traffic": "+20%-40%",
+        "trafficDesc": "周中晚上的客流量平均增长。",
+        "dwell": "+100%",
+        "dwellDesc": "停留时间翻倍，从 60 分钟增加到 120 分钟。",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "参与者倾向于成为问答之夜的常客。"
+      },
+      "consumption": {
+        "title": "消费统计 (餐饮)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "总销售额平均增长。成功案例的营业额甚至能翻三倍。",
+        "drinks": "+15-25%",
+        "drinksDesc": "游戏的回合制性质鼓励顾客在休息期间点新饮品。",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "2025 年估计的每桌/每组平均消费额。"
+      }
+    },
+    "footfallLabels": {
+      "traffic": "客流量增长",
+      "dwell": "停留时间",
+      "loyalty": "客户忠诚度"
+    },
+    "consumptionLabels": {
+      "total": "总销售额",
+      "drinks": "饮品销售",
+      "avgCheck": "桌均消费"
+    }
   },
   "Common": {
     "save": "保存",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "删除订阅？",
     "deleteSubscriptionConfirm": "您确定要删除这个订阅吗？",
     "copyLink": "复制链接",
-    "copied": "已复制！"
+    "copied": "已复制！",
+    "isMissing": "缺失",
+    "mustBeNumber": "必须是数字"
   },
   "Dashboard": {
     "title": "仪表板",
@@ -513,7 +548,7 @@
     "confirmDeleteMessage": "您确定要删除此有效计划吗？如果链接到Stripe，订阅将立即取消。",
     "delete": "删除"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "为什么选择 ZiQu？",
     "subtitle": "将您的场所转变为互动游戏竞技场，提升您的收入。",
     "heroDesc": "ZiQu 是为您设计的全方位平台，让酒吧和餐厅业主能够提供难忘的体验，而无需操心手动组织的压力。",
@@ -541,30 +576,7 @@
       }
     },
     "cta": "现在开启您的首场问答",
-    "data": {
-      "title": "行业数据 2025-2026",
-      "intro": "数字问答对经营场所影响的真实统计数据。",
-      "footfall": {
-        "title": "客流量与停留时间",
-        "traffic": "+20%-40%",
-        "trafficDesc": "周中晚上的客流量平均增长。",
-        "dwell": "+100%",
-        "dwellDesc": "停留时间翻倍，从 60 分钟增加到 120 分钟。",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "参与者倾向于成为问答之夜的常客。"
-      },
-      "consumption": {
-        "title": "消费统计 (餐饮)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "总销售额平均增长。成功案例的营业额甚至能翻三倍。",
-        "drinks": "+15-25%",
-        "drinksDesc": "游戏的回合制性质鼓励顾客在休息期间点新饮品。",
-        "avgCheck": "€40-45",
-        "avgCheckDesc": "2025 年估计的每桌/每组平均消费额。"
-      }
-    },
     "badge": "为场所业主而生",
-    "dataBadge": "真实数据 — 行业 2025-2026",
     "featuresTitle": "所有您需要的功能。",
     "featuresHighlight": "仅此而已。",
     "viewPlansBtn": "查看方案",
@@ -575,26 +587,6 @@
       "dwellTime": "停留时间",
       "revenue": "收入",
       "loyalty": "忠诚度"
-    },
-    "footfallLabels": {
-      "traffic": "客流量增长",
-      "dwell": "停留时间",
-      "loyalty": "客户忠诚度"
-    },
-    "consumptionLabels": {
-      "total": "总销售额",
-      "drinks": "饮品销售",
-      "avgCheck": "桌均消费"
-    },
-    "cta2": {
-      "headline": "准备好了吗",
-      "headlineHighlight": "开始吧！",
-      "desc": "加入数百家已经通过 ZiQu 改变夜晚的场所。",
-      "startFree": "免费开始",
-      "viewPlans": "查看方案",
-      "guarantee1": "5分钟内完成设置",
-      "guarantee2": "无需任何硬件",
-      "guarantee3": "随时取消订阅"
     },
     "calculatorCTA": {
       "title": "准备好查看数据了吗？",
@@ -633,7 +625,6 @@
     "annualDrink": "饮品收入",
     "annualFood": "餐食追加",
     "annualTotal": "年度合计",
-    "cta": "开始用 ZiQu 创收",
     "navBack": "为什么选择 ZiQu",
     "navStart": "免费开始",
     "chartTitle": "您的场馆预计年收入",
@@ -660,6 +651,33 @@
     "ziquCostExcluded": "ZiQu 的费用未包含在金额中",
     "whyZiquWins": "为什么 ZiQu 能击败外部代理商？",
     "explanationTextDynamic": "配备外部主持人和租用抢答器的常规测验服务平均每晚收费 {minCost} 到 {maxCost} {sym}。ZiQu 从根本上削减了这些成本，同时提供了更具吸引力的体验：您自己的员工可以在吧台前主持，点燃您真正客户的热情！动画、屏幕上的化身、交互式模因和电子游戏配乐能吸引人们比老式文本测验停留更长的时间，从而带来惊人的平均客单价。",
-    "sourceNoteMath": "* 估算为数学预测，可能会因具体菜单价格而异。"
+    "sourceNoteMath": "* 估算为数学预测，可能会因具体菜单价格而异。",
+    "cta": {
+      "headline": "准备好了吗",
+      "headlineHighlight": "开始吧！",
+      "desc": "加入数百家已经通过 ZiQu 改变夜晚的场所。",
+      "startFree": "免费开始",
+      "viewPlans": "查看方案",
+      "guarantee1": "5分钟内完成设置",
+      "guarantee2": "无需任何硬件",
+      "guarantee3": "随时取消订阅"
+    }
+  },
+  "Footer": {
+    "description": "通过智能互动问答和数据驱动的见解，提升您的场馆体验。",
+    "product": "产品",
+    "features": "功能",
+    "pricing": "价格",
+    "calculator": "投资回报率计算器",
+    "workWithUs": "加入我们",
+    "company": "公司",
+    "about": "关于我们",
+    "blog": "博客",
+    "contact": "联系我们",
+    "legal": "法律信息",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "cookies": "Cookie政策",
+    "allRights": "版权所有。"
   }
 }

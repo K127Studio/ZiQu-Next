@@ -8,7 +8,6 @@ import {
     Calendar,
     Pencil,
     Trash2,
-    AlertCircle,
     Play,
     Loader2
 } from 'lucide-react';
@@ -16,6 +15,8 @@ import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/lib/navigation';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { SessionLimitModal } from '@/components/SessionLimitModal';
+import { Card, CardHeader, CardBody, CardFooter } from '@/components/common/card';
+import { Button } from '@/components/common/button';
 
 export default function MyQuizzesPage() {
     const { data: session } = useSession();
@@ -48,7 +49,7 @@ export default function MyQuizzesPage() {
 
     useEffect(() => {
         fetchQuizzes();
-        
+
         fetch('/api/host/profile')
             .then(res => res.json())
             .then(data => setHostProfile(data))
@@ -100,17 +101,19 @@ export default function MyQuizzesPage() {
 
     return (
         <div className="space-y-10">
-            <div className="flex justify-between">
+            <div className="flex justify-between items-end">
                 <div>
                     <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
                 </div>
-                <Link
+                <Button
                     href="/dashboard/create"
-                    className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all flex items-center gap-2"
+                    variant="primary"
+                    size="md"
+                    icon={<Plus size={18} />}
                 >
-                    <Plus size={18} /> {t('newQuiz')}
-                </Link>
+                    {t('newQuiz')}
+                </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -119,47 +122,69 @@ export default function MyQuizzesPage() {
                     const launchUrl = `/${hostName}/${quizSlug}?fresh=true`;
 
                     return (
-                        <div key={quiz.id} className="bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden group hover:shadow-xl dark:hover:shadow-custom-purple/10 transition-all border-b-4 border-b-custom-purple/0 hover:border-b-custom-purple flex flex-col">
+                        <Card
+                            key={quiz.id}
+                            hoverable
+                            className="group flex flex-col h-full border-b-4 border-b-transparent hover:border-b-custom-purple"
+                        >
+                            {/* HERO GRADIENT (Top) */}
                             <div className="h-32 relative overflow-hidden flex items-center justify-center text-custom-dark/20 dark:text-custom-cream/20 bg-linear-to-br from-custom-cyan/80 via-custom-purple/80 to-custom-pink/80 after:content-[''] after:absolute after:inset-0 after:bg-custom-yellow/20 after:mix-blend-lighten dark:bg-linear-to-br dark:from-custom-cyan/60 dark:via-custom-purple/60 dark:to-custom-pink/60 dark:after:bg-custom-yellow/30 dark:after:mix-blend-soft-light">
                                 <Gamepad2 size={40} />
+
                                 <div className="absolute top-4 right-4 flex gap-2">
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="xs"
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
                                             setDeleteModal({ isOpen: true, quizId: quiz.id, quizTitle: quiz.title });
                                         }}
-                                        className="p-2 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur rounded-xl shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
+                                        icon={<Trash2 size={16} />}
+                                        className="bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-custom-dark"
+                                    />
                                 </div>
                             </div>
-                            <div className="p-4 space-y-4 flex-1">
-                                <div>
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-xl font-black text-custom-dark dark:text-white uppercase truncate mb-1 transition-colors">{quiz.title}</h3>
-                                        <Link href={`/dashboard/quizzes/${quiz.id}` as any} className="p-2 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur rounded-xl shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow transition-colors">
-                                            <Pencil size={16} />
-                                        </Link>
-                                    </div>
 
-                                    <div className="flex items-center gap-4 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest transition-colors">
-                                        <span className="flex items-center gap-1"><Gamepad2 size={12} /> {quiz._count?.questions || 0} {t('questions')}</span>
-                                        <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(quiz.createdAt).toLocaleDateString()}</span>
-                                    </div>
+                            {/* MAIN CONTENT */}
+                            <CardBody className="flex-1 flex flex-col gap-4 -me-2">
+                                <div className="flex items-center justify-between gap-4">
+                                    <h3 className="text-xl font-black text-custom-dark dark:text-white uppercase truncate transition-colors">
+                                        {quiz.title}
+                                    </h3>
+                                    <Button
+                                        href={`/dashboard/quizzes/${quiz.id}` as any}
+                                        variant="ghost"
+                                        size="xs"
+                                        icon={<Pencil size={16} />}
+                                        className="shrink-0 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow"
+                                    />
                                 </div>
-                                <div className="flex gap-2 pt-2">
-                                    <Link
-                                        href={launchUrl as any}
-                                        onClick={(e) => handleLaunch(e, launchUrl)}
-                                        className="flex-1 bg-emerald-50 text-emerald-600 mx-2 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-emerald-100 transition-all flex items-center justify-center gap-2"
-                                    >
-                                        <Play size={12} /> {t('launch')}
-                                    </Link>
+
+                                <div className="flex items-center gap-4 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest transition-colors">
+                                    <span className="flex items-center gap-1">
+                                        <Gamepad2 size={12} /> {quiz._count?.questions || 0} {t('questions')}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <Calendar size={12} /> {new Date(quiz.createdAt).toLocaleDateString()}
+                                    </span>
                                 </div>
-                            </div>
-                        </div>
+                            </CardBody>
+
+                            {/* LAUNCH ACTION */}
+                            <CardFooter>
+                                <Button
+                                    href={launchUrl as any}
+                                    onClick={(e) => handleLaunch(e, launchUrl)}
+                                    variant="success"
+                                    size="md"
+                                    fullWidth
+                                    icon={<Play size={16} />}
+                                >
+                                    {t('launch')}
+                                </Button>
+                            </CardFooter>
+                        </Card>
                     );
                 })}
 

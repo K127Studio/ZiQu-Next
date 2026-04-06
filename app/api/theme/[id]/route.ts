@@ -24,6 +24,47 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         const soundtrackFile = formData.get("soundtrack") as File | null;
         const soundtrackAction = formData.get("soundtrackAction") as string;
 
+        // ----------------------------------------------------
+        // BACKEND VALIDATION (Strict Double Check)
+        // ----------------------------------------------------
+        const errors: string[] = [];
+        
+        if (!name || name.trim().length < 3) errors.push("name");
+        if (!primaryColor || primaryColor.trim().length < 4) errors.push("primaryColor");
+        if (!secondaryColor || secondaryColor.trim().length < 4) errors.push("secondaryColor");
+        if (!fontFamily || fontFamily.trim() === "") errors.push("fontFamily");
+
+        // Background Media Check per la PATCH
+        if (bgImageAction === 'delete') {
+            errors.push("bgImage"); // Il background non può essere rimosso da un tema esistente
+        } else if (bgImageAction === 'upload') {
+            if (!bgImageFile || bgImageFile.size === 0) {
+                errors.push("bgImage");
+            } else {
+                const mime = bgImageFile.type.toLowerCase();
+                const fileName = bgImageFile.name.toLowerCase();
+                
+                const isImage = mime.startsWith('image/') && (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith('.png') || fileName.endsWith('.webp') || fileName.endsWith('.gif'));
+                const isVideo = mime.startsWith('video/') && (fileName.endsWith('.mp4') || fileName.endsWith('.webm'));
+                
+                if (!isImage && !isVideo) errors.push("bgImage");
+            }
+        }
+
+        // Soundtrack Check (Se presente)
+        if (soundtrackAction === 'upload' && soundtrackFile && soundtrackFile.size > 0) {
+            const mime = soundtrackFile.type.toLowerCase();
+            const fileName = soundtrackFile.name.toLowerCase();
+            const isAudio = mime.startsWith('audio/') && (fileName.endsWith('.mp3') || fileName.endsWith('.wav') || fileName.endsWith('.mpeg') || fileName.endsWith('.m4a'));
+            
+            if (!isAudio) errors.push("soundtrack");
+        }
+
+        if (errors.length > 0) {
+            return NextResp.json({ error: "validationError", errors }, { status: 400 });
+        }
+        // ----------------------------------------------------
+
         let bgImageBuffer: Buffer | null = null;
         if (bgImageAction === 'upload' && bgImageFile && bgImageFile.size > 0) {
             const bytes = await bgImageFile.arrayBuffer();
@@ -48,10 +89,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             fontFamily: fontFamily || null,
         };
 
-        if (bgImageAction === 'delete') {
-            updateData.bgImage = null;
-            updateData.bgMediaType = null;
-        } else if (bgImageAction === 'upload' && bgImageBuffer) {
+        if (bgImageAction === 'upload' && bgImageBuffer) {
             updateData.bgImage = bgImageBuffer;
             updateData.bgMediaType = bgImageFile?.type || null;
         }
@@ -78,7 +116,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         return NextResp.json({ error: error.message }, { status: 500 });
     }
 }
-
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;

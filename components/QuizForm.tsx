@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/common/button';
 
 type QuestionType = 'TEXT' | 'IMAGE' | 'PRESSURE';
 type ScoringType = 'SINGLE' | 'SEMI' | 'PENALTY';
@@ -184,7 +185,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
     return (
         <div className="mx-auto space-y-12 pb-24">
             {/* Header */}
-            <div className="flex justify-between sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
+            <div className="flex justify-between items-end sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
                 <div>
                     <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">
                         {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
@@ -194,20 +195,23 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
                     </p>
                 </div>
                 <div className="flex gap-4">
-                    <button
+                    <Button
                         onClick={() => router.back()}
-                        className="bg-custom-dark/10 dark:bg-custom-cream/10 text-custom-dark/60 dark:text-custom-cream/60 px-6 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-dark/20 dark:hover:bg-custom-cream/20 transition-all flex items-center gap-2"
+                        variant="secondary"
+                        size="md"
+                        icon={<X size={16} />}
                     >
-                        <X size={16} /> {t('cancel')}
-                    </button>
-                    <button
+                        {t('cancel')}
+                    </Button>
+                    <Button
                         onClick={handleSave}
                         disabled={loading}
-                        className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 disabled:opacity-50"
+                        variant="primary"
+                        size="md"
+                        icon={<Save size={16} />}
                     >
-                        <Save size={16} />
                         {loading ? t('saving') : t('save')}
-                    </button>
+                    </Button>
                 </div>
             </div>
 

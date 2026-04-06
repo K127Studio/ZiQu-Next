@@ -22,7 +22,40 @@
     "title": "革新的なクイズプラットフォーム",
     "subtitle": "インタラクティブなチャレンジで視聴者を魅了しましょう",
     "getStarted": "今すぐ開始",
-    "login": "ログイン"
+    "login": "ログイン",
+    "dataBadge": "公式データ — 業界 2025-2026",
+    "data": {
+      "title": "業界データ 2025-2026",
+      "intro": "デジタルクイズが店舗に与える影響に関する実データ。",
+      "footfall": {
+        "title": "客数と滞在時間",
+        "traffic": "+20%-+40%",
+        "trafficDesc": "平日の夜間の客数の平均増加率。",
+        "dwell": "+100%",
+        "dwellDesc": "滞在時間が 60 分から 120 分へと倍増。",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "参加者がクイズナイトの常連客になる割合。"
+      },
+      "consumption": {
+        "title": "消費データ (飲食)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "全体の売上の平均増加。成功事例では売上が 3 倍になることも。",
+        "drinks": "+15-25%",
+        "drinksDesc": "ラウンド制のゲーム進行により、休憩中の追加注文を促進。",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "2025 年の 1 テーブル/グループあたりの平均客単価予測。"
+      }
+    },
+    "footfallLabels": {
+      "traffic": "来客数の増加",
+      "dwell": "滞在時間",
+      "loyalty": "顧客ロイヤルティ"
+    },
+    "consumptionLabels": {
+      "total": "総売上",
+      "drinks": "ドリンク売上",
+      "avgCheck": "1テーブルあたりの平均"
+    }
   },
   "Common": {
     "save": "保存",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "プランを削除しますか？",
     "deleteSubscriptionConfirm": "このプランを削除してもよろしいですか？",
     "copyLink": "リンクをコピー",
-    "copied": "コピーしました！"
+    "copied": "コピーしました！",
+    "isMissing": "が見つかりません",
+    "mustBeNumber": "は数字である必要があります"
   },
   "Dashboard": {
     "title": "ダッシュボード",
@@ -513,7 +548,7 @@
     "confirmDeleteMessage": "このアクティブなプランを削除してもよろしいですか？ Stripeにリンクされている場合、サブスクリプションは直ちにキャンセルされます。",
     "delete": "削除"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "なぜ ZiQu なのか？",
     "subtitle": "あなたのお店をインタラクティブなゲームアリーナに変え、収益を最大化しましょう。",
     "heroDesc": "ZiQu は、手動での運営にストレスを感じることなく、忘れられない体験を提供したいバーやレストランのオーナー向けに設計されたオールインワン・プラットフォームです。",
@@ -541,30 +576,7 @@
       }
     },
     "cta": "最初のクイズを開始する",
-    "data": {
-      "title": "業界データ 2025-2026",
-      "intro": "デジタルクイズが店舗に与える影響に関する実データ。",
-      "footfall": {
-        "title": "客数と滞在時間",
-        "traffic": "+20%-+40%",
-        "trafficDesc": "平日の夜間の客数の平均増加率。",
-        "dwell": "+100%",
-        "dwellDesc": "滞在時間が 60 分から 120 分へと倍増。",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "参加者がクイズナイトの常連客になる割合。"
-      },
-      "consumption": {
-        "title": "消費データ (飲食)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "全体の売上の平均増加。成功事例では売上が 3 倍になることも。",
-        "drinks": "+15-25%",
-        "drinksDesc": "ラウンド制のゲーム進行により、休憩中の追加注文を促進。",
-        "avgCheck": "€40-45",
-        "avgCheckDesc": "2025 年の 1 テーブル/グループあたりの平均客単価予測。"
-      }
-    },
     "badge": "店舗オーナー向け",
-    "dataBadge": "公式データ — 業界 2025-2026",
     "featuresTitle": "必要なものはすべて揃っています。",
     "featuresHighlight": "それだけです。",
     "viewPlansBtn": "プランを見る",
@@ -575,26 +587,6 @@
       "dwellTime": "滞在時間",
       "revenue": "売上",
       "loyalty": "リピート率"
-    },
-    "footfallLabels": {
-      "traffic": "来客数の増加",
-      "dwell": "滞在時間",
-      "loyalty": "顧客ロイヤルティ"
-    },
-    "consumptionLabels": {
-      "total": "総売上",
-      "drinks": "ドリンク売上",
-      "avgCheck": "1テーブルあたりの平均"
-    },
-    "cta2": {
-      "headline": "始める準備は",
-      "headlineHighlight": "できていますか？",
-      "desc": "すでにZiQuで夜のイベントを変革している数百の店舗に参加しましょう。",
-      "startFree": "無料で始める",
-      "viewPlans": "プランを見る",
-      "guarantee1": "5分でセットアップ",
-      "guarantee2": "ハードウェア不要",
-      "guarantee3": "いつでもキャンセル可"
     },
     "calculatorCTA": {
       "title": "実際の数字を見てみませんか？",
@@ -633,7 +625,6 @@
     "annualDrink": "ドリンク収益",
     "annualFood": "フードアップセル",
     "annualTotal": "年間合計",
-    "cta": "ZiQu で収益を上げ始めましょう",
     "navBack": "なぜ ZiQu なのか",
     "navStart": "無料で始める",
     "chartTitle": "店舗の推定年間収益",
@@ -660,6 +651,33 @@
     "ziquCostExcluded": "ZiQuの費用は金額から除外されています",
     "whyZiquWins": "ZiQuが外部エージェンシーを圧倒する理由とは？",
     "explanationTextDynamic": "外部の司会者やレンタルブザーを使用する通常のクイズサービスは、1晩あたり平均で{minCost}〜{maxCost}{sym}を請求します。ZiQuはこれらのコストを根本から削減し、圧倒的に魅力的な体験を提供します。あなた自身のスタッフがカウンターから進行を務め、本当の顧客の熱狂に火をつけることができます！アニメーション、画面上のアバター、反応するミーム、ビデオゲームのサウンドトラックは、古いテキストクイズよりもはるかに長く人々を引き留め、驚くべき平均客単価につながります。",
-    "sourceNoteMath": "* 見積もりは数学的な予測であり、特定のメニュー価格によって異なる場合があります。"
+    "sourceNoteMath": "* 見積もりは数学的な予測であり、特定のメニュー価格によって異なる場合があります。",
+    "cta": {
+      "headline": "始める準備は",
+      "headlineHighlight": "できていますか？",
+      "desc": "すでにZiQuで夜のイベントを変革している数百の店舗に参加しましょう。",
+      "startFree": "無料で始める",
+      "viewPlans": "プランを見る",
+      "guarantee1": "5分でセットアップ",
+      "guarantee2": "ハードウェア不要",
+      "guarantee3": "いつでもキャンセル可"
+    }
+  },
+  "Footer": {
+    "description": "インテリジェントでインタラクティブなクイズとデータ駆動型のインサイトで、店舗体験を向上させます。",
+    "product": "製品",
+    "features": "機能",
+    "pricing": "料金",
+    "calculator": "ROIシミュレーター",
+    "workWithUs": "採用情報",
+    "company": "会社概要",
+    "about": "私たちについて",
+    "blog": "ブログ",
+    "contact": "お問い合わせ",
+    "legal": "法務",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "cookies": "クッキーポリシー",
+    "allRights": "無断複写・転載を禁じます。"
   }
 }

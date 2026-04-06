@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { Link } from '@/lib/navigation';
 import {
     Users,
     Gamepad2,
@@ -13,13 +13,12 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateQuizButton } from "@/components/CreateQuizButton";
-import StatsCharts from "@/components/StatsCharts";
+import StatsCharts from "@/components/superadmin/dashboard/StatsCharts";
 
 import { getTranslations } from "next-intl/server";
 import { DollarSign, Clock, Users as UsersIcon, TrendingUp } from 'lucide-react';
 import { getCurrencyFromLocale, getCurrencySymbol } from "@/lib/currencies";
 import countryPricesData from "@/lib/country_prices.json";
-
 export const dynamic = "force-dynamic";
 
 /**
@@ -32,43 +31,43 @@ export const dynamic = "force-dynamic";
  * @returns {Object} Un oggetto contenente il breakdown del guadagno.
  */
 function getExtraRevenue(
-  countryCode: string | null | undefined,
-  totalPlayers: number, 
-  sessions: number, 
-  attractionRate = 0.30, 
-  upsellRate = 0.25
+    countryCode: string | null | undefined,
+    totalPlayers: number,
+    sessions: number,
+    attractionRate = 0.30,
+    upsellRate = 0.25
 ) {
-  let avgTicket = 18; // Default fallback
-  if (countryCode) {
-    const code = countryCode.toLowerCase();
-    const countryData = (countryPricesData as any)[code];
-    if (countryData) {
-      avgTicket = countryData.beer_price + countryData.dinner_price;
+    let avgTicket = 18; // Default fallback
+    if (countryCode) {
+        const code = countryCode.toLowerCase();
+        const countryData = (countryPricesData as any)[code];
+        if (countryData) {
+            avgTicket = countryData.beer_price + countryData.dinner_price;
+        }
     }
-  }
-  // 1. NUOVI RICAVI
-  const newCustomers = totalPlayers * attractionRate;
-  const newCustomerRevenue = newCustomers * avgTicket;
+    // 1. NUOVI RICAVI
+    const newCustomers = totalPlayers * attractionRate;
+    const newCustomerRevenue = newCustomers * avgTicket;
 
-  // 2. UPSELLING
-  const existingPlayers = totalPlayers * (1 - attractionRate);
-  const extraSpendPerPerson = avgTicket * upsellRate;
-  const upsellExistingRevenue = existingPlayers * extraSpendPerPerson;
+    // 2. UPSELLING
+    const existingPlayers = totalPlayers * (1 - attractionRate);
+    const extraSpendPerPerson = avgTicket * upsellRate;
+    const upsellExistingRevenue = existingPlayers * extraSpendPerPerson;
 
-  // 3. PERMANENZA
-  const avgQuizDurationHours = 1.5;
-  const estimatedExtraHours = sessions * avgQuizDurationHours;
+    // 3. PERMANENZA
+    const avgQuizDurationHours = 1.5;
+    const estimatedExtraHours = sessions * avgQuizDurationHours;
 
-  // 4. TOTALE GENERATO
-  const totalExtraRevenue = Math.round(newCustomerRevenue + upsellExistingRevenue);
+    // 4. TOTALE GENERATO
+    const totalExtraRevenue = Math.round(newCustomerRevenue + upsellExistingRevenue);
 
-  return {
-    totalExtraRevenue: totalExtraRevenue,
-    newCustomerRevenue: Math.round(newCustomerRevenue),
-    upsellExistingRevenue: Math.round(upsellExistingRevenue),
-    extraHours: estimatedExtraHours,
-    averageExtraPerPlayer: totalPlayers > 0 ? (totalExtraRevenue / totalPlayers).toFixed(2) : "0.00"
-  };
+    return {
+        totalExtraRevenue: totalExtraRevenue,
+        newCustomerRevenue: Math.round(newCustomerRevenue),
+        upsellExistingRevenue: Math.round(upsellExistingRevenue),
+        extraHours: estimatedExtraHours,
+        averageExtraPerPlayer: totalPlayers > 0 ? (totalExtraRevenue / totalPlayers).toFixed(2) : "0.00"
+    };
 }
 
 
@@ -271,7 +270,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
                 <div className="relative z-10 space-y-10">
                     {/* Welcome Header */}
-                    <div className="flex justify-between gap-4">
+                    <div className="flex justify-between items-end">
                         <div>
                             <h1 className={cn(
                                 "text-4xl font-black uppercase tracking-tight transition-colors",
@@ -286,16 +285,16 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 {t('subtitle')}
                             </p>
                         </div>
-                        <div className="flex gap-3">
-                            <CreateQuizButton 
-                                locale={locale} 
-                                t={t('createBtn')} 
-                                quizCount={quizCount} 
-                                maxQuizzes={
-                                    hostProfile?.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1
-                                } 
-                            />
-                        </div>
+
+                        <CreateQuizButton
+                            locale={locale}
+                            t={t('createBtn')}
+                            quizCount={quizCount}
+                            maxQuizzes={
+                                hostProfile?.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1
+                            }
+                        />
+
                     </div>
 
                     {/* Stats Grid */}
@@ -352,7 +351,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 <p className="text-[10px] text-custom-purple/60 dark:text-custom-cyan/40 font-bold uppercase mt-1 transition-colors">
                                     {t('renewal')}: {new Date(hostProfile.subscriptionPlans[0].endDate).toLocaleDateString()}
                                 </p>
-                                
+
                                 <div className="mt-4 space-y-2 border-t border-custom-purple/10 pt-4">
                                     <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-custom-purple/60 dark:text-custom-cyan/40">
                                         <span>{t('sessionsLeft')}</span>
@@ -369,7 +368,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 </div>
                             </>
                         ) : (
-                            <Link 
+                            <Link
                                 href={`/${locale}/plans`}
                                 className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg hover:text-custom-pink"
                             >
@@ -386,7 +385,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     {/* Background decorations */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-custom-purple/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-custom-pink/20 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
-                    
+
                     <div className="relative z-10 flex flex-col lg:flex-row gap-8 lg:items-center">
                         <div className="lg:w-1/3 space-y-4">
                             <h2 className="text-3xl font-black text-white dark:text-custom-dark tracking-tight uppercase">
@@ -395,7 +394,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             <p className="text-custom-cream/60 dark:text-custom-dark/60 font-medium italic">
                                 {t('revenue.subtitle') || 'Insights'}
                             </p>
-                            
+
                             {(() => {
                                 const plan = hostProfile.subscriptionPlans[0];
                                 const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
@@ -403,7 +402,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
                                 const revData = getExtraRevenue(hostProfile.country, players, sessionsPlayed);
-                                
+
                                 // Determine text based on typical pricing structure hints
                                 // This assumes monthly as default, unless duration specifies otherwise
                                 let durationStr = plan.subscription?.name?.toLowerCase() || 'monthly';
@@ -432,7 +431,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 );
                             })()}
                         </div>
-                        
+
                         <div className="lg:w-2/3 lg:pl-12 mt-8 lg:mt-0 lg:border-l border-white/10 dark:border-custom-dark/10">
                             {(() => {
                                 const plan = hostProfile.subscriptionPlans[0];
@@ -440,10 +439,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
                                 const revData = getExtraRevenue(hostProfile.country, players, sessionsPlayed);
-                                
+
                                 const currency = getCurrencyFromLocale(locale);
                                 const symbol = getCurrencySymbol(currency);
-                                
+
                                 return (
                                     <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-2 gap-6">
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">

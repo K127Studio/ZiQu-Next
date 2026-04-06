@@ -22,7 +22,40 @@
     "title": "혁신적인 퀴즈 플랫폼",
     "subtitle": "인터랙티브한 도전으로 청중을 매료시키세요",
     "getStarted": "지금 시작하기",
-    "login": "로그인"
+    "login": "로그인",
+    "dataBadge": "검증된 데이터 — 업계 2025-2026",
+    "data": {
+      "title": "업계 데이터 2025-2026",
+      "intro": "디지털 퀴즈가 매장에 미치는 영향에 대한 실제 통계.",
+      "footfall": {
+        "title": "객수 및 체류 시간",
+        "traffic": "+20%-40%",
+        "trafficDesc": "주중 저녁 시간대의 평균 유동 인구 증가율.",
+        "dwell": "+100%",
+        "dwellDesc": "체류 시간이 60분에서 120분으로 두 배 증가.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "참가자들이 퀴즈 이벤트의 단골 고객이 될 확률."
+      },
+      "consumption": {
+        "title": "소비 통계 (식음료)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "전체 매출의 평균 증가율. 성공적인 사례의 경우 매출이 3배까지 증가.",
+        "drinks": "+15-25%",
+        "drinksDesc": "라운드 시스템이 휴식 시간 중 새로운 음료 주문을 유도.",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "2025년 기준 테이블/그룹당 예상 평균 결제 금액."
+      }
+    },
+    "footfallLabels": {
+      "traffic": "방문객 수 증가",
+      "dwell": "체류 시간",
+      "loyalty": "고객 충성도"
+    },
+    "consumptionLabels": {
+      "total": "총 매출",
+      "drinks": "음료 판매",
+      "avgCheck": "테이블 평균 결제액"
+    }
   },
   "Common": {
     "save": "저장",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "플랜을 삭제하시겠습니까?",
     "deleteSubscriptionConfirm": "이 플랜을 삭제하시겠습니까?",
     "copyLink": "링크 복사",
-    "copied": "복사됨!"
+    "copied": "복사됨!",
+    "isMissing": "누락됨",
+    "mustBeNumber": "숫자여야 합니다"
   },
   "Dashboard": {
     "title": "대시보드",
@@ -513,7 +548,7 @@
     "confirmDeleteMessage": "이 활성 플랜을 삭제하시겠습니까? Stripe에 연결된 경우 구독이 즉시 취소됩니다.",
     "delete": "삭제"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "왜 ZiQu인가요?",
     "subtitle": "매장을 인터랙티브 게임 아레나로 바꾸고 매출을 증대시키세요.",
     "heroDesc": "ZiQu는 복잡한 수동 준비 없이도 잊지 못할 경험을 선사하고 싶은 바와 레스토랑 운영자를 위해 설계된 올인원 플랫폼입니다.",
@@ -541,30 +576,7 @@
       }
     },
     "cta": "첫 번째 퀴즈 시작하기",
-    "data": {
-      "title": "업계 데이터 2025-2026",
-      "intro": "디지털 퀴즈가 매장에 미치는 영향에 대한 실제 통계.",
-      "footfall": {
-        "title": "객수 및 체류 시간",
-        "traffic": "+20%-40%",
-        "trafficDesc": "주중 저녁 시간대의 평균 유동 인구 증가율.",
-        "dwell": "+100%",
-        "dwellDesc": "체류 시간이 60분에서 120분으로 두 배 증가.",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "참가자들이 퀴즈 이벤트의 단골 고객이 될 확률."
-      },
-      "consumption": {
-        "title": "소비 통계 (식음료)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "전체 매출의 평균 증가율. 성공적인 사례의 경우 매출이 3배까지 증가.",
-        "drinks": "+15-25%",
-        "drinksDesc": "라운드 시스템이 휴식 시간 중 새로운 음료 주문을 유도.",
-        "avgCheck": "€40-45",
-        "avgCheckDesc": "2025년 기준 테이블/그룹당 예상 평균 결제 금액."
-      }
-    },
     "badge": "매장 운영자를 위해",
-    "dataBadge": "검증된 데이터 — 업계 2025-2026",
     "featuresTitle": "필요한 모든 것이 있습니다.",
     "featuresHighlight": "그 이상은 없습니다.",
     "viewPlansBtn": "플랜 보기",
@@ -575,26 +587,6 @@
       "dwellTime": "체류 시간",
       "revenue": "매출",
       "loyalty": "충성도"
-    },
-    "footfallLabels": {
-      "traffic": "방문객 수 증가",
-      "dwell": "체류 시간",
-      "loyalty": "고객 충성도"
-    },
-    "consumptionLabels": {
-      "total": "총 매출",
-      "drinks": "음료 판매",
-      "avgCheck": "테이블 평균 결제액"
-    },
-    "cta2": {
-      "headline": "시작할 준비가",
-      "headlineHighlight": "되셨나요?",
-      "desc": "이미 ZiQu로 저녁 이벤트를 바꾸고 있는 수백 개의 매장에 합류하세요.",
-      "startFree": "무료로 시작하기",
-      "viewPlans": "플랜 보기",
-      "guarantee1": "5분 내 설정 완료",
-      "guarantee2": "하드웨어 불필요",
-      "guarantee3": "언제든지 취소 가능"
     },
     "calculatorCTA": {
       "title": "실제 수치를 확인할 준비가 되셨나요？",
@@ -633,7 +625,6 @@
     "annualDrink": "음료 수익",
     "annualFood": "음식 업셀",
     "annualTotal": "연간 합계",
-    "cta": "ZiQu로 수익 창출 시작하기",
     "navBack": "왜 ZiQu인가요",
     "navStart": "무료로 시작하기",
     "chartTitle": "귀하 매장의 예상 연간 수익",
@@ -660,6 +651,33 @@
     "ziquCostExcluded": "총액에서 ZiQu 비용 제외",
     "whyZiquWins": "ZiQu가 외부 대행사를 압도하는 이유는 무엇일까요?",
     "explanationTextDynamic": "외부 진행자와 대여용 버저를 사용하는 일반 퀴즈 서비스는 하룻밤에 평균 {minCost} ~ {maxCost}{sym}를 요구합니다. ZiQu는 이러한 비용을 근본적으로 낮추면서 훨씬 더 매력적인 경험을 제공합니다. 여러분의 직원이 직접 카운터에서 진행하여 실제 고객의 열광을 이끌어낼 수 있습니다! 애니메이션, 화면 상의 아바타, 반응형 밈, 비디오 게임 사운드트랙은 오래된 텍스트 퀴즈보다 훨씬 더 오랫동안 사람들의 발길을 머물게 하여 놀라운 평균 객단가로 이어집니다.",
-    "sourceNoteMath": "* 추정치는 수학적 예측이며 특정 메뉴 가격에 따라 다를 수 있습니다."
+    "sourceNoteMath": "* 추정치는 수학적 예측이며 특정 메뉴 가격에 따라 다를 수 있습니다.",
+    "cta": {
+      "headline": "시작할 준비가",
+      "headlineHighlight": "되셨나요?",
+      "desc": "이미 ZiQu로 저녁 이벤트를 바꾸고 있는 수백 개의 매장에 합류하세요.",
+      "startFree": "무료로 시작하기",
+      "viewPlans": "플랜 보기",
+      "guarantee1": "5분 내 설정 완료",
+      "guarantee2": "하드웨어 불필요",
+      "guarantee3": "언제든지 취소 가능"
+    }
+  },
+  "Footer": {
+    "description": "지능형 인터랙티브 퀴즈와 데이터 기반 인사이트로 매장 경험을 한 차원 높여보세요.",
+    "product": "제품",
+    "features": "주요 기능",
+    "pricing": "요금 안내",
+    "calculator": "ROI 계산기",
+    "workWithUs": "인재 채용",
+    "company": "회사 소개",
+    "about": "ZiQu 소개",
+    "blog": "블로그",
+    "contact": "문의하기",
+    "legal": "법적 고지",
+    "privacy": "개인정보 처리방침",
+    "terms": "이용 약관",
+    "cookies": "쿠키 정책",
+    "allRights": "모든 권리 보유."
   }
 }

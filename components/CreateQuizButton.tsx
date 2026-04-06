@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { QuizLimitModal } from "@/components/QuizLimitModal";
-import Link from "next/link";
+import {Button} from "@/components/common/button";
 
 interface CreateQuizButtonProps {
     locale: string;
@@ -20,12 +20,14 @@ export function CreateQuizButton({ locale, t, quizCount, maxQuizzes }: CreateQui
     if (isLimitReached) {
         return (
             <>
-                <button
+                <Button
                     onClick={() => setIsModalOpen(true)}
-                    className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
+                    variant="primary"
+                    size="md"
+                    icon={<Plus size={16} />}
                 >
-                    <Plus size={16} /> {t}
-                </button>
+                    {t}
+                </Button>
                 <QuizLimitModal 
                     isOpen={isModalOpen} 
                     onClose={() => setIsModalOpen(false)} 
@@ -37,11 +39,13 @@ export function CreateQuizButton({ locale, t, quizCount, maxQuizzes }: CreateQui
     }
 
     return (
-        <Link
-            href={`/${locale}/dashboard/create`}
-            className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
-        >
-            <Plus size={16} /> {t}
-        </Link>
+                <Button
+                   href={`/dashboard/create`}
+                    variant="primary"
+                    size="md"
+                    icon={<Plus size={16} />}
+                >
+                    {t}
+                </Button>
     );
 }

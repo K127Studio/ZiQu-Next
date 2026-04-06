@@ -2,8 +2,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { PromotersClientWrapper } from "@/components/PromotersClientWrapper";
+import { PromotersClientWrapper } from "@/components/superadmin/promoters/PromotersClientWrapper";
 import { prisma } from "@/lib/prisma";
+
 
 export const dynamic = "force-dynamic";
 

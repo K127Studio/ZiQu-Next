@@ -30,6 +30,7 @@ interface RevenueChartProps {
     labelTitle: string;
     labelTrend: string;
     labelSourceNote: string;
+    isDark: boolean;
 }
 
 function formatShort(n: number, sym: string) {
@@ -43,7 +44,6 @@ export default function RevenueChart({
     agencyNetPerMonth,
     baselinePerMonth,
     hasAgency,
-    currency,
     currencySymbol: sym,
     labelZiqu,
     labelAgency,
@@ -51,6 +51,7 @@ export default function RevenueChart({
     labelTitle,
     labelTrend,
     labelSourceNote,
+    isDark,
 }: RevenueChartProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const chartRef = useRef<Chart | null>(null);
@@ -59,7 +60,7 @@ export default function RevenueChart({
         if (!canvasRef.current) return;
 
         const months = Array.from({ length: 13 }, (_, i) => i); // 0..12
-        const labels = months.map(m => (m === 0 ? 'Oggi' : `M${m}`));
+        const labels = months.map(m => (m === 0 ? '' : `M${m}`));
 
         const baseData = months.map(m => Math.round(baselinePerMonth * m)); // Normal night revenue
         const agencyData = months.map(m => Math.round((baselinePerMonth + agencyNetPerMonth) * m)); // Normal + Net Agency Extra
@@ -161,7 +162,7 @@ export default function RevenueChart({
                         ticks: {
                             color: tickColor,
                             font: { size: 11, weight: 'bold' },
-                            callback: v => formatShort(Number(v), sym),
+                            callback: (v) => Number(v) === 0 ? '' : formatShort(Number(v), sym),
                         },
                         border: { display: false },
                         beginAtZero: true,
@@ -172,10 +173,10 @@ export default function RevenueChart({
 
         chartRef.current = new Chart(ctx, config);
         return () => { chartRef.current?.destroy(); };
-    }, [ziquNetPerMonth, agencyNetPerMonth, baselinePerMonth, hasAgency, sym, labelZiqu, labelAgency, labelBase]);
+    }, [ziquNetPerMonth, agencyNetPerMonth, baselinePerMonth, hasAgency, sym, labelZiqu, labelAgency, labelBase, isDark]);
 
     return (
-        <div className="bg-white/60 dark:bg-custom-dark/60 rounded-3xl p-6 pb-4 border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md flex-1 flex flex-col min-h-[350px]">
+        <div className="bg-white/60 dark:bg-custom-dark/60 md:rounded-3xl md:p-6 pb-4 md:border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md flex-1 flex flex-col min-h-[500px] md:min-h-[400px]">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div>
                     <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 mb-1">

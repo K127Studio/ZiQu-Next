@@ -6,7 +6,7 @@ import { getPriceDetails } from "@/lib/stripe";
 import { StripeWrapper } from "@/components/StripeWrapper";
 import { CheckoutForm } from "@/components/CheckoutForm";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/lib/navigation';
 import { getTranslations } from "next-intl/server";
 import { getCurrencyForHost } from "@/lib/currencies";
 

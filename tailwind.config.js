@@ -12,6 +12,7 @@ module.exports = {
                     cyan: "#00d3f2",
                     purple: "#c27aff",
                     pink: "#fb64b6",
+                    baby: "#fea4d5",
                     yellow: "#fcc800",
                     cream: "#ffffe3",
                     dark: "#323228",
@@ -53,7 +54,22 @@ module.exports = {
             fontFamily: {
                 view: ["ViewFont", "sans-serif"],
             },
+            animation: {
+                'bounce-right': 'bounce-right 1s infinite',
+            },
+            keyframes: {
+                'bounce-right': {
+                    '0%, 100%': {
+                        transform: 'translateX(5px)',
+                        animationTimingFunction: 'cubic-bezier(0.8, 0, 1, 1)',
+                    },
+                    '50%': {
+                        transform: 'translateX(0)',
+                        animationTimingFunction: 'cubic-bezier(0, 0, 0.2, 1)',
+                    },
+                }
+            }
         },
     },
-    plugins: [],
+    plugins: [require("tailwindcss-animate")],
 };

@@ -1,4 +1,4 @@
-import { ThemeForm } from '@/components/ThemeForm';
+import { ThemeForm } from '@/components/superadmin/themes/ThemeForm';
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 

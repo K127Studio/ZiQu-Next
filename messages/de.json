@@ -22,7 +22,40 @@
     "title": "Innovative Quiz-Plattform",
     "subtitle": "Begeistern Sie Ihr Publikum mit interaktiven Challenges",
     "getStarted": "Jetzt starten",
-    "login": "Anmelden"
+    "login": "Anmelden",
+    "dataBadge": "Verifizierte Daten — Branche 2025-2026",
+    "data": {
+      "title": "Branchendaten 2025-2026",
+      "intro": "Echte Statistiken über den Einfluss digitaler Quizzes auf Standorte.",
+      "footfall": {
+        "title": "Frequenz & Verweildauer",
+        "traffic": "+20%-40%",
+        "trafficDesc": "Durchschnittlicher Frequenzanstieg an Wochentagen.",
+        "dwell": "+100%",
+        "dwellDesc": "Die Verweildauer verdoppelt sich von 60 auf 120 Minuten.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "Teilnehmer werden häufig zu Stammgästen für Quizabende."
+      },
+      "consumption": {
+        "title": "Konsum (F&B)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "Durchschnittliche Umsatzsteigerung. Erfolgreiche Fälle verdreifachen den Umsatz.",
+        "drinks": "+15-25%",
+        "drinksDesc": "Der rundenbasierte Ablauf animiert Gruppen zu neuen Getränkebestellungen.",
+        "avgCheck": "40-45 €",
+        "avgCheckDesc": "Durchschnittlicher Bon pro Tisch/Gruppe für 2025 geschätzt."
+      }
+    },
+    "footfallLabels": {
+      "traffic": "Frequenzanstieg",
+      "dwell": "Verweildauer",
+      "loyalty": "Kundentreue"
+    },
+    "consumptionLabels": {
+      "total": "Gesamtumsatz",
+      "drinks": "Getränkeumsatz",
+      "avgCheck": "Ø Bon / Tisch"
+    }
   },
   "Common": {
     "save": "Speichern",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "Abonnement löschen?",
     "deleteSubscriptionConfirm": "Sind Sie sicher, dass Sie dieses Abonnement löschen möchten?",
     "copyLink": "Link Kopieren",
-    "copied": "Kopiert!"
+    "copied": "Kopiert!",
+    "isMissing": "fehlt",
+    "mustBeNumber": "muss eine Zahl sein"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -513,7 +548,7 @@
     "confirmDeleteMessage": "Möchten Sie diesen Plan wirklich löschen? Wenn er mit Stripe verknüpft ist, wird das Abonnement storniert.",
     "delete": "Löschen"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "Warum ZiQu wählen?",
     "subtitle": "Verwandeln Sie Ihren Standort in eine interaktive Spielearena und steigern Sie Ihren Umsatz.",
     "heroDesc": "ZiQu ist die All-in-One-Plattform für Bar- und Restaurantbesitzer, die ein unvergessliches Erlebnis ohne den Stress der manuellen Organisation bieten möchten.",
@@ -541,30 +576,7 @@
       }
     },
     "cta": "Starten Sie Ihr erstes Quiz",
-    "data": {
-      "title": "Branchendaten 2025-2026",
-      "intro": "Echte Statistiken über den Einfluss digitaler Quizzes auf Standorte.",
-      "footfall": {
-        "title": "Frequenz & Verweildauer",
-        "traffic": "+20%-40%",
-        "trafficDesc": "Durchschnittlicher Frequenzanstieg an Wochentagen.",
-        "dwell": "+100%",
-        "dwellDesc": "Die Verweildauer verdoppelt sich von 60 auf 120 Minuten.",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "Teilnehmer werden häufig zu Stammgästen für Quizabende."
-      },
-      "consumption": {
-        "title": "Konsum (F&B)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "Durchschnittliche Umsatzsteigerung. Erfolgreiche Fälle verdreifachen den Umsatz.",
-        "drinks": "+15-25%",
-        "drinksDesc": "Der rundenbasierte Ablauf animiert Gruppen zu neuen Getränkebestellungen.",
-        "avgCheck": "40-45 €",
-        "avgCheckDesc": "Durchschnittlicher Bon pro Tisch/Gruppe für 2025 geschätzt."
-      }
-    },
     "badge": "Für Gastronomiebetriebe",
-    "dataBadge": "Verifizierte Daten — Branche 2025-2026",
     "featuresTitle": "Alles, was Sie brauchen.",
     "featuresHighlight": "Nicht mehr.",
     "viewPlansBtn": "Pläne ansehen",
@@ -575,26 +587,6 @@
       "dwellTime": "Verweildauer",
       "revenue": "Umsatz",
       "loyalty": "Treue"
-    },
-    "footfallLabels": {
-      "traffic": "Frequenzanstieg",
-      "dwell": "Verweildauer",
-      "loyalty": "Kundentreue"
-    },
-    "consumptionLabels": {
-      "total": "Gesamtumsatz",
-      "drinks": "Getränkeumsatz",
-      "avgCheck": "Ø Bon / Tisch"
-    },
-    "cta2": {
-      "headline": "Bereit zum",
-      "headlineHighlight": "Loslegen?",
-      "desc": "Schließen Sie sich Hunderten von Venues an, die ihre Abende mit ZiQu bereits transformieren.",
-      "startFree": "Kostenlos starten",
-      "viewPlans": "Pläne ansehen",
-      "guarantee1": "Setup in 5 Min.",
-      "guarantee2": "Keine Hardware",
-      "guarantee3": "Jederzeit kündbar"
     },
     "calculatorCTA": {
       "title": "Bereit für Fakten?",
@@ -615,7 +607,7 @@
     "playersSuffix": "Personen",
     "nightsLabel": "📅 Quizabende pro Monat",
     "nightsSuffix": "Abende",
-    "dinnerToggleLabel": "🍽️ Essen einschließen",
+    "dinnerToggleLabel": "Essen einschließen",
     "dinnerToggleDesc": "+20% der Gäste bestellen Essen während des Quiz",
     "sourceNote": "Schätzungen basieren auf Branchendaten 2025-2026. Tatsächliche Ergebnisse können je nach Standort, Format und lokalem Marketing variieren.",
     "mainResultLabel": "Geschätzte monatliche Zusatzeinnahmen",
@@ -633,13 +625,12 @@
     "annualDrink": "Getränkeeinnahmen",
     "annualFood": "Essen-Upsell",
     "annualTotal": "Jahresgesamt",
-    "cta": "Beginnen Sie, mit ZiQu zu verdienen",
     "navBack": "Warum ZiQu",
     "navStart": "Kostenlos starten",
     "chartTitle": "Geschätzte Jahresumsätze Ihres Lokals",
     "chartWith": "Mit ZiQu",
     "chartWithout": "Ohne Quizabende",
-    "hasAgencyToggle": "🎭 Bieten Sie bereits Quizze an?",
+    "hasAgencyToggle": "Bieten Sie bereits Quizze an?",
     "hasAgencyDesc": "Nutzung einer externen Agentur",
     "agencyCostLabel": "💸 Agenturkosten pro Abend",
     "agencyCostSuffix": "/ Abend",
@@ -660,6 +651,33 @@
     "ziquCostExcluded": "ZiQu-Kosten nicht im Betrag enthalten",
     "whyZiquWins": "Warum stellt ZiQu externe Agenturen in den Schatten?",
     "explanationTextDynamic": "Normale Quiz-Dienste mit externem Moderator und gemieteten Buzzern verlangen im Durchschnitt {minCost} bis {maxCost} {sym} pro Abend. ZiQu beseitigt diese Kosten komplett und bietet ein ungemein fesselnderes Erlebnis: Ihr eigenes Personal kann vom Tresen aus moderieren und die Begeisterung Ihrer echten Kundschaft entfachen! Die Animationen, On-Screen-Avatare, reaktiven Memes und der Videospiel-Soundtrack fesseln die Leute viel länger als ein altes Text-Quiz, was zu atemberaubenden Durchschnittsbons führt.",
-    "sourceNoteMath": "* Schätzungen sind mathematische Projektionen und können je nach spezifischer Preisliste variieren."
+    "sourceNoteMath": "* Schätzungen sind mathematische Projektionen und können je nach spezifischer Preisliste variieren.",
+    "cta": {
+      "headline": "Bereit zum",
+      "headlineHighlight": "Loslegen?",
+      "desc": "Schließen Sie sich Hunderten von Venues an, die ihre Abende mit ZiQu bereits transformieren.",
+      "startFree": "Kostenlos starten",
+      "viewPlans": "Pläne ansehen",
+      "guarantee1": "Setup in 5 Min.",
+      "guarantee2": "Keine Hardware",
+      "guarantee3": "Jederzeit kündbar"
+    }
+  },
+  "Footer": {
+    "description": "Verbessern Sie das Erlebnis Ihres Standorts mit intelligenten, interaktiven Quizzen und datengesteuerten Einblicken.",
+    "product": "Produkt",
+    "features": "Funktionen",
+    "pricing": "Preise",
+    "calculator": "ROI-Rechner",
+    "workWithUs": "Arbeiten Sie mit uns",
+    "company": "Unternehmen",
+    "about": "Über uns",
+    "blog": "Blog",
+    "contact": "Kontakt",
+    "legal": "Rechtliches",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "cookies": "Cookie-Richtlinie",
+    "allRights": "Alle Rechte vorbehalten."
   }
 }

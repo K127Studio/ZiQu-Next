@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
 import { Plus, Edit2 } from "lucide-react";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
-import DeleteThemeButton from "@/components/DeleteThemeButton";
+import { Link } from '@/lib/navigation';
+import DeleteThemeButton from "@/components/superadmin/themes/DeleteThemeButton";
+import { Card, CardBody, CardFooter } from "@/components/common/card";
+import {Button} from "@/components/common/button";
 
 export const dynamic = "force-dynamic";
 
@@ -61,71 +62,70 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
                 </Link>
             </div>
 
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {themes.map((theme) => (
-                    <div key={theme.id} className="relative bg-white dark:bg-custom-dark rounded-2xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 overflow-hidden group transition-all hover:shadow-xl hover:shadow-custom-purple/10">
-                        {/* Preview Area */}
-                        <div 
-                            className="h-32 w-full relative overflow-hidden"
-                            style={{ 
-                                backgroundColor: theme.primaryColor || '#c27aff',
-                                backgroundImage: (theme.hasBgImage && !theme.isVideo) ? `url(/api/theme/media?type=bgImage&themeId=${theme.id})` : 'none',
-                                backgroundSize: 'cover',
-                                backgroundPosition: 'center'
-                            }}
-                        >
-                            {theme.hasBgImage && theme.isVideo && (
-                                <video
-                                    src={`/api/theme/media?type=bgImage&themeId=${theme.id}`}
-                                    muted
-                                    playsInline
-                                    preload="metadata"
-                                    className="absolute inset-0 w-full h-full object-cover"
-                                />
-                            )}
-                            <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-                            <div className="absolute bottom-4 left-6">
-                                <h3 className="text-white text-2xl font-black uppercase tracking-tight">
-                                    {theme.name}
-                                </h3>
-                            </div>
-                        </div>
+                    <Card key={theme.id}>
 
-                        {/* Details Area */}
-                        <div className="p-6 space-y-4">
-                            <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                <span>{t('primary')}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.primaryColor || '#ccc' }}></span>
-                                    {theme.primaryColor}
+                        <CardBody className="p-0">
+                            <div
+                                className="h-32 w-full relative overflow-hidden"
+                                style={{
+                                    backgroundColor: theme.primaryColor || '#c27aff',
+                                    backgroundImage: (theme.hasBgImage && !theme.isVideo) ? `url(/api/theme/media?type=bgImage&themeId=${theme.id})` : 'none',
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center'
+                                }}
+                            >
+                                {theme.hasBgImage && theme.isVideo && (
+                                    <video
+                                        src={`/api/theme/media?type=bgImage&themeId=${theme.id}`}
+                                        muted
+                                        playsInline
+                                        preload="metadata"
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                )}
+                                <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+                                <div className="absolute bottom-4 left-6">
+                                    <h3 className="text-white text-2xl font-black uppercase tracking-tight">
+                                        {theme.name}
+                                    </h3>
                                 </div>
                             </div>
-                            <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                <span>{t('secondary')}</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.secondaryColor || '#ccc' }}></span>
-                                    {theme.secondaryColor}
+                            <div className="px-6 py-4 space-y-4">
+
+                                <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
+                                    <span>{t('primary')}</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.primaryColor || '#ccc' }}></span>
+                                        {theme.primaryColor}
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
+                                    <span>{t('secondary')}</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.secondaryColor || '#ccc' }}></span>
+                                        {theme.secondaryColor}
+                                    </div>
                                 </div>
                             </div>
-                            
-                            <hr className="border-custom-dark/5 dark:border-custom-cream/5" />
-                            
-                            <div className="flex justify-between items-center pt-2">
-                                <span className="text-[10px] uppercase font-black tracking-widest text-custom-dark/30 dark:text-custom-cream/30">
-                                    {t('added')} {new Date(theme.createdAt).toLocaleDateString()}
-                                </span>
+                        </CardBody>
+                        <CardFooter>
+                            <div className="flex justify-end items-center">
+
                                 <div className="flex items-center gap-2">
-                                    <Link 
-                                        href={`/${locale}/dashboard/themes/edit/${theme.id}`}
-                                        className="p-2 bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/60 dark:text-custom-cream/60 hover:text-custom-purple rounded-xl transition-all hover:bg-custom-purple/10 block"
-                                    >
-                                        <Edit2 size={16} />
-                                    </Link>
+                                    <Button
+                                        href={`/dashboard/themes/edit/${theme.id}`}
+                                        icon={<Edit2 size={16} />}
+                                        variant="outline"
+                                        size="xs"
+                                    ></Button>
                                     <DeleteThemeButton id={theme.id} />
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        </CardFooter>
+                    </Card>
                 ))}
             </div>
 

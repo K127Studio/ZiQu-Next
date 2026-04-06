@@ -68,15 +68,35 @@ export async function POST(req: Request) {
 
         const data = await req.json();
 
+        // Backend Validation
+        const errors: string[] = [];
+        if (!data.name) errors.push("name");
+        
+        const isNumeric = (val: any) => val !== undefined && val !== null && val !== "" && !isNaN(Number(val));
+        
+        if (!isNumeric(data.maxQuizzes)) errors.push("maxQuizzes");
+        if (!isNumeric(data.maxSessionsPerMonth)) errors.push("maxSessionsPerMonth");
+        
+        if (data.hasAiAssistant === undefined || data.hasAiAssistant === null) {
+            errors.push("hasAiAssistant");
+        }
+
+        if (errors.length > 0) {
+            return NextResp.json({ 
+                error: "validationError", 
+                errors 
+            }, { status: 400 });
+        }
+
         const newSubscription = await prisma.subscription.create({
             data: {
                 name: data.name,
                 stripePriceIdMonthly: data.stripePriceIdMonthly || null,
                 stripePriceIdSemestral: data.stripePriceIdSemestral || null,
                 stripePriceIdAnnual: data.stripePriceIdAnnual || null,
-                maxQuizzes: data.maxQuizzes !== null ? data.maxQuizzes : null,
-                maxSessionsPerMonth: data.maxSessionsPerMonth !== null ? data.maxSessionsPerMonth : null,
-                hasAiAssistant: data.hasAiAssistant || false,
+                maxQuizzes: parseInt(data.maxQuizzes, 10),
+                maxSessionsPerMonth: parseInt(data.maxSessionsPerMonth, 10),
+                hasAiAssistant: !!data.hasAiAssistant,
                 themes: data.themeIds && data.themeIds.length > 0 ? {
                     connect: data.themeIds.map((id: string) => ({ id }))
                 } : undefined

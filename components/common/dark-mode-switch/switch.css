@@ -1,0 +1,70 @@
+.theme-toggle {
+  --theme-toggle-duration: 1250ms;
+  /* Rimuoviamo all:unset e usiamo un reset più mirato */
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex; /* Meglio di flex per bottoni piccoli */
+  align-items: center;
+  justify-content: center;
+  transition: color var(--theme-toggle-duration) ease;
+  position: relative;
+  z-index: 100; /* Forza sopra i background del modale */
+  touch-action: manipulation; /* Ottimizza il click su mobile */
+}
+
+.theme-toggle__simple {
+  will-change: transform;
+  transition: transform var(--theme-toggle-duration) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle__simple g circle {
+  transition: fill var(--theme-toggle-duration) ease,
+              r var(--theme-toggle-duration) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle__simple clipPath path {
+  transition: transform var(--theme-toggle-duration) cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: 32px 7px;
+}
+
+/* Toggled (Dark Mode) Styles */
+.theme-toggle--toggled .theme-toggle__simple {
+  transform: rotate(-15deg);
+}
+
+.theme-toggle--toggled .theme-toggle__simple clipPath path {
+  transform: translate(-14px, 4px) scale(1.2);
+}
+
+.theme-toggle--toggled .theme-toggle__simple g circle {
+  fill: #fcc800; /* custom-cream */
+}
+
+/* Untoggled (Light Mode) Styles */
+.theme-toggle--untoggled .theme-toggle__simple g circle {
+  fill: #fcc800; /* custom-dark */
+}
+
+/* Reversed Logic (if needed) */
+.theme-toggle--reversed .theme-toggle__simple {
+  transform: rotate(15deg);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:not(.theme-toggle--force-motion) * {
+    transition: none !important;
+  }
+}
+
+/* Hover effects for a premium feel */
+.theme-toggle:hover .theme-toggle__simple {
+  filter: drop-shadow(0 0 8px rgba(194, 122, 255, 0.3)); /* subtle purple glow */
+}
+
+.dark .theme-toggle:hover .theme-toggle__simple {
+  filter: drop-shadow(0 0 12px rgba(0, 211, 242, 0.4)); /* subtle cyan glow for dark mode */
+}

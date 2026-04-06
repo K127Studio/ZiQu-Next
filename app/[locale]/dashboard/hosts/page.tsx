@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
-import { HostsClientWrapper } from "@/components/HostsClientWrapper";
+import { HostsClientWrapper } from "@/components/superadmin/hosts/HostsClientWrapper";
 import { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -33,80 +33,47 @@ export default async function HostsPage({
     let whereClause: Prisma.QuizHostWhereInput = {};
 
     if (searchString) {
-        // Remove spaces and normalize for better matching if it's a phone number
         const normalizedSearch = searchString.replace(/\s+/g, '');
         const isEmail = searchString.includes('@');
 
         if (isEmail) {
-            whereClause = {
-                user: {
-                    email: {
-                        contains: searchString,
-                        mode: 'insensitive'
-                    }
-                }
-            };
+            whereClause = { user: { email: { contains: searchString, mode: 'insensitive' } } };
         } else if (/^\+?[\d\-\(\)]+$/.test(normalizedSearch)) {
-            whereClause = {
-                phone: {
-                    contains: normalizedSearch,
-                    mode: 'insensitive'
-                }
-            };
+            whereClause = { phone: { contains: normalizedSearch, mode: 'insensitive' } };
         } else {
             whereClause = {
                 OR: [
-                    {
-                        user: {
-                            name: {
-                                contains: searchString,
-                                mode: 'insensitive'
-                            }
-                        }
-                    },
-                    {
-                        user: {
-                            email: {
-                                contains: searchString,
-                                mode: 'insensitive'
-                            }
-                        }
-                    }
+                    { user: { name: { contains: searchString, mode: 'insensitive' } } },
+                    { user: { email: { contains: searchString, mode: 'insensitive' } } }
                 ]
             };
         }
     }
 
+    // LOAD LEGGERO: Prendiamo solo logo, email, nome, sub e per la revenue. Niente date o conteggi.
     const [hosts, totalItems, subscriptions, revenueGroups] = await Promise.all([
         prisma.quizHost.findMany({
             where: whereClause,
-            include: {
-                user: true,
-                subscription: true,
+            select: {
+                id: true,
+                userId: true,
+                logo: true,
+                user: { select: { name: true, email: true } },
+                subscription: { select: { name: true } },
                 subscriptionPlans: {
                     select: {
                         stripeCustomerId: true,
                         stripeSubscriptionId: true,
-                        status: true,
-                        paidAmount: true,
-                        currency: true,
                     },
                     orderBy: { createdAt: 'desc' },
-                    take: 10,
-                },
-                _count: {
-                    select: { quizzes: true }
+                    take: 1,
                 }
             },
-            orderBy: {
-                id: 'desc'
-            },
+            orderBy: { id: 'desc' },
             skip,
             take: limit
         }),
-        prisma.quizHost.count({
-            where: whereClause
-        }),
+        prisma.quizHost.count({ where: whereClause }),
         prisma.subscription.findMany(),
         (prisma.subscriptionPlan as any).groupBy({
             by: ['hostId', 'currency'],
@@ -115,7 +82,6 @@ export default async function HostsPage({
         })
     ]);
 
-    // Build a revenue lookup: hostId -> [{ amount, currency }]
     const revenueMap: Record<string, { amount: number; currency: string }[]> = {};
     for (const group of revenueGroups) {
         const hostId = (group as any).hostId as string;
@@ -131,20 +97,14 @@ export default async function HostsPage({
             id: h.id,
             userId: h.userId,
             logo: h.logo ? 'base64_omitted' : null,
-            totalPlayers: h.totalPlayers,
-            createdAt: (h as any).createdAt?.toISOString() || new Date().toISOString(),
             user: {
                 name: h.user.name,
-                email: h.user.email,
-                lastSession: (h as any).lastActiveSession?.toISOString() || null
+                email: h.user.email
             },
-            subscription: h.subscription ? {
-                name: h.subscription.name
-            } : null,
+            subscription: h.subscription ? { name: h.subscription.name } : null,
             stripeCustomerId: latestPlan?.stripeCustomerId || null,
             stripeSubscriptionId: latestPlan?.stripeSubscriptionId || null,
-            revenue: revenueMap[h.id] || [],
-            _count: h._count
+            revenue: revenueMap[h.id] || []
         };
     });
 

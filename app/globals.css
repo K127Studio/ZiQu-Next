@@ -12,6 +12,12 @@
   initial-value: oklch(0.714 0.23 353.49);
 }
 
+@property --color-custom-baby {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(0.82 0.09 350); /* Corrisponde circa a #fea4d5 */
+}
+
 @property --color-custom-cyan {
   syntax: '<color>';
   inherits: true;
@@ -96,30 +102,62 @@
   --animate-pressure-combined: pressure-pulse 0.5s infinite ease-in-out, pressure-vibrate 0.1s infinite linear;
 
   @keyframes pressure-pulse {
-    0% { transform: scale(1); filter: brightness(1); background-color: rgb(0, 0, 0); }
-    50% { transform: scale(1.02); filter: brightness(1.2) drop-shadow(0 0 20px rgba(220, 38, 38, 0.5)); background-color: rgb(69, 10, 10); }
-    100% { transform: scale(1); filter: brightness(1); background-color: rgb(0, 0, 0); }
+    0% {
+      transform: scale(1);
+      filter: brightness(1);
+      background-color: rgb(0, 0, 0);
+    }
+
+    50% {
+      transform: scale(1.02);
+      filter: brightness(1.2) drop-shadow(0 0 20px rgba(220, 38, 38, 0.5));
+      background-color: rgb(69, 10, 10);
+    }
+
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+      background-color: rgb(0, 0, 0);
+    }
   }
+
   @keyframes pressure-vibrate {
-    0% { transform: translate(0); }
-    25% { transform: translate(2px, -2px); }
-    50% { transform: translate(-2px, 2px); }
-    75% { transform: translate(2px, 2px); }
-    100% { transform: translate(0); }
+    0% {
+      transform: translate(0);
+    }
+
+    25% {
+      transform: translate(2px, -2px);
+    }
+
+    50% {
+      transform: translate(-2px, 2px);
+    }
+
+    75% {
+      transform: translate(2px, 2px);
+    }
+
+    100% {
+      transform: translate(0);
+    }
   }
 
   @keyframes accordion-down {
     from {
       height: 0;
     }
+
     to {
       height: var(--radix-accordion-content-height);
     }
   }
+
   @keyframes accordion-up {
     from {
       height: var(--radix-accordion-content-height);
     }
+
     to {
       height: 0;
     }
@@ -129,23 +167,18 @@
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
-  @media (width >= --theme(--breakpoint-sm)) {
+
+  @media (width >=--theme(--breakpoint-sm)) {
     max-width: none;
   }
-  @media (width >= 1400px) {
+
+  @media (width >=1400px) {
     max-width: 1400px;
   }
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
+
   *,
   ::after,
   ::before,
@@ -257,11 +290,13 @@
   }
 
   /* 2. Configurazione Webkit (Chrome, Safari, Edge) */
-  
+
   /* Dimensione della scrollbar */
   ::-webkit-scrollbar {
-    width: 5px;  /* Molto sottile */
-    height: 5px; /* Per scroll orizzontale */
+    width: 5px;
+    /* Molto sottile */
+    height: 5px;
+    /* Per scroll orizzontale */
   }
 
   /* Track (Sfondo) */
@@ -272,7 +307,8 @@
   /* Thumb (Barra mobile) */
   ::-webkit-scrollbar-thumb {
     background: var(--color-custom-dark);
-    border-radius: 100px; /* Apici arrotondati */
+    border-radius: 100px;
+    /* Apici arrotondati */
   }
 
   /* Gestione Dark Mode per Webkit */
@@ -293,18 +329,17 @@
 @layer utilities {
   .custom-bg {
     background:
-      linear-gradient(
-        245.93deg,
-        rgba(251, 100, 182, 0.16) 0%, /* Pink */
-        rgba(251, 100, 182, 0) 36.63%
-      ),
-      linear-gradient(
-        186.67deg,
-        rgba(194, 122, 255, 0.2) 17.55%, /* Purple */
+      linear-gradient(245.93deg,
+        rgba(251, 100, 182, 0.16) 0%,
+        /* Pink */
+        rgba(251, 100, 182, 0) 36.63%),
+      linear-gradient(186.67deg,
+        rgba(194, 122, 255, 0.2) 17.55%,
+        /* Purple */
         rgba(194, 122, 255, 0.2) 21.02%,
-        rgba(194, 122, 255, 0) 91.62%
-      ),
-      #323228; /* Dark */
+        rgba(194, 122, 255, 0) 91.62%),
+      #323228;
+    /* Dark */
     background-origin: border-box;
     background-clip: border-box;
   }
@@ -314,6 +349,7 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply text-foreground;
   }
@@ -323,14 +359,13 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 }
 
-/*
-  ---break---
-*/
+
 
 @theme inline {
   --blur-xxs: 2px;
@@ -374,6 +409,7 @@
   --color-custom-cyan: oklch(0.781 0.17 197.64);
   --color-custom-purple: oklch(0.702 0.23 293.36);
   --color-custom-pink: oklch(0.714 0.23 353.49);
+  --color-custom-baby: oklch(0.82 0.09 350);
   --color-custom-yellow: oklch(0.817 0.2 81.65);
   --color-custom-cream: oklch(0.99 0.02 95);
   --color-custom-dark: oklch(0.25 0.01 90);
@@ -387,21 +423,36 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.02 95);      /* Cream ffffe3 */
-  --foreground: oklch(0.25 0.01 90);      /* Dark 323228 */
-  --card: oklch(0.99 0.02 95);            /* Cream */
-  --card-foreground: oklch(0.25 0.01 90); /* Dark */
-  --popover: oklch(0.99 0.02 95);         /* Cream */
-  --popover-foreground: oklch(0.25 0.01 90); /* Dark */
-  --primary: oklch(0.781 0.17 197.64);    /* Cyan 00d3f2 */
-  --primary-foreground: oklch(0.99 0.02 95); /* Cream */
-  --secondary: oklch(0.702 0.23 293.36);  /* Purple c27aff */
-  --secondary-foreground: oklch(0.99 0.02 95); /* Cream */
-  --muted: oklch(0.817 0.2 81.65);        /* Yellow fcc800 */
-  --muted-foreground: oklch(0.25 0.01 90); /* Dark */
-  --accent: oklch(0.714 0.23 353.49);     /* Pink fb64b6 */
-  --accent-foreground: oklch(0.99 0.02 95); /* Cream */
-  --destructive: oklch(0.577 0.245 27.325); /* Unchanged */
+  --background: oklch(0.99 0.02 95);
+  /* Cream ffffe3 */
+  --foreground: oklch(0.25 0.01 90);
+  /* Dark 323228 */
+  --card: oklch(0.99 0.02 95);
+  /* Cream */
+  --card-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --popover: oklch(0.99 0.02 95);
+  /* Cream */
+  --popover-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --primary: oklch(0.781 0.17 197.64);
+  /* Cyan 00d3f2 */
+  --primary-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --secondary: oklch(0.702 0.23 293.36);
+  /* Purple c27aff */
+  --secondary-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --muted: oklch(0.817 0.2 81.65);
+  /* Yellow fcc800 */
+  --muted-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --accent: oklch(0.714 0.23 353.49);
+  /* Pink fb64b6 */
+  --accent-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --destructive: oklch(0.577 0.245 27.325);
+  /* Unchanged */
   --border: oklch(0.25 0.01 90 / 20%);
   --input: oklch(0.25 0.01 90 / 20%);
   --ring: oklch(0.781 0.17 197.64);
@@ -425,21 +476,36 @@
 */
 
 .dark {
-  --background: oklch(0.25 0.01 90);      /* Dark 323228 */
-  --foreground: oklch(0.99 0.02 95);      /* Cream ffffe3 */
-  --card: oklch(0.25 0.01 90);            /* Dark */
-  --card-foreground: oklch(0.99 0.02 95); /* Cream */
-  --popover: oklch(0.25 0.01 90);         /* Dark */
-  --popover-foreground: oklch(0.99 0.02 95); /* Cream */
-  --primary: oklch(0.781 0.17 197.64);    /* Cyan 00d3f2 */
-  --primary-foreground: oklch(0.25 0.01 90); /* Dark */
-  --secondary: oklch(0.702 0.23 293.36);  /* Purple c27aff */
-  --secondary-foreground: oklch(0.25 0.01 90); /* Dark */
-  --muted: oklch(0.817 0.2 81.65);        /* Yellow fcc800 */
-  --muted-foreground: oklch(0.99 0.02 95); /* Cream */
-  --accent: oklch(0.714 0.23 353.49);     /* Pink fb64b6 */
-  --accent-foreground: oklch(0.25 0.01 90); /* Dark */
-  --destructive: oklch(0.704 0.191 22.216); /* Unchanged */
+  --background: oklch(0.25 0.01 90);
+  /* Dark 323228 */
+  --foreground: oklch(0.99 0.02 95);
+  /* Cream ffffe3 */
+  --card: oklch(0.25 0.01 90);
+  /* Dark */
+  --card-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --popover: oklch(0.25 0.01 90);
+  /* Dark */
+  --popover-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --primary: oklch(0.781 0.17 197.64);
+  /* Cyan 00d3f2 */
+  --primary-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --secondary: oklch(0.702 0.23 293.36);
+  /* Purple c27aff */
+  --secondary-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --muted: oklch(0.817 0.2 81.65);
+  /* Yellow fcc800 */
+  --muted-foreground: oklch(0.99 0.02 95);
+  /* Cream */
+  --accent: oklch(0.714 0.23 353.49);
+  /* Pink fb64b6 */
+  --accent-foreground: oklch(0.25 0.01 90);
+  /* Dark */
+  --destructive: oklch(0.704 0.191 22.216);
+  /* Unchanged */
   --border: oklch(0.99 0.02 95 / 20%);
   --input: oklch(0.99 0.02 95 / 20%);
   --ring: oklch(0.781 0.17 197.64);
@@ -463,17 +529,63 @@
 */
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
   * {
-    transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease, text-decoration-color 1.2s ease, fill 1.2s ease, stroke 1.2s ease, --color-custom-purple 1.2s ease, --color-custom-pink 1.2s ease, --color-custom-cyan 1.2s ease, --color-custom-yellow 1.2s ease, --color-custom-cream 1.2s ease, --color-custom-dark 1.2s ease;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, text-decoration-color 0.3s ease, fill 0.3s ease, stroke 0.3s ease;
   }
+
+  .no-transition * {
+    transition: none !important;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground shrink-0;
   }
+
   ::selection {
-    background-color: oklch(0.702 0.23 293.36 / 30%); /* custom-purple with opacity */
-    color: oklch(0.25 0.01 90); /* custom-dark */
+    background-color: oklch(0.702 0.23 293.36 / 30%);
+    /* custom-purple with opacity */
+    color: oklch(0.25 0.01 90);
+    /* custom-dark */
   }
+
   &:is(.dark *) ::selection {
     color: white;
+  }
+
+  select {
+    appearance: base-select !important;
+  }
+
+  select::picker-icon {
+    /* 1. Svuota l'icona di default */
+    content: "";
+
+    /* 2. Imposta le dimensioni */
+    width: 1.2em;
+    height: 1.2em;
+
+    /* 3. Scegli il colore di base (il tuo grigio) */
+    background-color: #999999;
+
+    /* 4. Inserisci il tuo SVG come maschera (questo disegnerà la forma ritagliando il background) */
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+
+    /* 5. Mantiene l'animazione di rotazione */
+    transition: rotate 0.5s ease;
+  }
+
+  select:open::picker-icon {
+    rotate: x 180deg;
   }
 }

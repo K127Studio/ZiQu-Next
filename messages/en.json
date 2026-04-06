@@ -22,7 +22,40 @@
     "title": "Innovative Quiz Platform",
     "subtitle": "Engage your audience with interactive challenges",
     "getStarted": "Get Started",
-    "login": "Login"
+    "login": "Login",
+    "dataBadge": "Verified Data — Industry 2025-2026",
+    "data": {
+      "title": "Industry Data 2025-2026",
+      "intro": "Real-world statistics on the impact of digital quizzes in venues.",
+      "footfall": {
+        "title": "Footfall & Dwell Time",
+        "traffic": "+20%-40%",
+        "trafficDesc": "Average increase in traffic observed during midweek nights.",
+        "dwell": "+100%",
+        "dwellDesc": "Dwell time doubles, increasing from 60 to 120 minutes.",
+        "loyalty": "+60-70%",
+        "loyaltyDesc": "Participants likely to become regulars for quiz nights."
+      },
+      "consumption": {
+        "title": "Consumption (Food & Drink)",
+        "totalIncrease": "+25%",
+        "totalIncreaseDesc": "Average increase in total sales. Top-tier cases can triple the turnover.",
+        "drinks": "+15-25%",
+        "drinksDesc": "The round-based nature encourages groups to order new drinks.",
+        "avgCheck": "€40-45",
+        "avgCheckDesc": "Average check per table/group estimated for 2025."
+      }
+    },
+    "consumptionLabels": {
+      "total": "Total Sales",
+      "drinks": "Drink Sales",
+      "avgCheck": "Avg. Check / Table"
+    },
+    "footfallLabels": {
+      "traffic": "Increased Footfall",
+      "dwell": "Dwell Time",
+      "loyalty": "Customer Loyalty"
+    }
   },
   "Common": {
     "save": "Save",
@@ -42,7 +75,9 @@
     "deleteSubscriptionTitle": "Delete Subscription?",
     "deleteSubscriptionConfirm": "Are you sure you want to delete this subscription?",
     "copyLink": "Copy Link",
-    "copied": "Copied!"
+    "copied": "Copied!",
+    "isMissing": "is missing",
+    "mustBeNumber": "must be a number"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -515,7 +550,7 @@
     "confirmDeleteMessage": "Are you sure you want to delete this active plan? If linked to Stripe, the subscription will be cancelled immediately.",
     "delete": "Delete"
   },
-  "WhyZiQu": {
+  "ForVenues": {
     "title": "Why Choose ZiQu?",
     "subtitle": "Transform your venue into an interactive gaming arena and boost your revenue.",
     "heroDesc": "ZiQu is the all-in-one platform designed for bar and restaurant owners who want to offer an unforgettable experience without the stress of manual organization.",
@@ -543,30 +578,7 @@
       }
     },
     "cta": "Start Your First Quiz Now",
-    "data": {
-      "title": "Industry Data 2025-2026",
-      "intro": "Real-world statistics on the impact of digital quizzes in venues.",
-      "footfall": {
-        "title": "Footfall & Dwell Time",
-        "traffic": "+20%-40%",
-        "trafficDesc": "Average increase in traffic observed during midweek nights.",
-        "dwell": "+100%",
-        "dwellDesc": "Dwell time doubles, increasing from 60 to 120 minutes.",
-        "loyalty": "+60-70%",
-        "loyaltyDesc": "Participants likely to become regulars for quiz nights."
-      },
-      "consumption": {
-        "title": "Consumption (Food & Drink)",
-        "totalIncrease": "+25%",
-        "totalIncreaseDesc": "Average increase in total sales. Top-tier cases can triple the turnover.",
-        "drinks": "+15-25%",
-        "drinksDesc": "The round-based nature encourages groups to order new drinks.",
-        "avgCheck": "€40-45",
-        "avgCheckDesc": "Average check per table/group estimated for 2025."
-      }
-    },
     "badge": "For Venue Owners",
-    "dataBadge": "Verified Data — Industry 2025-2026",
     "featuresTitle": "Everything you need.",
     "featuresHighlight": "Nothing more.",
     "viewPlansBtn": "View Plans",
@@ -577,26 +589,6 @@
       "dwellTime": "Dwell Time",
       "revenue": "Revenue",
       "loyalty": "Loyalty"
-    },
-    "footfallLabels": {
-      "traffic": "Increased Footfall",
-      "dwell": "Dwell Time",
-      "loyalty": "Customer Loyalty"
-    },
-    "consumptionLabels": {
-      "total": "Total Sales",
-      "drinks": "Drink Sales",
-      "avgCheck": "Avg. Check / Table"
-    },
-    "cta2": {
-      "headline": "Ready to",
-      "headlineHighlight": "Start?",
-      "desc": "Join hundreds of venues already transforming their nights with ZiQu.",
-      "startFree": "Start for Free",
-      "viewPlans": "View Plans",
-      "guarantee1": "5-min setup",
-      "guarantee2": "No hardware",
-      "guarantee3": "Cancel anytime"
     },
     "calculatorCTA": {
       "title": "Ready to see the numbers?",
@@ -635,7 +627,6 @@
     "annualDrink": "Drink Revenue",
     "annualFood": "Food Upsell",
     "annualTotal": "Total Year",
-    "cta": "Start earning with ZiQu",
     "navBack": "Why ZiQu",
     "navStart": "Start Free",
     "chartTitle": "Estimated annual revenues of your venue",
@@ -662,7 +653,17 @@
     "ziquCostExcluded": "ZiQu cost excluded from the amount",
     "whyZiquWins": "Why does ZiQu crush external agencies?",
     "explanationTextDynamic": "Standard quiz services with an external host and rented buzzers typically ask for {minCost} to {maxCost} {sym} per night on average. ZiQu completely eliminates these costs by offering a vastly more engaging experience: your own staff can host from the counter, setting your actual customers on fire! The animations, on-screen avatars, reactive memes, and videogame soundtracks keep people hooked for much longer than a boring text quiz, leading to jaw-dropping average checks.",
-    "sourceNoteMath": "* Estimates are mathematical projections and may vary depending on the specific menu."
+    "sourceNoteMath": "* Estimates are mathematical projections and may vary depending on the specific menu.",
+    "cta": {
+      "headline": "Ready to",
+      "headlineHighlight": "Start?",
+      "desc": "Join hundreds of venues already transforming their nights with ZiQu.",
+      "startFree": "Start for Free",
+      "viewPlans": "View Plans",
+      "guarantee1": "5-min setup",
+      "guarantee2": "No hardware",
+      "guarantee3": "Cancel anytime"
+    }
   },
   "Promoters": {
     "title": "Promoters Management",
@@ -746,8 +747,8 @@
       "creating": "Creating...",
       "codeLabel": "Promo Code (e.g., SUMMER25)",
       "codePlaceholder": "E.G. SUMMER2025",
-      "expiresLabel": "Expiration Date (Optional)",
-      "maxRedemptions": "Max Redemptions (Optional)",
+      "expiresLabel": "Expiration Date",
+      "maxRedemptions": "Max Redemptions",
       "maxRedemptionsPlaceholder": "Unlimited",
       "firstTimeOnly": "First purchase only",
       "firstTimeOnlyDesc": "The code will only work if the customer has never made a purchase.",
@@ -791,5 +792,22 @@
       "FOREVER": "Forever",
       "REPEATING": "Repeating for {months} months"
     }
+  },
+  "Footer": {
+    "description": "Elevate your venue's experience with intelligent, interactive quizzes and data-driven insights.",
+    "product": "Product",
+    "features": "Features",
+    "pricing": "Pricing",
+    "calculator": "ROI Calculator",
+    "workWithUs": "Work with us",
+    "company": "Company",
+    "about": "About Us",
+    "blog": "Blog",
+    "contact": "Contact",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "cookies": "Cookie Policy",
+    "allRights": "All rights reserved."
   }
 }

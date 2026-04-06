@@ -14,6 +14,29 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
         const data = await req.json();
 
+        // ----------------------------------------------------
+        // AGGIUNTA LA VALIDAZIONE BACKEND (Uguale al POST)
+        // ----------------------------------------------------
+        const errors: string[] = [];
+        if (!data.name) errors.push("name");
+        
+        const isNumeric = (val: any) => val !== undefined && val !== null && val !== "" && !isNaN(Number(val));
+        
+        if (!isNumeric(data.maxQuizzes)) errors.push("maxQuizzes");
+        if (!isNumeric(data.maxSessionsPerMonth)) errors.push("maxSessionsPerMonth");
+        
+        if (data.hasAiAssistant === undefined || data.hasAiAssistant === null) {
+            errors.push("hasAiAssistant");
+        }
+
+        if (errors.length > 0) {
+            return NextResp.json({ 
+                error: "validationError", 
+                errors 
+            }, { status: 400 });
+        }
+        // ----------------------------------------------------
+
         const updatedSubscription = await prisma.subscription.update({
             where: { id },
             data: {
@@ -21,8 +44,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 stripePriceIdMonthly: data.stripePriceIdMonthly || null,
                 stripePriceIdSemestral: data.stripePriceIdSemestral || null,
                 stripePriceIdAnnual: data.stripePriceIdAnnual || null,
-                maxQuizzes: data.maxQuizzes !== null ? data.maxQuizzes : null,
-                maxSessionsPerMonth: data.maxSessionsPerMonth !== null ? data.maxSessionsPerMonth : null,
+                maxQuizzes: data.maxQuizzes !== null ? parseInt(data.maxQuizzes, 10) : -1,
+                maxSessionsPerMonth: data.maxSessionsPerMonth !== null ? parseInt(data.maxSessionsPerMonth, 10) : -1,
                 hasAiAssistant: data.hasAiAssistant || false,
                 themes: data.themeIds ? {
                     set: data.themeIds.map((id: string) => ({ id }))
