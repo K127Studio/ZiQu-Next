@@ -65,6 +65,7 @@
     "edit": "Edit",
     "loading": "Loading...",
     "search": "Search",
+    "back": "Back",
     "noResults": "No results found",
     "error": "An error occurred",
     "errorDeletion": "Error during deletion",
@@ -77,7 +78,11 @@
     "copyLink": "Copy Link",
     "copied": "Copied!",
     "isMissing": "is missing",
-    "mustBeNumber": "must be a number"
+    "mustBeNumber": "must be a number",
+    "invalidFormat": "is not valid",
+    "tooShort": "is too short (min {min} characters)",
+    "tooLong": "is too long (max {max} characters)",
+    "superAdminError": "User found but not authorized on this route. Please log in through the dedicated portal."
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -194,18 +199,40 @@
     "quizNotFound": "Quiz not found"
   },
   "Login": {
-    "title": "Login",
+    "title": "Welcome Back",
     "subtitle": "Log in to your dashboard",
     "email": "Email",
     "password": "Password",
     "loginBtn": "Login",
     "loggingIn": "Logging in...",
-    "invalidCredentials": "Invalid credentials",
+    "googleLogin": "Continue with Google",
+    "appleLogin": "Continue with Apple",
+    "orWithEmail": "Or with email",
+    "forgotPassword": "Forgot password?",
+    "invalidCredentials": "Invalid email or password",
     "errorOccurred": "An error occurred",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
     "notRegistered": "Not registered yet?",
-    "registerNow": "Register now"
+    "registerNow": "Register now",
+    "encrypted": "256-bit Encrypted",
+    "secure": "Secure Connection",
+    "superAdminError": "User found but not authorized on this route. Please log in via the dedicated portal."
+  },
+  "SuperAdminLogin": {
+    "titleCreds": "Super Admin Access",
+    "subtitleCreds": "Restricted Area - Authorization Required",
+    "titleMfa": "Identity Verification",
+    "subtitleMfa": "Enter the 6-digit MFA code",
+    "emailPlaceholder": "Administrator Email",
+    "passwordPlaceholder": "Password",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "Access denied. Unauthorized credentials.",
+    "errorServer": "Connection error to the server.",
+    "errorMfa": "Authenticator code incorrect or expired.",
+    "buttonContinue": "Continue",
+    "buttonAuthorize": "Authorize Access",
+    "backButton": "Back to credentials"
   },
   "Register": {
     "title": "Registration",

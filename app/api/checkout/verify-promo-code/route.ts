@@ -41,7 +41,7 @@ export async function POST(req: Request) {
             const ruleCreatedAt = new Date(promoCode.discountRule.createdAt);
             const ruleExpiryDate = new Date(ruleCreatedAt);
             ruleExpiryDate.setMonth(ruleExpiryDate.getMonth() + promoCode.discountRule.durationInMonths);
-            
+
             if (now > ruleExpiryDate) {
                 return NextResponse.json({ error: "invalidCoupon" }, { status: 400 });
             }
@@ -50,9 +50,9 @@ export async function POST(req: Request) {
         // 4. Check Max Redemptions (Successful transactions)
         if (promoCode.maxRedemptions) {
             const usageCount = await (prisma as any).subscriptionPlan.count({
-                where: { 
-                    discountCode: promoCode.code, 
-                    status: { not: "PENDING" } 
+                where: {
+                    discountCode: promoCode.code,
+                    status: { not: "PENDING" }
                 }
             });
             if (usageCount >= promoCode.maxRedemptions) {
@@ -71,8 +71,8 @@ export async function POST(req: Request) {
             }
 
             const previousPlans = await (prisma as any).subscriptionPlan.count({
-                where: { 
-                    hostId: hostProfile.id, 
+                where: {
+                    hostId: hostProfile.id,
                     status: { not: "PENDING" }
                 }
             });

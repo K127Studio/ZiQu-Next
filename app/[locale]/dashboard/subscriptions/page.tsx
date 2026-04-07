@@ -8,7 +8,7 @@ import { Plus, Edit2, CheckCircle2, XCircle } from "lucide-react";
 import DeleteSubscriptionButton from "@/components/superadmin/subscriptions/DeleteSubscriptionButton";
 import { getCurrencySymbol } from "@/lib/currencies";
 import { Card, CardHeader, CardBody, CardFooter } from "@/components/common/card";
-import {Button} from "@/components/common/button";
+import { Button } from "@/components/common/button";
 
 export const dynamic = "force-dynamic";
 

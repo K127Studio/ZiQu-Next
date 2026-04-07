@@ -2,11 +2,19 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from "@/lib/navigation";
-import { Twitter, Linkedin, Instagram } from 'lucide-react';
+import Icon from '../common/icon'; // Il tuo componente custom
 
 export default function Footer() {
-    const t = useTranslations("Footer"); // Assicurati di aggiungere le chiavi nei tuoi file JSON!
+    const t = useTranslations("Footer");
     const currentYear = new Date().getFullYear();
+
+    // Configurazione Social
+    const socials = [
+        { name: "youtube", href: "#" },
+        { name: "linkedin", href: "#" },
+        { name: "instagram", href: "#" },
+        { name: "tiktok", href: "#" }
+    ];
 
     return (
         <footer className="bg-white dark:bg-custom-dark border-t border-custom-dark/5 dark:border-custom-cream/5 pt-16 pb-8 transition-colors duration-500">
@@ -15,39 +23,34 @@ export default function Footer() {
                 {/* ─── MAIN FOOTER CONTENT ─── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
 
-                    {/* Brand Column (Prende più spazio) */}
+                    {/* Brand Column */}
                     <div className="lg:col-span-4 flex flex-col gap-2 md:gap-4">
                         <Link href="/" className="inline-block w-fit mx-auto md:mx-0">
-                            {/* Stesso logo stile Navbar */}
                             <span className="text-6xl sm:text-7xl md:text-4xl font-black text-custom-pink font-view dark:text-custom-pink text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter transition-transform hover:scale-105 active:scale-95 block">
                                 ZiQu
                             </span>
                         </Link>
-                        <p className="hidden md:block text-sm font-medium text-custom-dark/60 dark:text-custom-cream/60 max-w-sm leading-relaxed">
+                        <p className="hidden md:block text-sm font-medium text-custom-dark/60 dark:text-custom-cream/60 max-w-sm leading-relaxed text-center md:text-left">
                             {t('description') || "Elevate your venue's experience with intelligent, interactive quizzes and data-driven insights."}
                         </p>
 
-                        {/* Social Icons */}
+                        {/* Social Icons Desktop */}
                         <div className="hidden md:flex items-center gap-4 mt-2">
-                            {[
-                                { icon: Twitter, href: "#" },
-                                { icon: Linkedin, href: "#" },
-                                { icon: Instagram, href: "#" }
-                            ].map((social, i) => (
+                            {socials.map((social, i) => (
                                 <a
                                     key={i}
                                     href={social.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-10 h-10 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center text-custom-dark/60 dark:text-custom-cream/60 hover:bg-custom-purple hover:text-white dark:hover:bg-custom-cyan dark:hover:text-white transition-all duration-300 hover:-translate-y-1"
+                                    className="w-10 h-10 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center text-custom-dark/60 dark:text-custom-cream/60 hover:bg-custom-purple hover:text-white dark:hover:bg-custom-cyan dark:hover:text-white transition-all duration-300 hover:-translate-y-1 group"
                                 >
-                                    <social.icon size={18} />
+                                    <Icon name={social.name} size={18} className="group-hover:fill-white" />
                                 </a>
                             ))}
                         </div>
                     </div>
 
-                    {/* Links Columns (Distribuiti uniformemente) */}
+                    {/* Links Columns */}
                     <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-16 sm:gap-8">
 
                         {/* Product Column */}
@@ -84,45 +87,42 @@ export default function Footer() {
                     </div>
                 </div>
 
-                {/* ─── BOTTOM FOOTER (Copyright & Extra) ─── */}
-                <div className="pt-8 border-t border-custom-dark/5 dark:border-custom-cream/5 ">
-                    <div className="flex md:hidden items-center justify-center gap-4 mt-2">
-                        {[
-                            { icon: Twitter, href: "#" },
-                            { icon: Linkedin, href: "#" },
-                            { icon: Instagram, href: "#" }
-                        ].map((social, i) => (
+                {/* ─── BOTTOM FOOTER ─── */}
+                <div className="pt-8 border-t border-custom-dark/5 dark:border-custom-cream/5">
+                    
+                    {/* Social Icons Mobile */}
+                    <div className="flex md:hidden items-center justify-center gap-4 mb-8">
+                        {socials.map((social, i) => (
                             <a
                                 key={i}
                                 href={social.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-10 h-10 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center text-custom-dark/60 dark:text-custom-cream/60 hover:bg-custom-purple hover:text-white dark:hover:bg-custom-purple dark:hover:text-white transition-all duration-300 hover:-translate-y-1"
+                                className="w-12 h-12 rounded-2xl bg-custom-dark/5 dark:bg-custom-cream/5 flex items-center justify-center text-custom-dark/60 dark:text-custom-cream/60 hover:bg-custom-purple hover:text-white transition-all"
                             >
-                                <social.icon size={18} />
+                                <Icon name={social.name} size={20} />
                             </a>
                         ))}
                     </div>
-                    <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p className="text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-wide">
+
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p className="text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-wide text-center sm:text-left">
                             © {currentYear} ZiQu. {t('allRights') || "All rights reserved."}
                         </p>
 
-                        {/* Placeholder per il selettore lingua (se deciderai di metterlo qui) */}
                         <div className="flex items-center gap-2 text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40">
-                            <span>IT</span>
+                            <span className="hover:text-custom-purple cursor-pointer transition-colors">IT</span>
                             <span className="w-1 h-1 rounded-full bg-custom-dark/20 dark:bg-custom-cream/20" />
                             <span className="hover:text-custom-purple cursor-pointer transition-colors">EN</span>
                         </div>
                     </div>
                 </div>
             </div>
-
         </footer>
     );
 }
 
-// Piccolo sub-componente per non ripetere le stesse classi 100 volte
+// Sub-componente per i link
 function FooterLink({ href, children, isMail = false }: { href: string; children: React.ReactNode, isMail?: boolean }) {
     return (
         <Link

@@ -76,8 +76,11 @@
     "deleteSubscriptionConfirm": "您确定要删除这个订阅吗？",
     "copyLink": "复制链接",
     "copied": "已复制！",
-    "isMissing": "缺失",
-    "mustBeNumber": "必须是数字"
+    "isMissing": "不能为空",
+    "mustBeNumber": "必须是数字",
+    "invalidFormat": "格式无效",
+    "tooShort": "太短（最少{min}个字符）",
+    "tooLong": "太长（最多{max}个字符）"
   },
   "Dashboard": {
     "title": "仪表板",
@@ -194,19 +197,41 @@
     "quizNotFound": "未找到测验"
   },
   "Login": {
-    "title": "登录",
-    "subtitle": "登录到您的仪表板",
+    "title": "欢迎回来",
+    "subtitle": "登录您的仪表盘",
     "email": "电子邮件",
     "password": "密码",
     "loginBtn": "登录",
     "loggingIn": "登录中...",
-    "invalidCredentials": "凭据无效",
+    "googleLogin": "使用 Google 继续",
+    "appleLogin": "使用 Apple 继续",
+    "orWithEmail": "或使用邮箱",
+    "forgotPassword": "忘记密码？",
+    "invalidCredentials": "邮箱或密码无效",
     "errorOccurred": "发生错误",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
-    "notRegistered": "还没注册？",
-    "registerNow": "立即注册"
+    "notRegistered": "还没有注册？",
+    "registerNow": "立即注册",
+    "encrypted": "256位加密",
+    "secure": "安全连接",
+    "superAdminError": "用户已找到，但未授权访问此路由。请通过专用门户登录。"
   },
+  "SuperAdminLogin": {
+    "titleCreds": "超级管理员登录",
+    "subtitleCreds": "受限区域 - 需要身份验证",
+    "titleMfa": "身份验证",
+    "subtitleMfa": "请输入 6 位 MFA 验证码",
+    "emailPlaceholder": "管理员邮箱",
+    "passwordPlaceholder": "密码",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "访问被拒绝。凭据未授权。",
+    "errorServer": "服务器连接错误。",
+    "errorMfa": "验证码错误或已过期。",
+    "buttonContinue": "继续",
+    "buttonAuthorize": "授权访问",
+    "backButton": "返回登录界面"
+},
   "Register": {
     "title": "注册",
     "subtitle": "加入问答革命",

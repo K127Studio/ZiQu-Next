@@ -16,7 +16,7 @@ export async function POST(req: Request) {
         const primaryColor = formData.get("primaryColor") as string;
         const secondaryColor = formData.get("secondaryColor") as string;
         const fontFamily = formData.get("fontFamily") as string;
-        
+
         const bgImageFile = formData.get("bgImage") as File | null;
         const bgImageAction = formData.get("bgImageAction") as string;
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
         // BACKEND VALIDATION (Strict Double Check)
         // ----------------------------------------------------
         const errors: string[] = [];
-        
+
         if (!name || name.trim().length < 3) errors.push("name");
         if (!primaryColor || primaryColor.trim().length < 4) errors.push("primaryColor");
         if (!secondaryColor || secondaryColor.trim().length < 4) errors.push("secondaryColor");
@@ -40,10 +40,10 @@ export async function POST(req: Request) {
             } else {
                 const mime = bgImageFile.type.toLowerCase();
                 const fileName = bgImageFile.name.toLowerCase();
-                
+
                 const isImage = mime.startsWith('image/') && (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith('.png') || fileName.endsWith('.webp') || fileName.endsWith('.gif'));
                 const isVideo = mime.startsWith('video/') && (fileName.endsWith('.mp4') || fileName.endsWith('.webm'));
-                
+
                 if (!isImage && !isVideo) errors.push("bgImage");
             }
         } else {
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
             const mime = soundtrackFile.type.toLowerCase();
             const fileName = soundtrackFile.name.toLowerCase();
             const isAudio = mime.startsWith('audio/') && (fileName.endsWith('.mp3') || fileName.endsWith('.wav') || fileName.endsWith('.mpeg') || fileName.endsWith('.m4a'));
-            
+
             if (!isAudio) errors.push("soundtrack");
         }
 

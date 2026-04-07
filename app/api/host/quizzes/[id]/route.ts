@@ -58,23 +58,23 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     });
 
     if (!existingQuiz || (existingQuiz.host as any).userId !== (session.user as any).id) {
-       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     // Process questions and their potential images
     const processedQuestions = await Promise.all(questions.map(async (q: any, index: number) => {
-        const imageFile = formData.get(`question_image_${index}`) as File | null;
-        let imageBuffer = null;
-        
-        if (imageFile && imageFile.size > 0) {
-            const bytes = await imageFile.arrayBuffer();
-            imageBuffer = Buffer.from(bytes);
-        } else if (q.image === 'EXISTING' && q.id) {
-            const oldQ = await prisma.question.findUnique({ where: { id: q.id }, select: { image: true }});
-            imageBuffer = oldQ?.image as any;
-        }
-        
-        return { ...q, image: imageBuffer };
+      const imageFile = formData.get(`question_image_${index}`) as File | null;
+      let imageBuffer = null;
+
+      if (imageFile && imageFile.size > 0) {
+        const bytes = await imageFile.arrayBuffer();
+        imageBuffer = Buffer.from(bytes);
+      } else if (q.image === 'EXISTING' && q.id) {
+        const oldQ = await prisma.question.findUnique({ where: { id: q.id }, select: { image: true } });
+        imageBuffer = oldQ?.image as any;
+      }
+
+      return { ...q, image: imageBuffer };
     }));
 
     // Update with transaction: Delete old questions and create new ones (simplest way to sync)

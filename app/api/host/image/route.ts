@@ -11,11 +11,11 @@ export async function GET(req: Request) {
 
     let targetUserId = userId;
     if (!targetUserId) {
-        const session = await getServerSession(authOptions);
-        if (!session) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-        targetUserId = (session.user as any).id;
+      const session = await getServerSession(authOptions);
+      if (!session) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      targetUserId = (session.user as any).id;
     }
 
     if (type !== "logo" && type !== "banner") {
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     const imageBuffer = type === "logo" ? hostProfile.logo : hostProfile.banner;
 
     if (!imageBuffer) {
-        return NextResponse.json({ error: "Image not found" }, { status: 404 });
+      return NextResponse.json({ error: "Image not found" }, { status: 404 });
     }
 
     return new Response(Buffer.from(imageBuffer as Uint8Array), {

@@ -15,18 +15,18 @@ export default function Hero({ children, pt = "pt-40 md:pt-48" }: HeroProps) {
                 
                 {/* Light Background */}
                 <img 
-                    src="/hero-bg.png" 
+                    src="/images/hero.png" 
                     alt="Hero Background" 
                     // CAMBIATO: object-cover garantisce la copertura totale dell'altezza
-                    className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-1000 ease-in-out opacity-100 dark:opacity-0"
+                    className="absolute inset-0 w-full h-full object-cover object-[60%_top] md:object-top transition-opacity duration-1000 ease-in-out opacity-100 dark:opacity-0"
                 />
                 
                 {/* Dark Background */}
                 <img 
-                    src="/hero-bg-dark.png" 
+                    src="/images/hero-dark.png" 
                     alt="Hero Background Dark" 
                     // CAMBIATO: object-cover garantisce la copertura totale dell'altezza
-                    className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-1000 ease-in-out opacity-0 dark:opacity-100"
+                    className="absolute inset-0 w-full h-full object-cover object-[60%_top] md:object-top transition-opacity duration-1000 ease-in-out opacity-0 dark:opacity-100"
                 />
                 
                 {/* Overlay Gradiente - Assicurati che copra bene il fondo */}

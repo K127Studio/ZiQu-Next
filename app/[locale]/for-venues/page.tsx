@@ -87,7 +87,7 @@ export default function ForVenuesPage() {
                 </div>
             </Hero>
             {/* ─── FEATURE LIST ─── */}
-            <section className="bg-white/30 dark:bg-custom-dark/30 backdrop-blur-sm border-b border-custom-dark/5 dark:border-custom-cream/5 mt-16 md:mt-32 lg:mt-64">
+            <section className="backdrop-blur-sm border-b border-custom-dark/5 dark:border-custom-cream/5 mt-16 md:mt-32 lg:mt-64">
                 <div className="max-w-7xl mx-auto px-6 py-24">
                     <div className="mb-16 text-center">
                         <h2 className="text-5xl font-black text-custom-dark dark:text-white uppercase tracking-tighter">
@@ -126,13 +126,13 @@ export default function ForVenuesPage() {
                 </div>
             </section>
 
-            <section className="py-24 px-6 relative overflow-hidden">
+            <section className="py-48 px-6  relative overflow-hidden">
                 <div className="max-w-7xl mx-auto flex justify-center">
 
                     {/* ─── ECCO LA TUA NUOVA AURA CARD ─── */}
                     <AuraCard
                         containerClassName="w-full"
-                        className="p-8 sm:p-12 md:p-20"
+                        className="p-8 sm:p-12 md:p-20 bg-custom-cream/80 dark:bg-custom-dark/80 backdrop-blur-xl backdrop-saturate-50 backdrop-contrast-75"
 
                         // 🎨 I tuoi colori (puoi usare HEX o var CSS)
                         colors={['var(--color-custom-purple)', 'var(--color-custom-cyan)', '#fb64b6']}
@@ -142,9 +142,9 @@ export default function ForVenuesPage() {
                         pulseSpeed={12}
 
                         // ☀️ Creste Solari e Organicità
-                        waveIntensity={40} // Alzalo per onde più folli, abbassalo per onde più dolci
+                        waveIntensity={20} // Alzalo per onde più folli, abbassalo per onde più dolci
                         waveSpeed={4}      // Velocità di "ebollizione" del plasma
-                        randomness={0.5}   // Movimento irregolare (non meccanico)
+                        randomness={0.2}   // Movimento irregolare (non meccanico)
                     >
                         {/* IL CONTENUTO DELLA CARD RIMANE IDENTICO A PRIMA! */}
                         {/* Large background icon */}
@@ -164,7 +164,7 @@ export default function ForVenuesPage() {
                             </div>
 
                             <div className="flex justify-center lg:justify-end animate-in fade-in slide-in-from-right-8 duration-700">
-                                <ActionButton href="/calculator" variant="gradient" size="xl" icon={ArrowRight}>
+                                <ActionButton href="/calculator" variant="gradient" size="lg" icon={ArrowRight}>
                                     {t('calculatorCTA.btn')}
                                 </ActionButton>
                             </div>

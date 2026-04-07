@@ -20,9 +20,9 @@ export async function POST(req: Request) {
 
         // 1. Check Stripe Subscription status
         const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-        
+
         if (subscription.status !== 'active' && subscription.status !== 'trialing') {
-             return NextResponse.json({ error: `Subscription is not active (status: ${subscription.status})` }, { status: 400 });
+            return NextResponse.json({ error: `Subscription is not active (status: ${subscription.status})` }, { status: 400 });
         }
 
         // 2. Update DB

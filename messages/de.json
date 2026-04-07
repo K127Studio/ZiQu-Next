@@ -77,7 +77,10 @@
     "copyLink": "Link Kopieren",
     "copied": "Kopiert!",
     "isMissing": "fehlt",
-    "mustBeNumber": "muss eine Zahl sein"
+    "mustBeNumber": "muss eine Zahl sein",
+    "invalidFormat": "ist ungültig",
+    "tooShort": "ist zu kurz (mind. {min} Zeichen)",
+    "tooLong": "ist zu lang (max. {max} Zeichen)"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -194,19 +197,41 @@
     "quizNotFound": "Quiz nicht gefunden"
   },
   "Login": {
-    "title": "Anmelden",
+    "title": "Willkommen zurück",
     "subtitle": "Melden Sie sich in Ihrem Dashboard an",
     "email": "E-Mail",
     "password": "Passwort",
     "loginBtn": "Anmelden",
     "loggingIn": "Anmeldung läuft...",
-    "invalidCredentials": "Ungültige Zugangsdaten",
+    "googleLogin": "Weiter mit Google",
+    "appleLogin": "Weiter mit Apple",
+    "orWithEmail": "Oder mit E-Mail",
+    "forgotPassword": "Passwort vergessen?",
+    "invalidCredentials": "Ungültige E-Mail oder Passwort",
     "errorOccurred": "Ein Fehler ist aufgetreten",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
     "notRegistered": "Noch nicht registriert?",
-    "registerNow": "Jetzt registrieren"
+    "registerNow": "Jetzt registrieren",
+    "encrypted": "256-Bit-Verschlüsselung",
+    "secure": "Sichere Verbindung",
+    "superAdminError": "Benutzer gefunden, aber für diese Route nicht autorisiert. Bitte melden Sie sich über das dedizierte Portal an."
   },
+  "SuperAdminLogin": {
+    "titleCreds": "Super-Admin-Zugang",
+    "subtitleCreds": "Sperrzone - Autorisierung erforderlich",
+    "titleMfa": "Identitätsprüfung",
+    "subtitleMfa": "Geben Sie den 6-stelligen MFA-Code ein",
+    "emailPlaceholder": "Administrator-E-Mail",
+    "passwordPlaceholder": "Passwort",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "Zugriff verweigert. Nicht autorisierte Zugangsdaten.",
+    "errorServer": "Verbindungsfehler zum Server.",
+    "errorMfa": "Ungültiger oder abgelaufener Authenticator-Code.",
+    "buttonContinue": "Weiter",
+    "buttonAuthorize": "Zugriff autorisieren",
+    "backButton": "Zurück zu den Zugangsdaten"
+},
   "Register": {
     "title": "Registrierung",
     "subtitle": "Schließen Sie sich der Quiz-Revolution an",

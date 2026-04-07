@@ -16,7 +16,7 @@ export async function GET(req: Request) {
         // Fetch actual prices from Stripe
         const subscriptionsWithPrices = await Promise.all(subscriptions.map(async (sub) => {
             const plan = { ...sub };
-            
+
             try {
                 if (sub.stripePriceIdMonthly) {
                     const price = await stripe.prices.retrieve(sub.stripePriceIdMonthly, { expand: ['currency_options'] });
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
             } catch (stripeError: any) {
                 console.error(`Failed to fetch Stripe price for ${sub.name} in ${requestedCurrency}:`, stripeError.message);
             }
-            
+
             return plan;
         }));
 
@@ -71,20 +71,20 @@ export async function POST(req: Request) {
         // Backend Validation
         const errors: string[] = [];
         if (!data.name) errors.push("name");
-        
+
         const isNumeric = (val: any) => val !== undefined && val !== null && val !== "" && !isNaN(Number(val));
-        
+
         if (!isNumeric(data.maxQuizzes)) errors.push("maxQuizzes");
         if (!isNumeric(data.maxSessionsPerMonth)) errors.push("maxSessionsPerMonth");
-        
+
         if (data.hasAiAssistant === undefined || data.hasAiAssistant === null) {
             errors.push("hasAiAssistant");
         }
 
         if (errors.length > 0) {
-            return NextResp.json({ 
-                error: "validationError", 
-                errors 
+            return NextResp.json({
+                error: "validationError",
+                errors
             }, { status: 400 });
         }
 

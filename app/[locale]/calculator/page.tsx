@@ -11,6 +11,7 @@ import {
     ChevronDown,
     Gamepad2,
     Wine,
+    Users
 } from "lucide-react";
 import RevenueChart from "@/components/RevenueChart";
 import Navbar from "@/components/layout/Navbar";
@@ -238,7 +239,38 @@ export default function CalculatorPage() {
                                 </div>
                             </div>
                         </div>
-
+<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <StatResult 
+                                icon={Users} 
+                                label={t('extraClientsLabel')}
+                                value={`+${results.extraPlayers}`} 
+                                sub={t('extraClientsSub')}
+                                color="text-sky-500" 
+                            />
+                            <StatResult 
+                                icon={Wine} 
+                                label={t('drinkRevenueLabel')}
+                                value={`+${sym}${results.drinkRevenue.toLocaleString()}`} 
+                                sub={t('drinkRevenueSub')}
+                                color="text-orange-500" 
+                            />
+                            {includeDinner ? (
+                                <StatResult 
+                                    icon={Utensils} 
+                                    label={t('foodUpsellLabel')}
+                                    value={`+${sym}${results.dinnerUpsell.toLocaleString()}`} 
+                                    sub={t('foodUpsellSub')}
+                                    color="text-emerald-500" 
+                                />
+                            ) : (
+                                <div className="bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl p-6 border border-transparent flex flex-col items-center justify-center text-center opacity-50">
+                                    <Utensils className="text-custom-dark/20 dark:text-custom-cream/20 mb-3" size={24} />
+                                    <div className="text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">
+                                        {t('foodDisabled')}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                         {/* Explanation Card con Bordo Negativo su Mobile */}
                         <div className="bg-linear-to-br from-custom-pink/80 to-custom-cyan/60 dark:from-custom-pink/60 dark:to-custom-cyan/20 rounded-none md:rounded-2xl -mx-4 md:mx-0 p-6 md:p-12 text-white relative overflow-hidden group">
                             <Gamepad2 size={240} className="absolute -right-16 -bottom-16 opacity-10 rotate-12 group-hover:rotate-0 transition-transform duration-700 pointer-events-none" />
@@ -359,5 +391,16 @@ function ToggleRow({ active, onClick, icon: Icon, label, color }: any) {
                 <div className={cn("absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform", active ? "translate-x-7" : "translate-x-1")} />
             </div>
         </button>
+    );
+}
+
+function StatResult({ icon: Icon, label, value, sub, color }: { icon: any, label: string, value: string, sub: string, color: string }) {
+    return (
+        <div className="bg-white/60 dark:bg-custom-dark/60 rounded-2xl p-6 border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md flex flex-col items-end text-end h-full">
+            <Icon className={`${color} mb-3`} size={18} />
+            <div className={`text-2xl font-black tracking-tighter ${color} mb-1`}>{value}</div>
+            <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-white mb-0.5">{label}</div>
+            <div className="text-xs text-custom-dark/40 dark:text-custom-cream/40 font-medium">{sub}</div>
+        </div>
     );
 }

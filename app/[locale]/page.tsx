@@ -15,11 +15,7 @@ export default function Home() {
       <Navbar variant="absolute" page="home" />
 
       <Hero pt="pt-40 md:pt-48">
-        <div className="inline-flex items-center gap-2 bg-custom-purple/10 dark:bg-custom-purple/20 px-6 py-2 rounded-full mb-10 animate-bounce">
-          <span className="text-[10px] font-black uppercase tracking-widest text-custom-purple dark:text-custom-cyan">
-            {tL("brandSubtitle")}
-          </span>
-        </div>
+
 
         <h1 className="text-7xl md:text-9xl font-black text-custom-dark dark:text-white uppercase tracking-tight mb-8 leading-[0.9] transition-colors">
           {t("title").split(' ').map((word: string, i: number) => (

@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
         }
 
         const plan = await (prisma as any).subscriptionPlan.findFirst({
-            where: { 
+            where: {
                 hostId,
                 status: "ACTIVE"
             },
@@ -41,16 +41,16 @@ export async function POST(req: NextRequest) {
         }
 
         const body = await req.json();
-        const { 
-            hostId, 
-            planId, 
-            subscriptionId, 
+        const {
+            hostId,
+            planId,
+            subscriptionId,
             startDate,
-            endDate, 
+            endDate,
             duration,
             transactionId,
             invoiceSent,
-            paidAmount, 
+            paidAmount,
             discountCode,
             stripeSubscriptionId,
             stripeCustomerId,
@@ -133,7 +133,7 @@ export async function DELETE(req: NextRequest) {
         }
 
         const plan = await (prisma as any).subscriptionPlan.findFirst({
-            where: { 
+            where: {
                 hostId,
                 status: "ACTIVE"
             },

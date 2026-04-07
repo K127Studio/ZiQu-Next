@@ -44,7 +44,7 @@ export async function POST(req: Request) {
             where: { hostId: hostProfile.id },
             orderBy: { createdAt: 'desc' }
         });
-        
+
         customerId = lastPlan?.stripeCustomerId;
 
         if (!customerId) {

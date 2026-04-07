@@ -56,7 +56,7 @@ export async function PATCH(
 
         const { id: hostId } = await params;
         const formData = await req.formData();
-        
+
         const host = await prisma.quizHost.findUnique({
             where: { id: hostId },
             include: { user: true }

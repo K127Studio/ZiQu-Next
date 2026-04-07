@@ -77,7 +77,10 @@
     "copyLink": "Copiar Enlace",
     "copied": "¡Copiado!",
     "isMissing": "falta",
-    "mustBeNumber": "debe ser un número"
+    "mustBeNumber": "debe ser un número",
+    "invalidFormat": "no es válido",
+    "tooShort": "es demasiado corto (mín. {min} caracteres)",
+    "tooLong": "es demasiado largo (máx. {max} caracteres)"
   },
   "Dashboard": {
     "title": "Panel de Control",
@@ -194,19 +197,41 @@
     "confirmDelete": "Sí, Eliminar"
   },
   "Login": {
-    "title": "Iniciar Sesión",
+    "title": "Bienvenido de nuevo",
     "subtitle": "Inicia sesión en tu panel",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "loginBtn": "Iniciar Sesión",
     "loggingIn": "Iniciando sesión...",
-    "invalidCredentials": "Credenciales no válidas",
+    "googleLogin": "Continuar con Google",
+    "appleLogin": "Continuar con Apple",
+    "orWithEmail": "O con correo electrónico",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "invalidCredentials": "Correo o contraseña inválidos",
     "errorOccurred": "Ocurrió un error",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
     "notRegistered": "¿Aún no estás registrado?",
-    "registerNow": "Regístrate ahora"
+    "registerNow": "Regístrate ahora",
+    "encrypted": "Cifrado de 256 bits",
+    "secure": "Conexión Segura",
+    "superAdminError": "Usuario encontrado pero no autorizado en esta ruta. Por favor, inicie sesión a través del portal dedicado."
   },
+    "SuperAdminLogin": {
+    "titleCreds": "Acceso Super Admin",
+    "subtitleCreds": "Área Restringida - Autorización Requerida",
+    "titleMfa": "Verificación de Identidad",
+    "subtitleMfa": "Introduce el código MFA de 6 dígitos",
+    "emailPlaceholder": "Email del Administrador",
+    "passwordPlaceholder": "Contraseña",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "Acceso denegado. Credenciales no autorizadas.",
+    "errorServer": "Error de conexión al servidor.",
+    "errorMfa": "Código de autenticador incorrecto o caducado.",
+    "buttonContinue": "Continuar",
+    "buttonAuthorize": "Autorizar Acceso",
+    "backButton": "Volver a credenciales"
+},
   "Register": {
     "title": "Registro",
     "subtitle": "Únete a la revolución de los cuestionarios",

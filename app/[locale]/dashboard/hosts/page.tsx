@@ -8,10 +8,10 @@ import { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-export default async function HostsPage({ 
+export default async function HostsPage({
     params,
     searchParams
-}: { 
+}: {
     params: Promise<{ locale: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
@@ -121,7 +121,7 @@ export default async function HostsPage({
                 </p>
             </div>
 
-            <HostsClientWrapper 
+            <HostsClientWrapper
                 initialHosts={hostsData}
                 currentPage={page}
                 totalPages={totalPages}

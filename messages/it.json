@@ -77,7 +77,10 @@
     "copyLink": "Copia Link",
     "copied": "Copiato!",
     "isMissing": "manca",
-    "mustBeNumber": "deve essere un numero"
+    "mustBeNumber": "deve essere un numero",
+    "invalidFormat": "non è valido",
+    "tooShort": "è troppo corto (min {min} caratteri)",
+    "tooLong": "è troppo lungo (max {max} caratteri)"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -194,18 +197,40 @@
     "quizNotFound": "Quiz non trovato"
   },
   "Login": {
-    "title": "Login",
-    "subtitle": "Accedi al tuo dashboard",
+    "title": "Bentornato",
+    "subtitle": "Accedi alla tua dashboard",
     "email": "Email",
     "password": "Password",
     "loginBtn": "Accedi",
     "loggingIn": "Accesso in corso...",
-    "invalidCredentials": "Credenziali non valide",
+    "googleLogin": "Continua con Google",
+    "appleLogin": "Continua con Apple",
+    "orWithEmail": "Oppure con email",
+    "forgotPassword": "Password dimenticata?",
+    "invalidCredentials": "Email o password non validi",
     "errorOccurred": "Si è verificato un errore",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
     "notRegistered": "Non sei ancora registrato?",
-    "registerNow": "Registrati ora"
+    "registerNow": "Registrati ora",
+    "encrypted": "Crittografia a 256 bit",
+    "secure": "Connessione Sicura",
+    "superAdminError": "Utente trovato ma non autorizzato su questa rotta. Accedi tramite il portale dedicato."
+  },
+  "SuperAdminLogin": {
+    "titleCreds": "Accesso Super Admin",
+    "subtitleCreds": "Area Ristretta - Richiesta Autorizzazione",
+    "titleMfa": "Verifica Identità",
+    "subtitleMfa": "Inserisci il codice MFA a 6 cifre",
+    "emailPlaceholder": "Email Amministratore",
+    "passwordPlaceholder": "Password",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "Accesso negato. Credenziali non autorizzate.",
+    "errorServer": "Errore di connessione al server.",
+    "errorMfa": "Codice Authenticator errato o scaduto.",
+    "buttonContinue": "Continua",
+    "buttonAuthorize": "Autorizza Accesso",
+    "backButton": "Torna alle credenziali"
   },
   "Register": {
     "title": "Registrazione",

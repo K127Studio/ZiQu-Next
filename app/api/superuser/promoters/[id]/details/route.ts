@@ -32,7 +32,7 @@ export async function GET(
 
         // 2. Get SubscriptionPlans that used any of this promoter's codes
         const promoCodeStrings = promoter.promoCodes.map((pc: any) => pc.code);
-        
+
         const plans = await (prisma.subscriptionPlan as any).findMany({
             where: {
                 discountCode: { in: promoCodeStrings },
@@ -48,7 +48,7 @@ export async function GET(
         // We assume commission is based on the paidAmount of the subscription plan
         const commissionRate = promoter.commissionRate || 0;
         let totalOwed = 0;
-        
+
         plans.forEach((plan: any) => {
             totalOwed += (plan.paidAmount * commissionRate) / 100;
         });

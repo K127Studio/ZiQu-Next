@@ -19,6 +19,7 @@ interface ActionButtonProps {
   className?: string;
   disabled?: boolean;
   fullWidth?: boolean;
+  type?: 'button' | 'submit' | 'reset'; // Aggiungi questa riga
 }
 
 const ActionButton = ({
@@ -34,6 +35,7 @@ const ActionButton = ({
   className,
   disabled = false,
   fullWidth = false,
+  type = 'button',
 }: ActionButtonProps) => {
 
   // 1. Classi Base (comuni a tutti)
@@ -106,7 +108,7 @@ const ActionButton = ({
   }
 
   return (
-    <button onClick={onClick} disabled={disabled} className={combinedClasses}>
+    <button onClick={onClick} disabled={disabled} className={combinedClasses} type={type}>
       {content}
     </button>
   );

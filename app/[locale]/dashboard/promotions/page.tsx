@@ -6,10 +6,10 @@ import { PromotionsClientWrapper } from "@/components/superadmin/promotions/Prom
 
 export const dynamic = "force-dynamic";
 
-export default async function PromotionsPage({ 
-    params 
-}: { 
-    params: Promise<{ locale: string }> 
+export default async function PromotionsPage({
+    params
+}: {
+    params: Promise<{ locale: string }>
 }) {
     const { locale } = await params;
     const session = await getServerSession(authOptions);

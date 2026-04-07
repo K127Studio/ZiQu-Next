@@ -13,7 +13,7 @@ export async function POST(req: Request) {
         const { code } = await req.json();
 
         if (!code) {
-             return NextResponse.json({ error: "Coupon code is required" }, { status: 400 });
+            return NextResponse.json({ error: "Coupon code is required" }, { status: 400 });
         }
 
         try {
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
             if (!coupon.valid) {
                 return NextResponse.json({ error: "Invalid coupon" }, { status: 400 });
             }
-            return NextResponse.json({ 
+            return NextResponse.json({
                 id: coupon.id,
                 percent_off: coupon.percent_off,
                 amount_off: coupon.amount_off,

@@ -13,13 +13,13 @@ interface PromotersPageProps {
     searchParams: Promise<{ q?: string; page?: string; limit?: string }>;
 }
 
-export default async function PromotersPage({ 
+export default async function PromotersPage({
     params,
     searchParams
 }: PromotersPageProps) {
     const { locale } = await params;
     const { q = "", page = "1", limit = "12" } = await searchParams;
-    
+
     const session = await getServerSession(authOptions);
     const t = await getTranslations('Promoters');
 
@@ -50,7 +50,7 @@ export default async function PromotersPage({
 
     return (
         <div className="animate-in fade-in duration-700">
-            <PromotersClientWrapper 
+            <PromotersClientWrapper
                 initialPromoters={JSON.parse(JSON.stringify(promoters))}
                 totalItems={totalItems}
                 totalPages={Math.ceil(totalItems / currentLimit)}

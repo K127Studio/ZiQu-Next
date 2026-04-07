@@ -76,8 +76,11 @@
     "deleteSubscriptionConfirm": "このプランを削除してもよろしいですか？",
     "copyLink": "リンクをコピー",
     "copied": "コピーしました！",
-    "isMissing": "が見つかりません",
-    "mustBeNumber": "は数字である必要があります"
+    "isMissing": "が必要です",
+    "mustBeNumber": "は数値でなくてはなりません",
+    "invalidFormat": "の形式が正しくありません",
+    "tooShort": "が短すぎます（最小{min}文字）",
+    "tooLong": "が長すぎます（最大{max}文字）"
   },
   "Dashboard": {
     "title": "ダッシュボード",
@@ -194,19 +197,41 @@
     "quizNotFound": "クイズが見つかりません"
   },
   "Login": {
-    "title": "ログイン",
+    "title": "おかえりなさい",
     "subtitle": "ダッシュボードにログイン",
     "email": "メールアドレス",
     "password": "パスワード",
     "loginBtn": "ログイン",
     "loggingIn": "ログイン中...",
-    "invalidCredentials": "認証情報が無効です",
+    "googleLogin": "Googleで続行",
+    "appleLogin": "Appleで続行",
+    "orWithEmail": "またはメールで",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "invalidCredentials": "メールまたはパスワードが無効です",
     "errorOccurred": "エラーが発生しました",
     "emailPlaceholder": "admin@ziqu.com",
     "passwordPlaceholder": "••••••••",
-    "notRegistered": "まだ登録されていませんか？",
-    "registerNow": "今すぐ登録"
+    "notRegistered": "まだ登録していませんか？",
+    "registerNow": "今すぐ登録",
+    "encrypted": "256ビット暗号化",
+    "secure": "安全な接続",
+    "superAdminError": "ユーザーは見つかりましたが、このルートでは許可されていません。専用ポータルからアクセスしてください"
   },
+  "SuperAdminLogin": {
+    "titleCreds": "スーパー管理者アクセス",
+    "subtitleCreds": "制限エリア - 認証が必要です",
+    "titleMfa": "本人確認",
+    "subtitleMfa": "6桁のMFAコードを入力してください",
+    "emailPlaceholder": "管理者メールアドレス",
+    "passwordPlaceholder": "パスワード",
+    "mfaPlaceholder": "000000",
+    "errorDenied": "アクセスが拒否されました。認証権限がありません。",
+    "errorServer": "サーバー接続エラーが発生しました。",
+    "errorMfa": "認証コードが正しくないか、有効期限が切れています。",
+    "buttonContinue": "次へ進む",
+    "buttonAuthorize": "アクセスを承認",
+    "backButton": "ログイン情報の入力に戻る"
+},
   "Register": {
     "title": "新規登録",
     "subtitle": "クイズ革命に参加しましょう",

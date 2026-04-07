@@ -21,7 +21,7 @@ export async function GET(req: Request) {
           }
         },
         _count: {
-            select: { quizzes: true }
+          select: { quizzes: true }
         },
         subscriptionPlans: {
           where: { status: "ACTIVE" },
@@ -61,14 +61,14 @@ export async function PATCH(req: Request) {
     const deleteLogo = formData.get("deleteLogo") === "true";
 
     if (name === "" || city === "" || zipCode === "" || street === "") {
-        return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
     if (phone) {
-        const phoneRegex = /^[0-9+\s\(\)\-]+$/;
-        if (!phoneRegex.test(phone)) {
-            return NextResponse.json({ error: "Invalid phone format" }, { status: 400 });
-        }
+      const phoneRegex = /^[0-9+\s\(\)\-]+$/;
+      if (!phoneRegex.test(phone)) {
+        return NextResponse.json({ error: "Invalid phone format" }, { status: 400 });
+      }
     }
 
     const updateData: any = {};
@@ -106,16 +106,16 @@ export async function PATCH(req: Request) {
     });
 
     // Don't return the binary data in the response to keep it small
-    return NextResponse.json({ 
-        success: true,
-        name: updatedProfile.user.name,
-        phone: updatedProfile.phone,
-        country: updatedProfile.country,
-        city: updatedProfile.city,
-        zipCode: updatedProfile.zipCode,
-        street: updatedProfile.street,
-        hasLogo: !!updatedProfile.logo,
-        hasBanner: !!updatedProfile.banner
+    return NextResponse.json({
+      success: true,
+      name: updatedProfile.user.name,
+      phone: updatedProfile.phone,
+      country: updatedProfile.country,
+      city: updatedProfile.city,
+      zipCode: updatedProfile.zipCode,
+      street: updatedProfile.street,
+      hasLogo: !!updatedProfile.logo,
+      hasBanner: !!updatedProfile.banner
     });
   } catch (error: any) {
     console.error("[Profile Update Error]:", error);

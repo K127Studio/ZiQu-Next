@@ -7,7 +7,7 @@ import { Plus, Edit2 } from "lucide-react";
 import { Link } from '@/lib/navigation';
 import DeleteThemeButton from "@/components/superadmin/themes/DeleteThemeButton";
 import { Card, CardBody, CardFooter } from "@/components/common/card";
-import {Button} from "@/components/common/button";
+import { Button } from "@/components/common/button";
 
 export const dynamic = "force-dynamic";
 

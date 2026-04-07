@@ -19,20 +19,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         // ----------------------------------------------------
         const errors: string[] = [];
         if (!data.name) errors.push("name");
-        
+
         const isNumeric = (val: any) => val !== undefined && val !== null && val !== "" && !isNaN(Number(val));
-        
+
         if (!isNumeric(data.maxQuizzes)) errors.push("maxQuizzes");
         if (!isNumeric(data.maxSessionsPerMonth)) errors.push("maxSessionsPerMonth");
-        
+
         if (data.hasAiAssistant === undefined || data.hasAiAssistant === null) {
             errors.push("hasAiAssistant");
         }
 
         if (errors.length > 0) {
-            return NextResp.json({ 
-                error: "validationError", 
-                errors 
+            return NextResp.json({
+                error: "validationError",
+                errors
             }, { status: 400 });
         }
         // ----------------------------------------------------

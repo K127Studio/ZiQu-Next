@@ -5,66 +5,45 @@ import { cn } from '@/lib/utils';
 
 export interface AuraCardProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
-    
-    // Contenitori
     className?: string; 
     containerClassName?: string; 
-    
-    // Colori
     colors?: string[]; 
-    
-    // Animazioni e Tempi
     spinSpeed?: number; 
     pulseSpeed?: number; 
-    
-    // Organicità / Onde Solari
     randomness?: number; 
-    waveIntensity?: number; // 0 = circolare, 50 = onde medie, 100+ = tempesta solare!
-    waveSpeed?: number; // Velocità di "ebollizione" del plasma (in secondi)
-    
-    // Aspetto dell'Aura
+    waveIntensity?: number; 
+    waveSpeed?: number; 
     blurBase?: string; 
     blurHover?: string; 
     saturate?: string; 
     opacityBase?: string; 
     opacityHover?: string; 
-    
-    // Geometria
     insetBase?: string; 
     insetHover?: string; 
     borderRadius?: string; 
-    auraRadius?: string; 
 }
 
 export function AuraCard({
     children,
     className,
     containerClassName,
-    
     colors = ['var(--color-custom-purple)', 'var(--color-custom-cyan)'],
     spinSpeed = 6,
     pulseSpeed = 3,
     randomness = 0.5, 
-    
-    // Nuovi defaults per le onde
-    waveIntensity = 40, // Un bel valore per vedere le "creste solari"
+    waveIntensity = 40, 
     waveSpeed = 4,
-    
     blurBase = 'blur-2xl',
-    blurHover = 'group-hover:blur-xl',
+    blurHover = 'group-hover:blur-3xl',
     saturate = 'saturate-200',
     opacityBase = 'opacity-60',
     opacityHover = 'group-hover:opacity-100',
-    
-    insetBase = '-inset-3',
-    insetHover = 'group-hover:-inset-4',
-    borderRadius = 'rounded-[2.8rem]',
-    auraRadius = 'rounded-[3rem]',
-    
+    insetBase = '-inset-2', // Ridotto leggermente per precisione
+    insetHover = 'group-hover:-inset-3',
+    borderRadius = 'rounded-[2rem]', // Assicurati che combaci con la card
     ...props
 }: AuraCardProps) {
     
-    // Generiamo un ID univoco per il filtro, così se hai più card non si rubano i filtri a vicenda
     const rawId = useId();
     const filterId = `aura-waves-${rawId.replace(/:/g, '')}`;
     
@@ -92,7 +71,7 @@ export function AuraCard({
     return (
         <div className={cn("relative group", containerClassName)} {...props}>
             
-            {/* ─── SVG FILTER (INVISIBILE) PER LE ONDE SOLARI ─── */}
+            {/* SVG FILTER PER LE ONDE */}
             {waveIntensity > 0 && (
                 <svg width="0" height="0" className="absolute hidden">
                     <filter id={filterId}>
@@ -102,7 +81,6 @@ export function AuraCard({
                             numOctaves="2" 
                             result="noise"
                         >
-                            {/* Fa "bollire" il rumore nel tempo */}
                             <animate 
                                 attributeName="baseFrequency" 
                                 values="0.015; 0.025; 0.015" 
@@ -121,30 +99,32 @@ export function AuraCard({
                 </svg>
             )}
 
-            {/* ─── AURA ROTANTE, PULSANTE E ONDULATA ─── */}
+            {/* ─── AURA CHE SEGUE LA FORMA ─── */}
             <div className={cn(
-                "absolute transition-all duration-1000 overflow-hidden flex items-center justify-center z-0 pointer-events-none",
+                "absolute transition-all duration-700 z-0 pointer-events-none",
                 insetBase, insetHover, 
-                auraRadius, 
+                borderRadius, // <--- Fondamentale: segue la card
                 blurBase, blurHover, 
                 opacityBase, opacityHover, 
-                saturate
+                saturate,
+                "overflow-hidden" // <--- Fondamentale: ritaglia il gradiente rotante
             )}>
                 <div 
-                    className="absolute inset-0 flex items-center justify-center animate-pulse"
+                    className="absolute inset-0 animate-pulse"
                     style={{ 
                         animationDuration: `${pulseSpeed}s`,
                         animationTimingFunction: pulseEasing,
-                        animationDirection: 'alternate' // <-- EFFETTO PENDOLO PER LA LUCE
+                        animationDirection: 'alternate'
                     }}
                 >
+                    {/* Il gradiente è un quadrato gigante che ruota, ma viene ritagliato dal contenitore sopra */}
                     <div 
-                        className="w-[200%] aspect-square rounded-full animate-spin"
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250%] aspect-square animate-spin"
                         style={{
                             backgroundImage: conicGradient,
                             animationDuration: `${spinSpeed}s`,
                             animationTimingFunction: spinEasing,
-                            animationDirection: 'alternate', // <-- EFFETTO PENDOLO PER LA ROTAZIONE
+                            animationDirection: 'alternate',
                             filter: waveIntensity > 0 ? `url(#${filterId})` : undefined
                         }}
                     />
@@ -153,8 +133,7 @@ export function AuraCard({
 
             {/* ─── CONTENUTO DELLA CARD ─── */}
             <div className={cn(
-                "relative z-10 w-full overflow-hidden shadow-2xl",
-                "bg-white dark:bg-custom-dark border border-custom-dark/5 dark:border-white/5",
+                "relative z-10 w-full overflow-hidden shadow-2xl ",
                 borderRadius,
                 className
             )}>

@@ -48,8 +48,8 @@ export async function POST(req: Request) {
     const maxQuizzes = activePlan?.subscription?.maxQuizzes ?? 1;
 
     if (maxQuizzes !== null && quizCount >= maxQuizzes) {
-      return NextResp.json({ 
-        error: "QUOTA_EXCEEDED", 
+      return NextResp.json({
+        error: "QUOTA_EXCEEDED",
         message: "Hai raggiunto il limite di quiz per il tuo piano.",
         current: quizCount,
         max: maxQuizzes
@@ -58,13 +58,13 @@ export async function POST(req: Request) {
 
     // Process questions and their potential images
     const processedQuestions = await Promise.all(questions.map(async (q: any, index: number) => {
-        const imageFile = formData.get(`question_image_${index}`) as File | null;
-        let imageBuffer = null;
-        if (imageFile && imageFile.size > 0) {
-            const bytes = await imageFile.arrayBuffer();
-            imageBuffer = Buffer.from(bytes);
-        }
-        return { ...q, image: imageBuffer };
+      const imageFile = formData.get(`question_image_${index}`) as File | null;
+      let imageBuffer = null;
+      if (imageFile && imageFile.size > 0) {
+        const bytes = await imageFile.arrayBuffer();
+        imageBuffer = Buffer.from(bytes);
+      }
+      return { ...q, image: imageBuffer };
     }));
 
     // Creazione del Quiz con transazione per garantire integrità

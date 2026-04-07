@@ -19,7 +19,6 @@ export function ThemeProvider({ children, ...props }: React.ComponentProps<typeo
       attribute="class" 
       defaultTheme="system" 
       enableSystem 
-      disableTransitionOnChange // Consigliato per evitare glitch visivi
       {...props}
     >
       {children}
