@@ -47,10 +47,10 @@ export function ConfirmationModal({
                     <AlertTriangle size={32} />
                 </div>
 
-                <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase mb-3 px-4">
+                <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase mb-3 px-4">
                     {title}
                 </h2>
-                
+
                 <p className="text-sm font-bold text-custom-dark/60 dark:text-custom-cream/60 mb-8 leading-relaxed">
                     {message}
                 </p>
@@ -61,15 +61,15 @@ export function ConfirmationModal({
                         disabled={isLoading}
                         className={cn(
                             "w-full px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-xs active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2",
-                            isDanger 
-                                ? "bg-red-500 text-white hover:bg-red-600 shadow-red-500/20" 
+                            isDanger
+                                ? "bg-red-500 text-white hover:bg-red-600 shadow-red-500/20"
                                 : "bg-custom-purple text-white hover:bg-custom-purple/90 shadow-custom-purple/20"
                         )}
                     >
                         {isLoading ? <Loader2 size={16} className="animate-spin" /> : null}
                         {isLoading ? loadingLabel : confirmLabel}
                     </button>
-                    
+
                     <button
                         onClick={onClose}
                         disabled={isLoading}

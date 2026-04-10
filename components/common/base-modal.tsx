@@ -4,6 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
+import Portal from './portal';
 
 // ==========================================
 // 1. BASE MODAL (Contenitore principale)
@@ -30,32 +31,34 @@ export function BaseModal({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-            {/* Backdrop */}
-            <div 
-                className="fixed inset-0 bg-custom-dark/60 backdrop-blur-md animate-in fade-in duration-300" 
-                onClick={!preventClickOutside ? onClose : undefined} 
-            />
-            
-            {/* Modal Container */}
-            <div className={cn(
-                "relative w-full max-h-[90vh] bg-white dark:bg-custom-dark rounded-[2.5rem] shadow-2xl border border-custom-dark/10 dark:border-custom-cream/10 animate-in zoom-in-95 duration-200 flex flex-col overflow-hidden",
-                maxWidth,
-                className
-            )}>
-                {showCloseButton && (
-      <Button 
-                        onClick={onClose}
-                        variant="danger"
-                        size="xs"
-                        icon={<X size={20} />}
-                        className="absolute top-6 right-6 p-2 z-10"
-                    />
-                )}
+        <Portal>
+            <div className="fixed inset-0 z-999 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+                {/* Backdrop */}
+                <div
+                    className="fixed inset-0 bg-custom-dark/80 backdrop-blur-md animate-in fade-in duration-300"
+                    onClick={!preventClickOutside ? onClose : undefined}
+                />
 
-                {children}
+                {/* Modal Container */}
+                <div className={cn(
+                    "relative w-full max-h-[90vh] bg-white dark:bg-custom-dark rounded-[2.5rem] shadow-2xl border border-custom-dark/10 dark:border-custom-cream/10 animate-in zoom-in-95 duration-200 flex flex-col overflow-hidden",
+                    maxWidth,
+                    className
+                )}>
+                    {showCloseButton && (
+                        <Button
+                            onClick={onClose}
+                            variant="danger"
+                            size="xs"
+                            icon={<X size={20} />}
+                            className="absolute top-6 right-6 p-2 z-10"
+                        />
+                    )}
+
+                    {children}
+                </div>
             </div>
-        </div>
+        </Portal>
     );
 }
 
@@ -73,7 +76,7 @@ export function BaseModalHeader({ title, subtitle, children, className }: BaseMo
     return (
         <div className={cn("px-8 pt-8 pb-6 pr-16 shrink-0", className)}>
             {title && (
-                <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                     {title}
                 </h2>
             )}

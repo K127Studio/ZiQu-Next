@@ -47,7 +47,7 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
         <div className="space-y-8">
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
                         {t('themesTitle')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">

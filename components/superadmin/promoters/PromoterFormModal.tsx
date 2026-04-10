@@ -121,7 +121,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                             required
                             value={name}
                             onChange={e => setName(e.target.value)}
-                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                         />
                     </div>
 
@@ -130,7 +130,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                         <select
                             value={type}
                             onChange={e => setType(e.target.value)}
-                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                         >
                             {PROMOTER_TYPES.map(pt => (
                                 <option key={pt} value={pt}>{t(`types.${pt}`)}</option>
@@ -144,7 +144,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                             type="email"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
-                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                         />
                     </div>
 
@@ -157,7 +157,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                             max="100"
                             value={commissionRate}
                             onChange={e => setCommissionRate(Number(e.target.value))}
-                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                         />
                     </div>
 
@@ -169,7 +169,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                             onChange={e => setActive(e.target.checked)}
                             className="w-4 h-4 rounded border-custom-dark/10 text-custom-purple focus:ring-custom-purple"
                         />
-                        <label htmlFor="active" className="text-xs font-bold text-custom-dark dark:text-white cursor-pointer select-none">{t('form.active')}</label>
+                        <label htmlFor="active" className="text-xs font-bold text-custom-dark dark:text-custom-cream cursor-pointer select-none">{t('form.active')}</label>
                     </div>
 
                     <div className="pt-2 flex gap-3">

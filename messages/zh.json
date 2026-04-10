@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "语言",
     "save": "保存",
     "saving": "保存中...",
     "cancel": "取消",
@@ -231,7 +232,7 @@
     "buttonContinue": "继续",
     "buttonAuthorize": "授权访问",
     "backButton": "返回登录界面"
-},
+  },
   "Register": {
     "title": "注册",
     "subtitle": "加入问答革命",
@@ -314,6 +315,7 @@
     "create": "创建测验",
     "quizzes": "我的测验",
     "settings": "设置",
+    "cleanUp": "清理",
     "logout": "登出",
     "planLine": "您当前的方案",
     "theme": "主题",
@@ -343,9 +345,9 @@
     "addQuestion": "添加问题",
     "questionPlaceholder": "在这里输入您的问题...",
     "questionType": "问题类型",
-    "textOnly": "仅文本",
-    "withImage": "包含图片",
-    "pressure": "压力",
+    "textQuestion": "仅文本",
+    "imageQuestion": "包含图片",
+    "pressureQuestion": "压力",
     "uploadQuestionImage": "上传问题图片",
     "scoringMode": "评分模式",
     "scoringTypes": {
@@ -361,8 +363,12 @@
       "titleRequired": "请输入标题",
       "questionRequired": "至少添加一个问题",
       "saveError": "保存时出错",
-      "connectionError": "连接错误"
-    }
+      "connectionError": "连接错误",
+      "noAnswers": "为此问题添加至少一个答案",
+      "atLeastOneAnswer": "至少需要一个答案"
+    },
+    "isPremiumModalTitle": "升级到 Premium",
+    "isPremiumModalMessage": "此功能仅适用于 Premium 和 Ultimate 计划的用户。立即升级以解锁所有功能！"
   },
   "ThemeForm": {
     "createTitle": "创建新主题",
@@ -704,5 +710,30 @@
     "terms": "服务条款",
     "cookies": "Cookie政策",
     "allRights": "版权所有。"
+  },
+  "CleanUp": {
+    "maintenance": "系统维护",
+    "title": "数据库清理",
+    "subtitle": "识别并删除未订阅且已闲置超过 30 天的非活跃测验主持人。此操作不可逆。",
+    "staleFound": "发现非活跃主持人",
+    "execute": "执行清理",
+    "successTitle": "操作成功",
+    "successMessage": "成功删除了 {count} 个非活跃主持人及其所有数据。",
+    "listTitle": "非活跃主持人列表",
+    "criteria": "标准：未分配 + 30 天非活跃",
+    "searching": "正在搜索过时数据...",
+    "inactiveSince": "自此日期起非活跃：{date}",
+    "dataLeftover": "剩余数据",
+    "quizzesCount": "{count} 个测验",
+    "hostId": "主持人 ID",
+    "deletionImpact": "删除影响",
+    "impactMessage": "所有问题和图片都将被销毁",
+    "isCleanTitle": "数据库已清理完毕！",
+    "isCleanMessage": "未发现符合当前标准的非活跃主持人。",
+    "cleaningTitle": "正在清理数据库...",
+    "cleaningSubtitle": "正在按 30 条记录分批处理",
+    "removedProgress": "已删除 {current} / {total} 条记录",
+    "otpError": "请输入 6 位代码",
+    "criticalAction": "关键操作：数据将被永久删除"
   }
 }

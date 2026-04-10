@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Link } from "@/lib/navigation";
 import { Menu, X } from 'lucide-react';
 import ActionButton from '@/components/guest/action-button';
-import Switch from '../common/dark-mode-switch/switch';
+import Switch from '@/components/common/dark-mode-switch/switch';
+import LocaleSelector from '@/components/guest/locale-selector';
 import { cn } from '@/lib/utils';
+import { useSession } from 'next-auth/react';
 
 interface NavbarProps {
     variant?: 'absolute' | 'sticky';
@@ -20,6 +22,8 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
     const tL = useTranslations("Landing");
     const tW = useTranslations("ForVenues");
     const tC = useTranslations("Calculator");
+    const tS = useTranslations("Sidebar");
+    const { data: session } = useSession();
 
     useEffect(() => {
         document.body.style.overflow = isOpen ? 'hidden' : 'unset';
@@ -33,7 +37,7 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
             variant === 'absolute' ? "absolute top-0 left-0" : "sticky top-0 bg-custom-cream/95 dark:bg-custom-dark/95 backdrop-blur-md border-b border-custom-dark/5"
         )}>
             <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center relative z-50">
-                
+
                 {/* LOGO */}
                 <Link href="/" className="group relative z-110" onClick={closeMenu}>
                     <span className="hidden md:block text-3xl font-black text-custom-pink font-view text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter">
@@ -45,18 +49,17 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                 </Link>
 
                 {/* DESKTOP LINKS & CONTROLS */}
-                <div className="hidden md:flex items-center gap-8">
-                    {/* Link dinamici basati sulla pagina */}
-                    <DesktopNavLinks page={page} tH={tH} tL={tL} tW={tW} tC={tC} />
-                    
+                <div className="hidden md:flex items-center gap-4">
+                    <LocaleSelector variant="flags" />
                     <div className="w-px h-6 bg-custom-dark/40 dark:bg-custom-cream/40 mx-2" />
-                    
                     <Switch idPrefix="nav-desktop-" duration={750} />
+                    <div className="w-px h-6 bg-custom-dark/40 dark:bg-custom-cream/40 mx-2" />
+                    <DesktopNavLinks page={page} tH={tH} tL={tL} tW={tW} tC={tC} tS={tS} session={session} />
                 </div>
 
                 {/* MOBILE HAMBURGER */}
-                <button 
-                    onClick={() => setIsOpen(!isOpen)} 
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
                     className="md:hidden relative z-110 p-2 text-custom-dark dark:text-custom-cream"
                 >
                     {isOpen ? <X size={28} /> : <Menu size={28} />}
@@ -74,7 +77,7 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                         ?
                     </span>
                     {/* Tasto Chiudi */}
-                    <button 
+                    <button
                         onClick={closeMenu}
                         className="p-2 text-custom-dark dark:text-custom-cream "
                     >
@@ -84,7 +87,7 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                 {/* Area Links Scrollabile */}
                 <div className="flex-1 overflow-y-auto pt-28 pb-10 px-10">
                     <div className="grid grid-cols-1 gap-10">
-                        
+
                         <div className="flex flex-col gap-4 text-center">
                             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple dark:text-custom-cyan opacity-60">
                                 {tF('product')}
@@ -112,9 +115,15 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                         </div>
 
                         <div className="pt-6 flex flex-col items-center">
-                            <ActionButton href="/login" variant="primary" size="lg" fullWidth onClick={closeMenu}>
-                                {tH("login")}
-                            </ActionButton>
+                            {session ? (
+                                <ActionButton href="/dashboard" variant="primary" size="lg" fullWidth onClick={closeMenu}>
+                                    {tS("dashboard")}
+                                </ActionButton>
+                            ) : (
+                                <ActionButton href="/login" variant="primary" size="lg" fullWidth onClick={closeMenu}>
+                                    {tH("login")}
+                                </ActionButton>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -122,8 +131,9 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                 {/* Bottom Section: Theme Switch */}
                 <div className="p-8 border-t border-custom-dark/10 bg-custom-cream/50 dark:bg-custom-dark/50 backdrop-blur-md">
                     <div className="flex justify-between items-center max-w-xs mx-auto">
-                        <span className="text-xs font-black uppercase opacity-40">Theme</span>
                         <Switch idPrefix="nav-mobile-" className="scale-125" duration={750} forceMotion />
+                        <div className="w-px h-6 bg-custom-dark/40 dark:bg-custom-cream/40 mx-2" />
+                        <LocaleSelector variant="flags" />
                     </div>
                 </div>
             </div>
@@ -132,7 +142,32 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
 }
 
 // --- Helper: Desktop Nav Links ---
-function DesktopNavLinks({ page, tH, tL, tW, tC }: any) {
+function DesktopNavLinks({ page, tH, tL, tW, tC, tS, session }: any) {
+    if (session) {
+        return (
+            <div className="flex items-center gap-4">
+                {page === 'home' && (
+                    <ActionButton href="/for-venues" variant="secondary" size="sm">
+                        {tL("whyLink")}
+                    </ActionButton>
+                )}
+                {page === 'for-venues' && (
+                    <ActionButton href="/plans" variant="secondary" size="sm">
+                        {tW('navPlans')}
+                    </ActionButton>
+                )}
+                {page === 'calculator' && (
+                    <ActionButton href="/for-venues" variant="outline" size="sm">
+                        {tC('navBack')}
+                    </ActionButton>
+                )}
+                <ActionButton href="/dashboard" variant="purple" size="sm">
+                    {tS("dashboard")}
+                </ActionButton>
+            </div>
+        );
+    }
+
     if (page === 'home') {
         return (
             <div className="flex items-center gap-4">
@@ -145,7 +180,7 @@ function DesktopNavLinks({ page, tH, tL, tW, tC }: any) {
             </div>
         );
     }
-    
+
     if (page === 'for-venues') {
         return (
             <div className="flex items-center gap-4">
@@ -186,7 +221,7 @@ function ModalLink({ href, children, onClick, isMail = false }: ModalLinkProps) 
 
 
     return (
-        <Link  href={isMail ? `mailto:${href}` : href as any} onClick={onClick} className={baseClass}>
+        <Link href={isMail ? `mailto:${href}` : href as any} onClick={onClick} className={baseClass}>
             {children}
         </Link>
     );

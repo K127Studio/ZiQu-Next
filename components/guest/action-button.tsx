@@ -44,7 +44,7 @@ const ActionButton = ({
   // 2. Mappatura Varianti
   const variants: Record<ButtonVariant, string> = {
     primary: "bg-custom-dark dark:bg-custom-cream text-white dark:text-custom-dark hover:bg-custom-purple dark:hover:bg-custom-purple dark:hover:text-white shadow-2xl shadow-black/10",
-    secondary: "bg-white dark:bg-custom-dark text-custom-dark dark:text-white hover:bg-custom-purple hover:text-white shadow-2xl",
+    secondary: "bg-white dark:bg-custom-dark text-custom-dark dark:text-custom-cream hover:bg-custom-purple hover:text-white shadow-2xl",
     gradient: "bg-linear-to-r from-custom-purple to-custom-cyan text-white hover:shadow-custom-purple/40 hover:-translate-y-1",
     outline: "border border-custom-dark/10 dark:border-custom-cream/10 text-custom-dark/60 dark:text-custom-cream/60 hover:border-custom-pink/40 hover:text-custom-pink dark:hover:border-custom-cyan/40 dark:hover:text-custom-cyan",
     ghost: "text-custom-dark/50 dark:text-custom-cream/50 hover:text-custom-purple",
@@ -81,9 +81,9 @@ const ActionButton = ({
 
   const IconElement = Icon && (
     <div className={cn("flex items-center justify-center", iconRotate && "rotate-90")}>
-      <Icon 
-        className={cn(iconAnimations[iconAnimation])} 
-        size={size === 'xl' ? 20 : 16} 
+      <Icon
+        className={cn(iconAnimations[iconAnimation])}
+        size={size === 'xl' ? 20 : 16}
         strokeWidth={size === 'xl' ? 3 : 2}
       />
     </div>

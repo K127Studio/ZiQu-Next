@@ -189,7 +189,91 @@ export function buildRegisterSchema(t: (key: string) => string): ValidationSchem
 }
 
 
+// ─── QUIZ SCHEMA BUILDER ───────────────────────────────────────
+
+/**
+ * Quiz validation schema for top-level fields.
+ */
+export function buildQuizSchema(t: (key: string, params?: any) => string): ValidationSchema {
+    return {
+        title: {
+            required: true,
+            minLength: 3,
+            label: t('quizTitle'),
+        },
+        questionDuration: {
+            required: true,
+            isNumber: true,
+            label: t('questionDuration'),
+            custom: (value: any) => {
+                const num = Number(value);
+                if (num <= 10) {
+                    return `${t('questionDuration')} must be greater than 10.`;
+                }
+                return null;
+            }
+        },
+        themeId: {
+            required: false,
+            label: t('quizTheme'),
+        }
+    };
+}
+
+
 // ─── SERVER-SIDE VALIDATORS ────────────────────────────────────
+
+/**
+ * Server-side quiz validation.
+ * Returns an array of error messages or an empty array if valid.
+ */
+export function validateQuizServer(data: {
+    title?: string;
+    questionDuration?: number;
+    themeId?: string;
+    questions?: any[];
+}): string[] {
+    const errors: string[] = [];
+
+    if (!data.title || data.title.trim().length < 3) {
+        errors.push("TITLE_TOO_SHORT");
+    }
+    if (!data.questionDuration || data.questionDuration <= 10) {
+        errors.push("DURATION_TOO_SHORT");
+    }
+    // themeId is optional (Default Theme)
+    /*
+    if (!data.themeId) {
+        errors.push("THEME_REQUIRED");
+    }
+    */
+    if (!data.questions || data.questions.length === 0) {
+        errors.push("MIN_ONE_QUESTION");
+    } else {
+        data.questions.forEach((q, index) => {
+            const qNum = index + 1;
+            if (!q.text || q.text.trim() === "") {
+                errors.push(`QUESTION_${qNum}_TEXT_REQUIRED`);
+            }
+            if (!q.type) {
+                errors.push(`QUESTION_${qNum}_TYPE_REQUIRED`);
+            }
+            if (!q.scoringType) {
+                errors.push(`QUESTION_${qNum}_SCORING_REQUIRED`);
+            }
+            if (!q.answers || q.answers.length === 0) {
+                errors.push(`QUESTION_${qNum}_NO_ANSWERS`);
+            } else {
+                const hasAtLeastOneAnswer = q.answers.some((a: any) => a.text && a.text.trim() !== "");
+                if (!hasAtLeastOneAnswer) {
+                    errors.push(`QUESTION_${qNum}_AT_LEAST_ONE_ANSWER_REQUIRED`);
+                }
+            }
+        });
+    }
+
+    return errors;
+}
 
 /**
  * Server-side login validation (no i18n needed — returns error codes).

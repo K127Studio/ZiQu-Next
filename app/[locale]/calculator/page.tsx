@@ -127,7 +127,7 @@ export default function CalculatorPage() {
 
                 {/* Header */}
                 <div className="my-16 text-center max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-8xl font-black text-custom-dark dark:text-white uppercase tracking-tighter leading-[0.9] mb-6">
+                    <h1 className="text-4xl md:text-8xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter leading-[0.9] mb-6">
                         {t('title')}
                     </h1>
                     <p className="text-lg md:text-xl text-custom-dark/60 dark:text-custom-cream/60 font-medium">
@@ -227,7 +227,7 @@ export default function CalculatorPage() {
                                     <h4 className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">
                                         {t('annualTitle')}
                                     </h4>
-                                    <div className="text-5xl md:text-7xl font-black tracking-tighter text-custom-dark dark:text-white leading-none">
+                                    <div className="text-5xl md:text-7xl font-black tracking-tighter text-custom-dark dark:text-custom-cream leading-none">
                                         +{sym}{results.perYear.toLocaleString()}
                                     </div>
                                     {/* h-9 forzato per pareggiare l'altezza della riga "Zap" a sinistra */}
@@ -239,28 +239,28 @@ export default function CalculatorPage() {
                                 </div>
                             </div>
                         </div>
-<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            <StatResult 
-                                icon={Users} 
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <StatResult
+                                icon={Users}
                                 label={t('extraClientsLabel')}
-                                value={`+${results.extraPlayers}`} 
+                                value={`+${results.extraPlayers}`}
                                 sub={t('extraClientsSub')}
-                                color="text-sky-500" 
+                                color="text-sky-500"
                             />
-                            <StatResult 
-                                icon={Wine} 
+                            <StatResult
+                                icon={Wine}
                                 label={t('drinkRevenueLabel')}
-                                value={`+${sym}${results.drinkRevenue.toLocaleString()}`} 
+                                value={`+${sym}${results.drinkRevenue.toLocaleString()}`}
                                 sub={t('drinkRevenueSub')}
-                                color="text-orange-500" 
+                                color="text-orange-500"
                             />
                             {includeDinner ? (
-                                <StatResult 
-                                    icon={Utensils} 
+                                <StatResult
+                                    icon={Utensils}
                                     label={t('foodUpsellLabel')}
-                                    value={`+${sym}${results.dinnerUpsell.toLocaleString()}`} 
+                                    value={`+${sym}${results.dinnerUpsell.toLocaleString()}`}
                                     sub={t('foodUpsellSub')}
-                                    color="text-emerald-500" 
+                                    color="text-emerald-500"
                                 />
                             ) : (
                                 <div className="bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl p-6 border border-transparent flex flex-col items-center justify-center text-center opacity-50">
@@ -399,7 +399,7 @@ function StatResult({ icon: Icon, label, value, sub, color }: { icon: any, label
         <div className="bg-white/60 dark:bg-custom-dark/60 rounded-2xl p-6 border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md flex flex-col items-end text-end h-full">
             <Icon className={`${color} mb-3`} size={18} />
             <div className={`text-2xl font-black tracking-tighter ${color} mb-1`}>{value}</div>
-            <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-white mb-0.5">{label}</div>
+            <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream mb-0.5">{label}</div>
             <div className="text-xs text-custom-dark/40 dark:text-custom-cream/40 font-medium">{sub}</div>
         </div>
     );

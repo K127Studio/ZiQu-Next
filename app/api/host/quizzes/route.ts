@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse as NextResp } from "next/server";
+import { validateQuizServer } from "@/lib/validator";
 
 export async function POST(req: Request) {
   try {
@@ -18,6 +19,12 @@ export async function POST(req: Request) {
     const durationStr = formData.get("questionDuration") as string;
     const questionDuration = durationStr ? parseInt(durationStr) : 60;
     const questions = JSON.parse(questionsJSON);
+
+    // Backend Validation
+    const validationErrors = validateQuizServer({ title, themeId: themeId || undefined, questionDuration, questions });
+    if (validationErrors.length > 0) {
+      return NextResp.json({ error: "VALIDATION_FAILED", details: validationErrors }, { status: 400 });
+    }
 
     // Trova l'id del QuizHost associato all'utente con il piano di abbonamento attivo
     const host = await prisma.quizHost.findUnique({

@@ -103,7 +103,7 @@ export default function MyQuizzesPage() {
         <div className="space-y-10">
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">{t('title')}</h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
                 </div>
                 <Button
@@ -149,7 +149,7 @@ export default function MyQuizzesPage() {
                             {/* MAIN CONTENT */}
                             <CardBody className="flex-1 flex flex-col gap-4 -me-2">
                                 <div className="flex items-center justify-between gap-4">
-                                    <h3 className="text-xl font-black text-custom-dark dark:text-white uppercase truncate transition-colors">
+                                    <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase truncate transition-colors">
                                         {quiz.title}
                                     </h3>
                                     <Button
@@ -191,7 +191,7 @@ export default function MyQuizzesPage() {
                 {quizzes.length === 0 && (
                     <div className="col-span-full py-24 bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-4xl flex flex-col items-center justify-center text-custom-dark/40 text-center px-6 transition-colors">
                         <Gamepad2 size={64} className="mb-4 opacity-10" />
-                        <h3 className="text-xl font-black text-custom-dark dark:text-white uppercase mb-2">{t('noQuizzes')}</h3>
+                        <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase mb-2">{t('noQuizzes')}</h3>
                         <p className="max-w-xs font-medium italic mb-8 text-custom-dark/60 dark:text-custom-cream/60">{t('noQuizzesSubtitle')}</p>
                         <Link
                             href="/dashboard/create"

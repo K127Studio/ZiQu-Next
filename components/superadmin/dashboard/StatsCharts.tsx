@@ -46,7 +46,7 @@ export default function StatsCharts({ data }: StatsChartsProps) {
     const t = useTranslations('Dashboard.superuser');
 
     // 1. Subscription Distribution Data (Doughnut)
-    const subLabels = data.distributions.subscriptions.map(s => 
+    const subLabels = data.distributions.subscriptions.map(s =>
         s.name === 'unassigned' ? t('charts.unassigned') : s.name
     );
     const subData = data.distributions.subscriptions.map(s => s.count);
@@ -227,16 +227,15 @@ export default function StatsCharts({ data }: StatsChartsProps) {
                             {data.ranking.map((host, i) => (
                                 <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-custom-cream/30 dark:bg-white/5 border border-custom-dark/5 dark:border-white/5 group hover:bg-custom-purple/5 transition-colors">
                                     <div className="flex items-center gap-4">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ${
-                                            i === 0 ? 'bg-yellow-400 text-yellow-900' : 
-                                            i === 1 ? 'bg-slate-300 text-slate-800' : 
-                                            i === 2 ? 'bg-amber-600 text-amber-50' : 
-                                            'bg-custom-dark/10 dark:bg-white/10 text-custom-dark/60 dark:text-white/60'
-                                        }`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ${i === 0 ? 'bg-yellow-400 text-yellow-900' :
+                                                i === 1 ? 'bg-slate-300 text-slate-800' :
+                                                    i === 2 ? 'bg-amber-600 text-amber-50' :
+                                                        'bg-custom-dark/10 dark:bg-white/10 text-custom-dark/60 dark:text-white/60'
+                                            }`}>
                                             {i + 1}
                                         </div>
                                         <div>
-                                            <p className="font-bold text-custom-dark dark:text-white text-sm group-hover:text-custom-purple transition-colors">
+                                            <p className="font-bold text-custom-dark dark:text-custom-cream text-sm group-hover:text-custom-purple transition-colors">
                                                 {host.name}
                                             </p>
                                             <p className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">

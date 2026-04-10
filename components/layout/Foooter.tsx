@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from "@/lib/navigation";
 import Icon from '../common/icon'; // Il tuo componente custom
+import LocaleSelector from '../guest/locale-selector';
 
 export default function Footer() {
     const t = useTranslations("Footer");
@@ -110,11 +111,7 @@ export default function Footer() {
                             © {currentYear} ZiQu. {t('allRights') || "All rights reserved."}
                         </p>
 
-                        <div className="flex items-center gap-2 text-xs font-bold text-custom-dark/40 dark:text-custom-cream/40">
-                            <span className="hover:text-custom-purple cursor-pointer transition-colors">IT</span>
-                            <span className="w-1 h-1 rounded-full bg-custom-dark/20 dark:bg-custom-cream/20" />
-                            <span className="hover:text-custom-purple cursor-pointer transition-colors">EN</span>
-                        </div>
+                        <LocaleSelector variant="list" />
                     </div>
                 </div>
             </div>

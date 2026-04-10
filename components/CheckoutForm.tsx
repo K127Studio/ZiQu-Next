@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { 
-    CreditCard, 
-    User, 
-    MapPin, 
-    Phone, 
-    Loader2, 
-    CheckCircle2, 
+import {
+    CreditCard,
+    User,
+    MapPin,
+    Phone,
+    Loader2,
+    CheckCircle2,
     AlertCircle,
     Tag,
     ArrowRight,
@@ -49,7 +49,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     const router = useRouter();
     const stripe = useStripe();
     const elements = useElements();
-    
+
     const [profile, setProfile] = useState<UserProfile>(initialProfile);
     const [coupon, setCoupon] = useState('');
     const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
@@ -189,10 +189,10 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             <div className="w-10 h-10 rounded-xl bg-custom-purple/10 flex items-center justify-center">
                                 <User className="text-custom-purple" size={20} />
                             </div>
-                            <h2 className="text-xl font-black uppercase tracking-tight text-custom-dark dark:text-white">{t('billingDetails')}</h2>
+                            <h2 className="text-xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream">{t('billingDetails')}</h2>
                         </div>
                         {isProfileEditing && (
-                            <button 
+                            <button
                                 type="button"
                                 onClick={handleUpdateProfile}
                                 className="text-[10px] font-black uppercase text-custom-purple hover:underline"
@@ -218,11 +218,11 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                         <div className="w-10 h-10 rounded-xl bg-custom-cyan/10 flex items-center justify-center">
                             <CreditCard className="text-custom-cyan" size={20} />
                         </div>
-                        <h2 className="text-xl font-black uppercase tracking-tight text-custom-dark dark:text-white">{t('paymentMethod')}</h2>
+                        <h2 className="text-xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream">{t('paymentMethod')}</h2>
                     </div>
 
                     <div className="p-6 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10">
-                        <CardElement 
+                        <CardElement
                             options={{
                                 hidePostalCode: true,
                                 style: {
@@ -236,7 +236,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             }}
                         />
                     </div>
-                    
+
                     <div className="mt-6 flex items-center gap-2 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">
                         <CheckCircle2 size={12} className="text-emerald-500" />
                         {t('secureInfo')}
@@ -248,26 +248,26 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
             <div className="lg:col-span-4">
                 <div className="sticky top-8 space-y-6">
                     <div className="bg-white dark:bg-custom-dark p-8 rounded-[32px] shadow-2xl border-2 border-custom-purple ring-4 ring-custom-purple/5">
-                        <h3 className="text-lg font-black uppercase tracking-tight text-custom-dark dark:text-white mb-6 border-b border-slate-100 dark:border-white/10 pb-4">
+                        <h3 className="text-lg font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream mb-6 border-b border-slate-100 dark:border-white/10 pb-4">
                             {t('orderSummary')}
                         </h3>
 
                         <div className="space-y-4">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="font-black text-custom-dark dark:text-white uppercase text-sm">{plan.productName}</p>
+                                    <p className="font-black text-custom-dark dark:text-custom-cream uppercase text-sm">{plan.productName}</p>
                                     <p className="text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest mt-1">
                                         Billed {plan.interval}
                                     </p>
                                 </div>
-                                <p className="font-black text-custom-dark dark:text-white">{getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}</p>
+                                <p className="font-black text-custom-dark dark:text-custom-cream">{getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}</p>
                             </div>
 
                             <div className="pt-4 border-t border-slate-100 dark:border-white/10 space-y-4">
                                 {!appliedPromo ? (
                                     <div className="space-y-2">
                                         <div className="relative">
-                                            <input 
+                                            <input
                                                 type="text"
                                                 placeholder={t('discountCode')}
                                                 value={coupon}
@@ -277,7 +277,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                                                     couponError ? "ring-2 ring-red-500/50 border-red-500/20" : "focus:ring-custom-purple"
                                                 )}
                                             />
-                                            <button 
+                                            <button
                                                 type="button"
                                                 disabled={!coupon || isVerifyingCoupon}
                                                 onClick={handleVerifyCoupon}
@@ -303,8 +303,8 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                                                 <p className="text-xs font-bold text-custom-dark/60 dark:text-custom-cream/60 uppercase">{appliedPromo.name}</p>
                                             </div>
                                         </div>
-                                        <button 
-                                            type="button" 
+                                        <button
+                                            type="button"
                                             onClick={handleRemoveCoupon}
                                             className="p-2 hover:bg-red-500/10 text-red-500 rounded-lg transition-all opacity-0 group-hover:opacity-100"
                                         >
@@ -331,7 +331,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                                                     {getCurrencySymbol(plan.currency)}{plan.amount.toFixed(2)}
                                                 </span>
                                             )}
-                                            <span className="text-3xl font-black text-custom-dark dark:text-white">
+                                            <span className="text-3xl font-black text-custom-dark dark:text-custom-cream">
                                                 {getCurrencySymbol(plan.currency)}
                                                 {(plan.amount * (1 - (appliedPromo?.percentOff || 0) / 100)).toFixed(2)}
                                             </span>
@@ -353,7 +353,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             disabled={isProcessing || !stripe}
                             className={cn(
                                 "w-full mt-8 py-5 rounded-2xl font-black uppercase text-sm tracking-[0.2em] transition-all active:scale-95 shadow-xl flex items-center justify-center gap-3 group",
-                                isProcessing 
+                                isProcessing
                                     ? "bg-slate-100 dark:bg-white/5 text-custom-dark/40 dark:text-custom-cream/40 cursor-default"
                                     : "bg-custom-purple text-white hover:bg-custom-cyan hover:shadow-custom-cyan/30"
                             )}
@@ -380,13 +380,13 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     );
 }
 
-function InputGroup({ label, name, value, onChange, disabled = false, icon }: { 
-    label: string, 
-    name: string, 
-    value: string, 
-    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void, 
+function InputGroup({ label, name, value, onChange, disabled = false, icon }: {
+    label: string,
+    name: string,
+    value: string,
+    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void,
     disabled?: boolean,
-    icon?: React.ReactNode 
+    icon?: React.ReactNode
 }) {
     return (
         <div className="space-y-2">

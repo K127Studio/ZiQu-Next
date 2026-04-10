@@ -52,14 +52,14 @@ interface HostsClientWrapperProps {
     subscriptions: Subscription[];
 }
 
-export function HostsClientWrapper({ 
-    initialHosts, 
-    currentPage, 
-    totalPages, 
-    totalItems, 
-    currentLimit, 
+export function HostsClientWrapper({
+    initialHosts,
+    currentPage,
+    totalPages,
+    totalItems,
+    currentLimit,
     currentSearch,
-    subscriptions 
+    subscriptions
 }: HostsClientWrapperProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -68,7 +68,7 @@ export function HostsClientWrapper({
 
     const [searchTerm, setSearchTerm] = useState(currentSearch);
     const [expandedHost, setExpandedHost] = useState<string | null>(null);
-    
+
     // Lazy Loading States
     const [hostDetails, setHostDetails] = useState<Record<string, any>>({});
     const [isLoadingDetails, setIsLoadingDetails] = useState<Record<string, boolean>>({});
@@ -77,9 +77,9 @@ export function HostsClientWrapper({
     const [hostToDelete, setHostToDelete] = useState<{ id: string, name: string } | null>(null);
     const [editingHostId, setEditingHostId] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
-    
-    const t = useTranslations('HostsAdmin');
 
+    const t = useTranslations('HostsAdmin');
+    const tCommon = useTranslations('Common');
     useEffect(() => {
         const timer = setTimeout(() => {
             if (searchTerm !== currentSearch) {
@@ -93,7 +93,7 @@ export function HostsClientWrapper({
         const params = new URLSearchParams(searchParams.toString());
         params.set('page', page.toString());
         params.set('limit', limit.toString());
-        
+
         if (search) params.set('q', search);
         else params.delete('q');
 
@@ -180,11 +180,11 @@ export function HostsClientWrapper({
                                         {host.logo ? (
                                             <img src={`/api/host/image?type=logo&userId=${host.userId}`} className="w-full h-full object-cover" alt="Logo" />
                                         ) : (
-                                            <span className="text-xs font-bold uppercase text-slate-400">{host.user?.name?.substring(0,2) || 'NA'}</span>
+                                            <span className="text-xs font-bold uppercase text-slate-400">{host.user?.name?.substring(0, 2) || 'NA'}</span>
                                         )}
                                     </div>
                                     <div className="flex flex-col min-w-0">
-                                        <span className="text-sm font-black text-custom-dark dark:text-white truncate">
+                                        <span className="text-sm font-black text-custom-dark dark:text-custom-cream truncate">
                                             {host.user?.name || 'Anonymous User'}
                                         </span>
                                         <span className="text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 truncate italic">
@@ -194,7 +194,7 @@ export function HostsClientWrapper({
                                 </div>
 
                                 <div className="hidden md:flex justify-center md:col-span-3 group w-full">
-                                    <button 
+                                    <button
                                         onClick={(e) => { e.stopPropagation(); setModifyingHost(host); }}
                                         className={`w-28 h-8 text-center border rounded-lg text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all shadow-sm flex items-center justify-center group-hover:scale-105 ${getPlanStyle(host.subscription?.name)}`}
                                     >
@@ -219,23 +219,23 @@ export function HostsClientWrapper({
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
                                             <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('registeredOn')}</div>
-                                            <div className="text-xl font-black text-custom-dark dark:text-white">
+                                            <div className="text-xl font-black text-custom-dark dark:text-custom-cream">
                                                 {hostDetails[host.id].createdAt ? new Date(hostDetails[host.id].createdAt).toLocaleDateString() : '—'}
                                             </div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
                                             <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('lastSession')}</div>
-                                            <div className="text-xl font-black text-custom-dark dark:text-white">
+                                            <div className="text-xl font-black text-custom-dark dark:text-custom-cream">
                                                 {hostDetails[host.id].user?.lastActiveSession ? new Date(hostDetails[host.id].user.lastActiveSession).toLocaleDateString() : 'N/A'}
                                             </div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
                                             <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('quizzesPlayed')}</div>
-                                            <div className="text-3xl font-black text-custom-dark dark:text-white">{hostDetails[host.id]._count?.quizzes || 0}</div>
+                                            <div className="text-3xl font-black text-custom-dark dark:text-custom-cream">{hostDetails[host.id]._count?.quizzes || 0}</div>
                                         </div>
                                         <div className="bg-white dark:bg-custom-dark p-4 rounded-xl border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm text-center">
                                             <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-2">{t('totalPlayers')}</div>
-                                            <div className="text-3xl font-black text-custom-dark dark:text-white">{hostDetails[host.id].totalPlayers || 0}</div>
+                                            <div className="text-3xl font-black text-custom-dark dark:text-custom-cream">{hostDetails[host.id].totalPlayers || 0}</div>
                                         </div>
 
                                         <div className="col-span-2 lg:col-span-4 flex flex-col sm:flex-row justify-end items-center gap-4 mt-2">
@@ -245,9 +245,9 @@ export function HostsClientWrapper({
                                                 size="md"
                                                 className={cn(
                                                     "w-full sm:w-auto px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all text-center border-2",
-                                                    editingHostId === host.id 
-                                                        ? "bg-custom-dark text-white border-custom-dark" 
-                                                        : "bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white border-transparent hover:bg-custom-dark/10"
+                                                    editingHostId === host.id
+                                                        ? "bg-custom-dark text-white border-custom-dark"
+                                                        : "bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-custom-cream border-transparent hover:bg-custom-dark/10"
                                                 )}
                                             >
                                                 {editingHostId === host.id ? t('closeEditor') : t('modifyHostInfo')}
@@ -261,14 +261,14 @@ export function HostsClientWrapper({
                                                 size="md"
                                                 icon={<Trash2 size={14} />}
                                             >
-                                                {t('deleteUser')}
+                                                {tCommon('delete')}
                                             </Button>
                                         </div>
 
                                         {editingHostId === host.id && (
                                             <div className="col-span-2 lg:col-span-4 transition-all animate-in fade-in slide-in-from-top-2">
-                                                <HostEditForm 
-                                                    hostId={host.id} 
+                                                <HostEditForm
+                                                    hostId={host.id}
                                                     onSuccess={() => {
                                                         setEditingHostId(null);
                                                         startTransition(() => {
@@ -288,7 +288,7 @@ export function HostsClientWrapper({
                     {initialHosts.length === 0 && (
                         <div className="bg-slate-50 dark:bg-slate-900/40 rounded-3xl py-32 flex flex-col items-center justify-center text-center px-6">
                             <Search size={48} className="text-custom-dark/10 mb-4" />
-                            <h3 className="text-lg font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('noHosts')}</h3>
+                            <h3 className="text-lg font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('noHosts')}</h3>
                         </div>
                     )}
                 </div>
@@ -297,10 +297,10 @@ export function HostsClientWrapper({
                     currentPage={currentPage}
                     totalPages={totalPages}
                     isPending={isPending}
-                    showingText={t('showing', { 
-                        from: Math.min((currentPage - 1) * currentLimit + 1, totalItems), 
-                        to: Math.min(currentPage * currentLimit, totalItems), 
-                        total: totalItems 
+                    showingText={t('showing', {
+                        from: Math.min((currentPage - 1) * currentLimit + 1, totalItems),
+                        to: Math.min(currentPage * currentLimit, totalItems),
+                        total: totalItems
                     })}
                     prevText={t('prev')}
                     nextText={t('next')}
@@ -321,7 +321,7 @@ export function HostsClientWrapper({
                 />
             )}
 
-            <ConfirmationModal 
+            <ConfirmationModal
                 isOpen={!!hostToDelete}
                 onClose={() => setHostToDelete(null)}
                 onConfirm={handleDeleteHost}

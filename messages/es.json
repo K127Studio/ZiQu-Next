@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "Idioma",
     "save": "Guardar",
     "saving": "Guardando...",
     "cancel": "Cancelar",
@@ -314,6 +315,7 @@
     "create": "Crear Quiz",
     "quizzes": "Mis Cuestionarios",
     "settings": "Configuración",
+    "cleanUp": "Limpieza",
     "logout": "Cerrar Sesión",
     "planLine": "Tu plan actual",
     "theme": "Tema",
@@ -343,9 +345,9 @@
     "addQuestion": "Añadir Pregunta",
     "questionPlaceholder": "Escribe tu pregunta aquí...",
     "questionType": "Tipo de Pregunta",
-    "textOnly": "Solo Texto",
-    "withImage": "Con Imagen",
-    "pressure": "Pressure",
+    "textQuestion": "Solo Texto",
+    "imageQuestion": "Con Imagen",
+    "pressureQuestion": "Pressure",
     "uploadQuestionImage": "Subir Imagen de Pregunta",
     "scoringMode": "Modo de Puntuación",
     "scoringTypes": {
@@ -360,9 +362,13 @@
     "errors": {
       "titleRequired": "Por favor, introduce un título",
       "questionRequired": "Añade al menos una pregunta",
+      "noAnswers": "Añade al menos una respuesta a esta pregunta",
+      "atLeastOneAnswer": "Se requiere al menos una respuesta",
       "saveError": "Error al guardar",
       "connectionError": "Error de conexión"
-    }
+    },
+    "isPremiumModalTitle": "Pasa a Premium",
+    "isPremiumModalMessage": "Esta función solo está disponible para usuarios de planes Premium y Ultimate. ¡Actualiza ahora para desbloquear todas las funciones!"
   },
   "ThemeForm": {
     "createTitle": "Crear Nuevo Tema",
@@ -704,5 +710,30 @@
     "terms": "Términos de servicio",
     "cookies": "Política de cookies",
     "allRights": "Todos los derechos reservados."
+  },
+  "CleanUp": {
+    "maintenance": "Mantenimiento del Sistema",
+    "title": "Limpieza de la Base de Datos",
+    "subtitle": "Identifique y elimine a los anfitriones de cuestionarios inactivos que no se han suscrito y han estado inactivos durante más de 30 días. Esta acción es irreversible.",
+    "staleFound": "Anfitriones Inactivos Encontrados",
+    "execute": "Ejecutar Limpieza",
+    "successTitle": "Operación Exitosa",
+    "successMessage": "Se eliminaron con éxito {count} anfitriones inactivos y todos sus datos.",
+    "listTitle": "Lista de Anfitriones Inactivos",
+    "criteria": "Criterios: Sin asignar + 30 días de inactividad",
+    "searching": "Buscando datos obsoletos...",
+    "inactiveSince": "Inactivo desde: {date}",
+    "dataLeftover": "DATOS RESTANTES",
+    "quizzesCount": "{count} {count, plural, one {QUIZ} other {QUIZZES}}",
+    "hostId": "ID de anfitrión",
+    "deletionImpact": "Impacto de la eliminación",
+    "impactMessage": "Todas las preguntas e imágenes serán destruidas",
+    "isCleanTitle": "¡La base de datos está limpia!",
+    "isCleanMessage": "No se encontraron anfitriones inactivos que cumplan con los criterios actuales.",
+    "cleaningTitle": "Limpiando la base de datos...",
+    "cleaningSubtitle": "Procesamiento de registros en bloques de 30",
+    "removedProgress": "Eliminados {current} / {total} registros",
+    "otpError": "Por favor ingrese un código de 6 dígitos",
+    "criticalAction": "ACCIÓN CRÍTICA: LOS DATOS SE ELIMINARÁN PERMANENTEMENTE"
   }
 }

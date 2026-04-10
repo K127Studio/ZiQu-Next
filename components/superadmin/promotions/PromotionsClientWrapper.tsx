@@ -128,7 +128,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
             {/* Page Header */}
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors tracking-tight">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors tracking-tight">
                         {title}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
@@ -167,7 +167,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                     <div className="w-24 h-24 bg-custom-purple/5 rounded-[2.5rem] flex items-center justify-center mb-8 rotate-12">
                         <Ticket size={48} className="text-custom-purple/30 -rotate-12" />
                     </div>
-                    <h3 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('messages.noPromotions')}</h3>
+                    <h3 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('messages.noPromotions')}</h3>
                     <p className="max-w-xs text-sm font-medium text-custom-dark/40 dark:text-custom-cream/40 mt-3 italic">Non ci sono ancora codici attivi. Clicca su "Nuova Promozione" per iniziare.</p>
                 </div>
             ) : (
@@ -202,7 +202,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                                 <div className="pt-16 pb-0 flex flex-col gap-4">
                                     <div className="flex flex-col gap-1">
                                         <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/30 dark:text-custom-cream/30">PROMO CODE</span>
-                                        <h2 className="text-4xl font-black text-custom-dark dark:text-white underline decoration-custom-purple/20 decoration-4 underline-offset-8 tracking-tight break-all">{p.code}</h2>
+                                        <h2 className="text-4xl font-black text-custom-dark dark:text-custom-cream underline decoration-custom-purple/20 decoration-4 underline-offset-8 tracking-tight break-all">{p.code}</h2>
                                     </div>
                                 </div>
                             </CardHeader>
@@ -220,7 +220,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-custom-dark/30">{t('table.promoter')}</span>
-                                                <span className="font-bold text-sm text-custom-dark dark:text-white truncate max-w-[150px]">{p.promoter.name}</span>
+                                                <span className="font-bold text-sm text-custom-dark dark:text-custom-cream truncate max-w-[150px]">{p.promoter.name}</span>
                                             </div>
                                         </div>
 
@@ -231,7 +231,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-custom-dark/30">{t('table.rule')}</span>
-                                                <span className="font-bold text-sm text-custom-dark dark:text-white">
+                                                <span className="font-bold text-sm text-custom-dark dark:text-custom-cream">
                                                     {p.discountRule.percentOff}% {p.discountRule.duration === 'REPEATING' ? tRules('durations.REPEATING', { months: p.discountRule.durationInMonths || 0 }) : tRules(`durations.${p.discountRule.duration}`)}
                                                 </span>
                                             </div>
@@ -244,7 +244,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-custom-dark/30">{t('table.expires')}</span>
-                                                <span className="font-bold text-sm text-custom-dark dark:text-white">
+                                                <span className="font-bold text-sm text-custom-dark dark:text-custom-cream">
                                                     {p.expiresAt ? new Date(p.expiresAt).toLocaleDateString() : 'NO EXPIRY'}
                                                 </span>
                                             </div>

@@ -146,7 +146,7 @@ export function PromotionEditModal({ isOpen, onClose, onSave, promo }: Promotion
                     <div className="grid grid-cols-1 gap-3 pt-2">
                         <label className="flex items-center justify-between p-4  rounded-2xl cursor-pointer group hover:bg-custom-purple/5 transition-all">
                             <div className="flex flex-col">
-                                <span className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('form.firstTimeOnly')}</span>
+                                <span className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream">{t('form.firstTimeOnly')}</span>
                             </div>
                             <input
                                 type="checkbox"
@@ -158,7 +158,7 @@ export function PromotionEditModal({ isOpen, onClose, onSave, promo }: Promotion
 
                         <label className="flex items-center justify-between p-4  rounded-2xl cursor-pointer group hover:bg-custom-purple/5 transition-all">
                             <div className="flex flex-col">
-                                <span className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('form.active')}</span>
+                                <span className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream">{t('form.active')}</span>
                             </div>
                             <input
                                 type="checkbox"

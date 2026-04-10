@@ -211,7 +211,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         const hostRanking = hostRankingRaw.map(item => ({
             name: hostsInfo.find(h => h.id === item.hostId)?.user?.name || 'Unknown Host',
             revenue: item._sum.paidAmount || 0
-        }));
+        })).slice(0, 5);
 
         const chartData = {
             distributions: { subscriptions: subDistribution },
@@ -225,7 +225,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         return (
             <div className="space-y-12">
                 <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
                         {t('superuser.title')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
@@ -241,7 +241,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 </div>
 
                 <div className="space-y-6">
-                    <h2 className="text-xl font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                    <h2 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                         {t('superuser.analytics')}
                     </h2>
                     <StatsCharts data={chartData} />
@@ -274,7 +274,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                         <div>
                             <h1 className={cn(
                                 "text-4xl font-black uppercase tracking-tight transition-colors",
-                                bannerUrl ? "text-white" : "text-custom-dark dark:text-white"
+                                bannerUrl ? "text-white" : "text-custom-dark dark:text-custom-cream"
                             )}>
                                 {t('welcome', { name: hostProfile?.user?.name || user.name })}
                             </h1>
@@ -320,7 +320,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             <div className="space-y-4 flex-1">
                                 <div>
                                     <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('businessName')}</p>
-                                    <p className="text-xl font-bold text-custom-dark dark:text-white transition-colors">{hostProfile?.user?.name || user.name}</p>
+                                    <p className="text-xl font-bold text-custom-dark dark:text-custom-cream transition-colors">{hostProfile?.user?.name || user.name}</p>
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('contactEmail')}</p>

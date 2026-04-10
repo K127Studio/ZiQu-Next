@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "Sprache",
     "save": "Speichern",
     "saving": "Speichern...",
     "cancel": "Abbrechen",
@@ -231,7 +232,7 @@
     "buttonContinue": "Weiter",
     "buttonAuthorize": "Zugriff autorisieren",
     "backButton": "Zurück zu den Zugangsdaten"
-},
+  },
   "Register": {
     "title": "Registrierung",
     "subtitle": "Schließen Sie sich der Quiz-Revolution an",
@@ -314,6 +315,7 @@
     "create": "Quiz erstellen",
     "quizzes": "Meine Quiz",
     "settings": "Einstellungen",
+    "cleanUp": "Reinigung",
     "logout": "Abmelden",
     "planLine": "Ihr aktueller Plan",
     "theme": "Thema",
@@ -343,9 +345,9 @@
     "addQuestion": "Frage Hinzufügen",
     "questionPlaceholder": "Schreiben Sie Ihre Frage hier...",
     "questionType": "Fragetyp",
-    "textOnly": "Nur Text",
-    "withImage": "Mit Bild",
-    "pressure": "Pressure",
+    "textQuestion": "Nur Text",
+    "imageQuestion": "Mit Bild",
+    "pressureQuestion": "Pressure",
     "uploadQuestionImage": "Fragenbild Hochladen",
     "scoringMode": "Punktemodus",
     "scoringTypes": {
@@ -360,9 +362,13 @@
     "errors": {
       "titleRequired": "Bitte geben Sie einen Titel ein",
       "questionRequired": "Fügen Sie mindestens eine Frage hinzu",
+      "noAnswers": "Fügen Sie mindestens eine Antwort zu dieser Frage hinzu",
+      "atLeastOneAnswer": "Mindestens eine Antwort ist erforderlich",
       "saveError": "Fehler beim Speichern",
       "connectionError": "Verbindungsfehler"
-    }
+    },
+    "isPremiumModalTitle": "Upgrade auf Premium",
+    "isPremiumModalMessage": "Diese Funktion ist nur für Benutzer von Premium- und Ultimate-Plänen verfügbar. Rüsten Sie jetzt auf, um alle Funktionen freizuschalten!"
   },
   "ThemeForm": {
     "createTitle": "Neues Thema Erstellen",
@@ -704,5 +710,30 @@
     "terms": "AGB",
     "cookies": "Cookie-Richtlinie",
     "allRights": "Alle Rechte vorbehalten."
+  },
+  "CleanUp": {
+    "maintenance": "Systemwartung",
+    "title": "Datenbankbereinigung",
+    "subtitle": "Identifizieren und entfernen Sie inaktive Quiz-Hosts, die kein Abonnement abgeschlossen haben und seit mehr als 30 Tagen inaktiv sind. Diese Aktion ist unwiderruflich.",
+    "staleFound": "Inaktive Hosts gefunden",
+    "execute": "Bereinigung ausführen",
+    "successTitle": "Vorgang erfolgreich",
+    "successMessage": "{count} inaktive Hosts und alle ihre Daten wurden erfolgreich entfernt.",
+    "listTitle": "Liste inaktiver Hosts",
+    "criteria": "Kriterien: Nicht zugewiesen + 30 Tage inaktiv",
+    "searching": "Suche nach veralteten Daten...",
+    "inactiveSince": "Inaktiv seit: {date}",
+    "dataLeftover": "DATENRESTE",
+    "quizzesCount": "{count} {count, plural, one {QUIZ} other {QUIZ}}",
+    "hostId": "Host-ID",
+    "deletionImpact": "Auswirkungen der Löschung",
+    "impactMessage": "Alle Fragen und Bilder werden vernichtet",
+    "isCleanTitle": "Datenbank ist sauber!",
+    "isCleanMessage": "Keine inaktiven Hosts gefunden, die den aktuellen Kriterien entsprechen.",
+    "cleaningTitle": "Datenbank wird bereinigt...",
+    "cleaningSubtitle": "Verarbeitung von Datensätzen in Blöcken von 30",
+    "removedProgress": "{current} / {total} Datensätze entfernt",
+    "otpError": "Bitte geben Sie einen 6-stelligen Code ein",
+    "criticalAction": "KRITISCHE AKTION: DATEN WERDEN DAUERHAFT ENTFERNT"
   }
 }

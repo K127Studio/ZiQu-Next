@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { validateQuizServer } from "@/lib/validator";
 
 // GET a single quiz with questions and answers
 export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -50,6 +51,12 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     const durationStr = formData.get("questionDuration") as string;
     const questionDuration = durationStr ? parseInt(durationStr) : 60;
     const questions = JSON.parse(questionsJSON);
+    
+    // Backend Validation
+    const validationErrors = validateQuizServer({ title, themeId: themeId || undefined, questionDuration, questions });
+    if (validationErrors.length > 0) {
+      return NextResponse.json({ error: "VALIDATION_FAILED", details: validationErrors }, { status: 400 });
+    }
 
     // Verify ownership
     const existingQuiz = await prisma.quiz.findUnique({

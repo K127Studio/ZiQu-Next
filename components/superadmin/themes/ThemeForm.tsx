@@ -78,7 +78,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
     const [soundtrack, setSoundtrack] = useState<File | string | null>(initialData?.soundtrackUrl || null);
     const [hasExistingSoundtrack, setHasExistingSoundtrack] = useState(initialData?.hasSoundtrack || false);
     const existingSoundtrackName = initialData?.soundtrackName || 'Existing Audio Track';
-    
+
     const [loading, setLoading] = useState(false);
     // NUOVO STATO PER GLI ERRORI DI VALIDAZIONE
     const [error, setError] = useState<string | null>(null);
@@ -111,16 +111,16 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
         }
     };
 
- const handleSave = async () => {
+    const handleSave = async () => {
         setError(null);
 
         // SCHEMA DI VALIDAZIONE PULITO CON LE NUOVE REGOLE FILE
         const validationSchema = {
             name: { label: t('themeName'), required: true, minLength: 3 },
-            primaryColor: { label: t('primaryColor'), required: true, minLength: 4 }, 
+            primaryColor: { label: t('primaryColor'), required: true, minLength: 4 },
             secondaryColor: { label: t('secondaryColor'), required: true, minLength: 4 },
             fontFamily: { label: t('fontFamily'), required: true },
-            bgImage: { 
+            bgImage: {
                 label: t('bgMedia'),
                 required: true,
                 allowedMimeTypes: ['image/*', 'video/*'],
@@ -149,7 +149,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
             const url = mode === 'CREATE' ? '/api/theme' : `/api/theme/${initialData?.id}`;
             const method = mode === 'CREATE' ? 'POST' : 'PATCH';
             const formData = new FormData();
-            
+
             formData.append('name', name);
             formData.append('primaryColor', primaryColor);
             formData.append('secondaryColor', secondaryColor);
@@ -179,7 +179,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                 router.refresh();
             } else {
                 const data = await res.json();
-                
+
                 // GESTIONE ERRORI DAL BACKEND (come in SubscriptionForm)
                 if (data.error === 'validationError' && data.errors) {
                     const mappedErrors = data.errors.map((f: string) => {
@@ -214,7 +214,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
             {/* Sticky Header */}
             <div className="flex justify-between items-center sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
                 <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">
                         {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors text-sm">
@@ -272,7 +272,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder={t('namePlaceholder')}
-                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none text-lg"
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none text-lg"
                         />
                     </div>
                 </div>
@@ -307,7 +307,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                     type="text"
                                     value={primaryColor}
                                     onChange={(e) => setPrimaryColor(e.target.value)}
-                                    className="bg-transparent border-none font-black text-custom-dark dark:text-white outline-none w-full uppercase tracking-widest text-sm"
+                                    className="bg-transparent border-none font-black text-custom-dark dark:text-custom-cream outline-none w-full uppercase tracking-widest text-sm"
                                 />
                             </div>
                         </div>
@@ -331,7 +331,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                     type="text"
                                     value={secondaryColor}
                                     onChange={(e) => setSecondaryColor(e.target.value)}
-                                    className="bg-transparent border-none font-black text-custom-dark dark:text-white outline-none w-full uppercase tracking-widest text-sm"
+                                    className="bg-transparent border-none font-black text-custom-dark dark:text-custom-cream outline-none w-full uppercase tracking-widest text-sm"
                                 />
                             </div>
                         </div>
@@ -370,7 +370,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         {isCustomFont && <Type size={14} className="text-custom-purple shrink-0" />}
-                                        <span className="text-custom-dark dark:text-white text-base truncate">{fontFamily}</span>
+                                        <span className="text-custom-dark dark:text-custom-cream text-base truncate">{fontFamily}</span>
                                     </div>
                                     <ChevronDown
                                         size={18}
@@ -389,7 +389,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                                 key={font.name}
                                                 type="button"
                                                 onClick={() => { setFontFamily(font.name); setIsFontDropdownOpen(false); }}
-                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-white font-bold text-sm ${font.class} ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
+                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-custom-cream font-bold text-sm ${font.class} ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
                                             >
                                                 {font.name}
                                             </button>
@@ -408,7 +408,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                                 type="button"
                                                 onClick={() => { setFontFamily(font.name); setIsFontDropdownOpen(false); }}
                                                 style={{ fontFamily: font.name }}
-                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-white font-bold text-sm flex items-center gap-3 ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
+                                                className={`w-full text-left px-6 py-3 hover:bg-custom-cream dark:hover:bg-custom-dark/50 transition-colors text-custom-dark dark:text-custom-cream font-bold text-sm flex items-center gap-3 ${fontFamily === font.name ? 'bg-custom-purple/8 text-custom-purple' : ''}`}
                                             >
                                                 <Type size={12} className="opacity-40 shrink-0" />
                                                 {font.name}
@@ -448,7 +448,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                 <span className="font-black text-xs uppercase tracking-widest">
                                     {fontUploading ? t('uploading') : t('chooseOtf')}
                                 </span>
-                            </button>      
+                            </button>
                         </div>
                     </div>
                 </div>

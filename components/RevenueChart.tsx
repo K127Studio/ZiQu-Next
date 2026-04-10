@@ -182,7 +182,7 @@ export default function RevenueChart({
                     <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 mb-1">
                         {labelTitle}
                     </div>
-                    <div className="text-lg font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                    <div className="text-lg font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                         {labelTrend}
                     </div>
                 </div>

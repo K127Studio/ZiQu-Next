@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "Lingua",
     "save": "Salva",
     "saving": "Salvataggio...",
     "cancel": "Annulla",
@@ -314,6 +315,7 @@
     "create": "Crea Quiz",
     "quizzes": "I Miei Quiz",
     "settings": "Impostazioni",
+        "cleanUp": "Pulizia",
     "logout": "Disconnetti",
     "planLine": "Il tuo piano attuale",
     "theme": "Tema",
@@ -332,6 +334,8 @@
     "save": "Salva Quiz",
     "saving": "Salvataggio...",
     "cancel": "Annulla",
+    "question": "Domanda",
+    "answer": "Risposta",
     "generalDetails": "Dettagli Generali",
     "quizTitle": "Titolo del Quiz",
     "titlePlaceholder": "es.: Quiz sulla Birra",
@@ -345,9 +349,9 @@
     "addQuestion": "Aggiungi Domanda",
     "questionPlaceholder": "Scrivi qui la tua domanda...",
     "questionType": "Tipo di Domanda",
-    "textOnly": "Solo Testo",
-    "withImage": "Con Immagine",
-    "pressure": "Pressure",
+    "textQuestion": "Solo Testo",
+    "imageQuestion": "Con Immagine",
+    "pressureQuestion": "Pressure",
     "uploadQuestionImage": "Carica Immagine Domanda",
     "scoringMode": "Modalità di Punteggio",
     "scoringTypes": {
@@ -362,9 +366,13 @@
     "errors": {
       "titleRequired": "Inserisci un titolo",
       "questionRequired": "Aggiungi almeno una domanda",
+      "noAnswers": "Aggiungi almeno una risposta a questa domanda",
+      "atLeastOneAnswer": "Almeno una risposta è richiesta",
       "saveError": "Errore durante il salvataggio",
       "connectionError": "Errore di connessione"
-    }
+    },
+    "isPremiumModalTitle": "Passa a Premium",
+    "isPremiumModalMessage": "Questa funzione è disponibile solo per gli utenti dei piani Premium e Ultimate. Aggiorna ora per sbloccare tutte le funzionalità!"
   },
   "ThemeForm": {
     "createTitle": "Crea Nuovo Tema",
@@ -834,5 +842,30 @@
       "terms": "Termini di Servizio",
       "cookies": "Cookie Policy",
       "allRights": "Tutti i diritti riservati."
-    }
+  },
+  "CleanUp": {
+    "maintenance": "Manutenzione del Sistema",
+    "title": "Pulizia del Database",
+    "subtitle": "Identifica e rimuovi gli Host di Quiz inattivi che non si sono abbonati e sono rimasti inattivi per più di 30 giorni. Questa azione è irreversibile.",
+    "staleFound": "Host Inattivi Trovati",
+    "execute": "Esegui Pulizia",
+    "successTitle": "Operazione Riuscita",
+    "successMessage": "Rimossi con successo {count} host inattivi e tutti i loro dati.",
+    "listTitle": "Elenco Host Inattivi",
+    "criteria": "Criteri: Non Assegnato + 30 Giorni di Inattività",
+    "searching": "Ricerca dati inattivi...",
+    "inactiveSince": "Inattivo dal: {date}",
+    "dataLeftover": "DATI RIMANENTI",
+    "quizzesCount": "{count} {count, plural, one {QUIZ} other {QUIZ}}",
+    "hostId": "ID Host",
+    "deletionImpact": "Impatto Eliminazione",
+    "impactMessage": "Tutte le domande e le immagini verranno eliminate",
+    "isCleanTitle": "Il DB è Pulito!",
+    "isCleanMessage": "Nessun host inattivo trovato che soddisfi i criteri attuali.",
+    "cleaningTitle": "Pulizia del Database...",
+    "cleaningSubtitle": "Elaborazione dei record in blocchi di 30",
+    "removedProgress": "Rimossi {current} / {total} record",
+    "otpError": "Inserisci un codice a 6 cifre",
+    "criticalAction": "AZIONE CRITICA: I DATI VERRANNO RIMOSSI PERMANENTEMENTE"
+  }
 }

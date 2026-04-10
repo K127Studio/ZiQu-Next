@@ -208,273 +208,273 @@ export function HostSubscriptionPlanEditModal({ isOpen, onClose, hostId, hostNam
         >
             <BaseModalHeader title={t('title')} subtitle={hostName} />
             <BaseModalBody>
-            {error && (
-                <div className="mb-6 bg-red-50 dark:bg-red-900/20 text-red-500 p-4 rounded-xl flex items-center gap-3 text-sm font-bold border border-red-100 dark:border-red-900/50">
-                    <AlertCircle size={16} />
-                    {error}
-                </div>
-            )}
-
-            {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-12 gap-4">
-                    <Loader2 size={32} className="animate-spin text-custom-purple" />
-                    <p className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('loading')}</p>
-                </div>
-            ) : (
-                <div className="space-y-6 max-h-[60vh] overflow-y-auto px-2 custom-scrollbar">
-                    {/* Group 1: Plan Details */}
-                    <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
-                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('subscriptionTier') || 'Plan Details'}</h3>
-                        
-                        <div className="space-y-2">
-                            <select
-                                value={subId}
-                                onChange={e => {
-                                    const selectedId = e.target.value;
-                                    setSubId(selectedId);
-                                    
-                                    const selectedSub = subscriptions.find(s => s.id === selectedId);
-                                    const isFree = selectedSub?.name.toLowerCase() === 'free';
-                                    
-                                    if (isFree) {
-                                        setStartDate(new Date().toISOString().split('T')[0]);
-                                        setDuration('1 month');
-                                        setSessionsLeft(99);
-                                        setPaidAmount(0);
-                                        setStatus('ACTIVE');
-                                        setCurrency('EUR');
-                                    } else if (selectedId === '') {
-                                        setStartDate('');
-                                        setEndDate('');
-                                        setDuration('');
-                                        setSessionsLeft(0);
-                                        setPaidAmount(0);
-                                        setStatus('');
-                                        setCurrency('');
-                                    }
-                                }}
-                                className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all"
-                            >
-                                <option value="">{t('selectPlan')}</option>
-                                {subscriptions.map(s => (
-                                    <option key={s.id} value={s.id} className="dark:bg-custom-dark dark:text-white">
-                                        {s.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('startDate')}</label>
-                                <input
-                                    type="date"
-                                    value={startDate}
-                                    onChange={e => setStartDate(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('endDate')}</label>
-                                <input
-                                    type="date"
-                                    value={endDate}
-                                    onChange={e => setEndDate(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('duration')}</label>
-                                <select
-                                    value={duration}
-                                    onChange={e => setDuration(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                                >
-                                    <option value="1 month" className="dark:bg-custom-dark dark:text-white">{t('duration1Month')}</option>
-                                    <option value="6 months" className="dark:bg-custom-dark dark:text-white">{t('duration6Months')}</option>
-                                    <option value="1 year" className="dark:bg-custom-dark dark:text-white">{t('duration1Year')}</option>
-                                </select>
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('status')}</label>
-                                <select
-                                    value={status}
-                                    onChange={e => setStatus(e.target.value)}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                                >
-                                    <option value="ACTIVE" className="dark:bg-custom-dark dark:text-white">ACTIVE</option>
-                                    <option value="CANCELLED" className="dark:bg-custom-dark dark:text-white">CANCELLED</option>
-                                    <option value="EXPIRED" className="dark:bg-custom-dark dark:text-white">EXPIRED</option>
-                                    <option value="PENDING" className="dark:bg-custom-dark dark:text-white">PENDING</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('sessionsLeft')}</label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={sessionsLeft}
-                                onChange={e => setSessionsLeft(Number(e.target.value))}
-                                className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-white outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
-                            />
-                        </div>
+                {error && (
+                    <div className="mb-6 bg-red-50 dark:bg-red-900/20 text-red-500 p-4 rounded-xl flex items-center gap-3 text-sm font-bold border border-red-100 dark:border-red-900/50">
+                        <AlertCircle size={16} />
+                        {error}
                     </div>
+                )}
 
-                    {/* Group 2: Payment & Limits */}
-                    <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
-                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('paidAmount') || 'Payment & Billing'}</h3>
-                        <div className="grid grid-cols-1 gap-4">
-                           <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('transactionId')}</label>
-                                <div className="relative group">
+                {isLoading ? (
+                    <div className="flex flex-col items-center justify-center py-12 gap-4">
+                        <Loader2 size={32} className="animate-spin text-custom-purple" />
+                        <p className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{t('loading')}</p>
+                    </div>
+                ) : (
+                    <div className="space-y-6 max-h-[60vh] overflow-y-auto px-2 custom-scrollbar">
+                        {/* Group 1: Plan Details */}
+                        <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
+                            <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('subscriptionTier') || 'Plan Details'}</h3>
+
+                            <div className="space-y-2">
+                                <select
+                                    value={subId}
+                                    onChange={e => {
+                                        const selectedId = e.target.value;
+                                        setSubId(selectedId);
+
+                                        const selectedSub = subscriptions.find(s => s.id === selectedId);
+                                        const isFree = selectedSub?.name.toLowerCase() === 'free';
+
+                                        if (isFree) {
+                                            setStartDate(new Date().toISOString().split('T')[0]);
+                                            setDuration('1 month');
+                                            setSessionsLeft(99);
+                                            setPaidAmount(0);
+                                            setStatus('ACTIVE');
+                                            setCurrency('EUR');
+                                        } else if (selectedId === '') {
+                                            setStartDate('');
+                                            setEndDate('');
+                                            setDuration('');
+                                            setSessionsLeft(0);
+                                            setPaidAmount(0);
+                                            setStatus('');
+                                            setCurrency('');
+                                        }
+                                    }}
+                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                                >
+                                    <option value="">{t('selectPlan')}</option>
+                                    {subscriptions.map(s => (
+                                        <option key={s.id} value={s.id} className="dark:bg-custom-dark dark:text-white">
+                                            {s.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('startDate')}</label>
                                     <input
-                                        type="text"
-                                        value={activePlan?.id || 'NEW_PLAN'}
-                                        readOnly
-                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed pr-10"
+                                        type="date"
+                                        value={startDate}
+                                        onChange={e => setStartDate(e.target.value)}
+                                        className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                                     />
-                                    <CopyButton value={activePlan?.id || ''} />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('endDate')}</label>
+                                    <input
+                                        type="date"
+                                        value={endDate}
+                                        onChange={e => setEndDate(e.target.value)}
+                                        className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    />
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('duration')}</label>
+                                    <select
+                                        value={duration}
+                                        onChange={e => setDuration(e.target.value)}
+                                        className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    >
+                                        <option value="1 month" className="dark:bg-custom-dark dark:text-white">{t('duration1Month')}</option>
+                                        <option value="6 months" className="dark:bg-custom-dark dark:text-white">{t('duration6Months')}</option>
+                                        <option value="1 year" className="dark:bg-custom-dark dark:text-white">{t('duration1Year')}</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('status')}</label>
+                                    <select
+                                        value={status}
+                                        onChange={e => setStatus(e.target.value)}
+                                        className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                    >
+                                        <option value="ACTIVE" className="dark:bg-custom-dark dark:text-white">ACTIVE</option>
+                                        <option value="CANCELLED" className="dark:bg-custom-dark dark:text-white">CANCELLED</option>
+                                        <option value="EXPIRED" className="dark:bg-custom-dark dark:text-white">EXPIRED</option>
+                                        <option value="PENDING" className="dark:bg-custom-dark dark:text-white">PENDING</option>
+                                    </select>
+                                </div>
+                            </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('paidAmount')}</label>
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('sessionsLeft')}</label>
                                 <input
                                     type="number"
                                     min="0"
-                                    step="any"
-                                    value={paidAmount}
-                                    readOnly
-                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('currency')}</label>
-                                <input
-                                    type="text"
-                                    value={currency}
-                                    readOnly
-                                    placeholder="EUR"
-                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
+                                    value={sessionsLeft}
+                                    onChange={e => setSessionsLeft(Number(e.target.value))}
+                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4">
-              
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('discountCode')}</label>
-                                <input
-                                    type="text"
-                                    value={discountCode}
-                                    readOnly
-                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="pt-2">
-                             <div className="flex items-center gap-3 bg-white dark:bg-custom-dark p-3 rounded-xl border border-custom-dark/10 dark:border-custom-cream/10">
-                                <input
-                                    type="checkbox"
-                                    id="invoiceSent"
-                                    checked={invoiceSent}
-                                    onChange={e => setInvoiceSent(e.target.checked)}
-                                    className="w-5 h-5 rounded-lg border-custom-dark/5 dark:border-custom-cream/5 text-custom-purple focus:ring-custom-purple"
-                                />
-                                <label htmlFor="invoiceSent" className="text-sm font-bold text-custom-dark dark:text-white cursor-pointer select-none">{t('invoiceSent')}</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Group 3: Stripe Info */}
-                    <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
-                        <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('stripeInfo')}</h3>
-                        
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSubId')}</label>
-                            <div className="relative group">
-                                <input
-                                    type="text"
-                                    value={stripeSubId}
-                                    readOnly
-                                    className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
-                                />
-                                <CopyButton value={stripeSubId} />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeCustomerId')}</label>
-                                <div className="relative group">
-                                    <input
-                                        type="text"
-                                        value={stripeCust}
-                                        readOnly
-                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
-                                    />
-                                    <CopyButton value={stripeCust} />
+                        {/* Group 2: Payment & Limits */}
+                        <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
+                            <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('paidAmount') || 'Payment & Billing'}</h3>
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('transactionId')}</label>
+                                    <div className="relative group">
+                                        <input
+                                            type="text"
+                                            value={activePlan?.id || 'NEW_PLAN'}
+                                            readOnly
+                                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed pr-10"
+                                        />
+                                        <CopyButton value={activePlan?.id || ''} />
+                                    </div>
                                 </div>
                             </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSessionId')}</label>
-                                <div className="relative group">
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('paidAmount')}</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        value={paidAmount}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('currency')}</label>
                                     <input
                                         type="text"
-                                        value={stripeSess}
+                                        value={currency}
                                         readOnly
-                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                        placeholder="EUR"
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
                                     />
-                                    <CopyButton value={stripeSess} />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4">
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('discountCode')}</label>
+                                    <input
+                                        type="text"
+                                        value={discountCode}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="pt-2">
+                                <div className="flex items-center gap-3 bg-white dark:bg-custom-dark p-3 rounded-xl border border-custom-dark/10 dark:border-custom-cream/10">
+                                    <input
+                                        type="checkbox"
+                                        id="invoiceSent"
+                                        checked={invoiceSent}
+                                        onChange={e => setInvoiceSent(e.target.checked)}
+                                        className="w-5 h-5 rounded-lg border-custom-dark/5 dark:border-custom-cream/5 text-custom-purple focus:ring-custom-purple"
+                                    />
+                                    <label htmlFor="invoiceSent" className="text-sm font-bold text-custom-dark dark:text-custom-cream cursor-pointer select-none">{t('invoiceSent')}</label>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            )}
 
-            <div className="mt-8 flex gap-3">
-                {activePlan && (
-                    <Button
-                        type="button"
-                        onClick={() => setShowDeleteConfirm(true)}
-                        variant="danger"
-                        size="md"
-                        icon={<Trash2 size={16} />}
-                    >
-                        {t('delete') || 'Delete'}
-                    </Button>
+                        {/* Group 3: Stripe Info */}
+                        <div className="p-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl space-y-4">
+                            <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('stripeInfo')}</h3>
+
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSubId')}</label>
+                                <div className="relative group">
+                                    <input
+                                        type="text"
+                                        value={stripeSubId}
+                                        readOnly
+                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                    />
+                                    <CopyButton value={stripeSubId} />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeCustomerId')}</label>
+                                    <div className="relative group">
+                                        <input
+                                            type="text"
+                                            value={stripeCust}
+                                            readOnly
+                                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                        />
+                                        <CopyButton value={stripeCust} />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('stripeSessionId')}</label>
+                                    <div className="relative group">
+                                        <input
+                                            type="text"
+                                            value={stripeSess}
+                                            readOnly
+                                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all pr-10 cursor-not-allowed"
+                                        />
+                                        <CopyButton value={stripeSess} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 )}
 
-                <Button
-                    onClick={handleSave}
-                    disabled={isSaving || isDeleting || !subId}
-                    variant="primary"
-                    size="md"
-                    icon={<Save size={16} />}
-                >
-                    {t('saveChanges')}
-                </Button>
-            </div>
+                <div className="mt-8 flex gap-3">
+                    {activePlan && (
+                        <Button
+                            type="button"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            variant="danger"
+                            size="md"
+                            icon={<Trash2 size={16} />}
+                        >
+                            {t('delete') || 'Delete'}
+                        </Button>
+                    )}
 
-            {showDeleteConfirm && (
-                <ConfirmationModal
-                    isOpen={showDeleteConfirm}
-                    onClose={() => setShowDeleteConfirm(false)}
-                    onConfirm={handleDelete}
-                    title={t('confirmDeleteTitle') || 'Delete Subscription Plan'}
-                    message={t('confirmDeleteMessage') || 'Are you sure you want to delete this active plan? If linked to Stripe, the subscription will be cancelled immediately.'}
-                    isLoading={isDeleting}
-                />
-            )}
+                    <Button
+                        onClick={handleSave}
+                        disabled={isSaving || isDeleting || !subId}
+                        variant="primary"
+                        size="md"
+                        icon={<Save size={16} />}
+                    >
+                        {t('saveChanges')}
+                    </Button>
+                </div>
+
+                {showDeleteConfirm && (
+                    <ConfirmationModal
+                        isOpen={showDeleteConfirm}
+                        onClose={() => setShowDeleteConfirm(false)}
+                        onConfirm={handleDelete}
+                        title={t('confirmDeleteTitle') || 'Delete Subscription Plan'}
+                        message={t('confirmDeleteMessage') || 'Are you sure you want to delete this active plan? If linked to Stripe, the subscription will be cancelled immediately.'}
+                        isLoading={isDeleting}
+                    />
+                )}
             </BaseModalBody>
-        </BaseModal>    
+        </BaseModal>
     );
 }

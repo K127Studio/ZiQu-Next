@@ -49,8 +49,8 @@ export default function ForVenuesPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center text-left">
                     {/* Left: Text - Forzato a 1 secondo con opacità pura */}
                     <div className="animate-in fade-in fill-mode-both duration-1000 ease-in-out">
-        
-                        <h1 className="text-6xl md:text-7xl font-black text-custom-dark dark:text-white uppercase tracking-tighter leading-[0.85] mb-8">
+
+                        <h1 className="text-6xl md:text-7xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter leading-[0.85] mb-8">
                             {t('title')}
                         </h1>
                         <p className="text-lg text-custom-dark/60 dark:text-custom-cream/60 font-medium leading-relaxed mb-10 max-w-lg">
@@ -90,7 +90,7 @@ export default function ForVenuesPage() {
             <section className="backdrop-blur-sm border-b border-custom-dark/5 dark:border-custom-cream/5 mt-16 md:mt-32 lg:mt-64">
                 <div className="max-w-7xl mx-auto px-6 py-24">
                     <div className="mb-16 text-center">
-                        <h2 className="text-5xl font-black text-custom-dark dark:text-white uppercase tracking-tighter">
+                        <h2 className="text-5xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter">
                             {t('featuresTitle')} <span className="text-transparent bg-clip-text bg-linear-to-r from-custom-purple to-custom-pink">{t('featuresHighlight')}</span>
                         </h2>
                     </div>
@@ -107,7 +107,7 @@ export default function ForVenuesPage() {
                                 {/* Content */}
                                 <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                                        <h3 className={`text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight`}>
+                                        <h3 className={`text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight`}>
                                             {t(`sections.${f.id}.title`)}
                                         </h3>
                                         {f.isPremium && (
@@ -154,8 +154,8 @@ export default function ForVenuesPage() {
 
                         <div className="relative z-10 grid lg:grid-cols-2 gap-12 items-end text-left">
                             <div className="animate-in fade-in slide-in-from-left-8 duration-700">
-                          
-                                <h2 className="mt-16 text-4xl md:text-6xl font-black text-custom-dark dark:text-white uppercase tracking-tighter leading-[0.9] mb-6">
+
+                                <h2 className="mt-16 text-4xl md:text-6xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter leading-[0.9] mb-6">
                                     {t('calculatorCTA.title')}
                                 </h2>
                                 <p className="text-xl text-custom-dark/60 dark:text-custom-cream/60 font-medium max-w-xl leading-relaxed">

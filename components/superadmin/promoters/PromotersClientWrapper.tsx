@@ -3,12 +3,12 @@
 import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { 
-    Plus, 
-    Search, 
-    Edit2, 
-    Trash2, 
-    CheckCircle2, 
+import {
+    Plus,
+    Search,
+    Edit2,
+    Trash2,
+    CheckCircle2,
     XCircle,
     Loader2,
     Ticket,
@@ -19,10 +19,10 @@ import {
 import { PromoterFormModal } from '@/components/superadmin/promoters/PromoterFormModal'
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { cn } from '@/lib/utils';
-import {Button} from '@/components/common/button';
+import { Button } from '@/components/common/button';
 
 // Nuovi import dei componenti riutilizzabili
-import {ControlBar} from '@/components/common/control-bar';
+import { ControlBar } from '@/components/common/control-bar';
 import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/accordion';
 import { Pagination } from '@/components/common/pagination';
 
@@ -97,7 +97,7 @@ export function PromotersClientWrapper({
         const params = new URLSearchParams(searchParams.toString());
         params.set('page', page.toString());
         params.set('limit', limit.toString());
-        
+
         if (search) {
             params.set('q', search);
         } else {
@@ -160,7 +160,7 @@ export function PromotersClientWrapper({
             {/* Page Header */}
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors tracking-tight">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors tracking-tight">
                         {title}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
@@ -202,11 +202,11 @@ export function PromotersClientWrapper({
                         >
                             <AccordionToggle>
                                 <div className="flex items-center gap-4 md:col-span-4 w-full">
-                                     <div className="w-10 h-10 rounded-xl bg-custom-purple/10 dark:bg-custom-purple/20 flex items-center justify-center text-custom-purple shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-custom-purple/10 dark:bg-custom-purple/20 flex items-center justify-center text-custom-purple shrink-0">
                                         <Users size={18} />
                                     </div>
                                     <div className="flex flex-col min-w-0">
-                                        <span className="text-sm font-black text-custom-dark dark:text-white truncate uppercase tracking-tight">
+                                        <span className="text-sm font-black text-custom-dark dark:text-custom-cream truncate uppercase tracking-tight">
                                             {promoter.name}
                                         </span>
                                         <span className="text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 truncate italic lowercase">
@@ -216,7 +216,7 @@ export function PromotersClientWrapper({
                                 </div>
 
                                 <div className="hidden md:flex justify-center md:col-span-2 w-full">
-                                     <span className="inline-flex px-3 py-1 rounded-lg bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/60 dark:text-custom-cream/60 text-[10px] font-black uppercase tracking-wider border border-custom-dark/10 dark:border-custom-cream/10">
+                                    <span className="inline-flex px-3 py-1 rounded-lg bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/60 dark:text-custom-cream/60 text-[10px] font-black uppercase tracking-wider border border-custom-dark/10 dark:border-custom-cream/10">
                                         {t(`types.${promoter.type}`)}
                                     </span>
                                 </div>
@@ -227,12 +227,12 @@ export function PromotersClientWrapper({
                                 </div>
 
                                 <div className="text-center hidden sm:block md:col-span-2 w-full">
-                                     <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">{t('table.status')}</div>
-                                     {promoter.active ? (
-                                        <span className="text-emerald-500 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-1"><CheckCircle2 size={12}/> {t('table.active')}</span>
-                                     ) : (
-                                        <span className="text-red-500/50 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-1"><XCircle size={12}/> {t('table.inactive')}</span>
-                                     )}
+                                    <div className="text-[10px] uppercase font-bold text-custom-dark/40 dark:text-custom-cream/40 tracking-widest mb-1">{t('table.status')}</div>
+                                    {promoter.active ? (
+                                        <span className="text-emerald-500 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-1"><CheckCircle2 size={12} /> {t('table.active')}</span>
+                                    ) : (
+                                        <span className="text-red-500/50 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-1"><XCircle size={12} /> {t('table.inactive')}</span>
+                                    )}
                                 </div>
                             </AccordionToggle>
 
@@ -247,17 +247,17 @@ export function PromotersClientWrapper({
                                         {/* Info Column */}
                                         <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div className="bg-white dark:bg-custom-dark p-6 rounded-lg border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm space-y-4">
-                                                 <div className="flex items-center gap-3">
+                                                <div className="flex items-center gap-3">
                                                     <Ticket size={20} className="text-custom-purple" />
-                                                    <h4 className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('promoCodes')}</h4>
-                                                 </div>
-                                                 <div className="flex flex-wrap gap-2">
+                                                    <h4 className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream">{t('promoCodes')}</h4>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
                                                     {promoterDetails[promoter.id]?.promoCodes.length > 0 ? (
                                                         promoterDetails[promoter.id].promoCodes.map((pc: any) => (
                                                             <span key={pc.id} className={cn(
                                                                 "px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all hover:scale-105",
-                                                                pc.active 
-                                                                    ? "bg-custom-purple/5 border-custom-purple/20 text-custom-purple" 
+                                                                pc.active
+                                                                    ? "bg-custom-purple/5 border-custom-purple/20 text-custom-purple"
                                                                     : "bg-red-500/5 border-red-500/10 text-red-500/50"
                                                             )}>
                                                                 {pc.code} ({pc.discountRule.percentOff}%)
@@ -266,17 +266,17 @@ export function PromotersClientWrapper({
                                                     ) : (
                                                         <span className="text-[10px] font-bold text-custom-dark/40 italic">{t('noPromoCodes')}</span>
                                                     )}
-                                                 </div>
+                                                </div>
                                             </div>
 
                                             <div className="bg-white dark:bg-custom-dark p-6 rounded-lg border border-custom-dark/5 dark:border-custom-cream/5 shadow-sm space-y-4">
-                                                 <div className="flex items-center gap-3">
+                                                <div className="flex items-center gap-3">
                                                     <Calendar size={20} className="text-custom-purple" />
-                                                    <h4 className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('collaboratesSince')}</h4>
-                                                 </div>
-                                                 <p className="text-xl text-center font-black text-custom-dark dark:text-white uppercase">
+                                                    <h4 className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream">{t('collaboratesSince')}</h4>
+                                                </div>
+                                                <p className="text-xl text-center font-black text-custom-dark dark:text-custom-cream uppercase">
                                                     {new Date(promoter.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
-                                                 </p>
+                                                </p>
                                             </div>
                                         </div>
 
@@ -287,7 +287,7 @@ export function PromotersClientWrapper({
                                                     <DollarSign size={20} className="text-custom-purple" />
                                                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple">{t('amountOwed')}</span>
                                                 </div>
-                                                <div className="text-4xl mt-4 text-center font-black text-custom-dark dark:text-white">
+                                                <div className="text-4xl mt-4 text-center font-black text-custom-dark dark:text-custom-cream">
                                                     {promoterDetails[promoter.id]?.totalOwed.toFixed(2)}
                                                 </div>
                                             </div>
@@ -307,8 +307,8 @@ export function PromotersClientWrapper({
                                                 variant="outline"
                                                 size="md"
                                                 icon={<Edit2 size={16} />}
-                                            >   
-                                                {t('editPromoter')}
+                                            >
+                                                {tCommon('edit')}
                                             </Button>
                                             <Button
                                                 onClick={() => {
@@ -319,7 +319,7 @@ export function PromotersClientWrapper({
                                                 size="md"
                                                 icon={<Trash2 size={16} />}
                                             >
-                                                {t('deletePromoter')}
+                                                {tCommon('delete')}
                                             </Button>
                                         </div>
                                     </div>
@@ -331,7 +331,7 @@ export function PromotersClientWrapper({
                     {initialPromoters.length === 0 && (
                         <div className="bg-slate-50 dark:bg-slate-900/40 rounded-3xl py-32 flex flex-col items-center justify-center text-center px-6">
                             <Search size={48} className="text-custom-dark/10 mb-4" />
-                            <h3 className="text-lg font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('messages.noPromoters')}</h3>
+                            <h3 className="text-lg font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('messages.noPromoters')}</h3>
                         </div>
                     )}
                 </div>
@@ -341,10 +341,10 @@ export function PromotersClientWrapper({
                     currentPage={currentPage}
                     totalPages={totalPages}
                     isPending={isPending}
-                    showingText={t('showing', { 
-                        from: Math.min((currentPage - 1) * currentLimit + 1, totalItems), 
-                        to: Math.min(currentPage * currentLimit, totalItems), 
-                        total: totalItems 
+                    showingText={t('showing', {
+                        from: Math.min((currentPage - 1) * currentLimit + 1, totalItems),
+                        to: Math.min(currentPage * currentLimit, totalItems),
+                        total: totalItems
                     })}
                     prevText={t('prev')}
                     nextText={t('next')}

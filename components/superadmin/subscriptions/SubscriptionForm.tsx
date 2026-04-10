@@ -133,7 +133,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
         <div className="mx-auto space-y-12 pb-24">
             <div className="flex justify-between items-center sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
                 <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">
                         {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors text-sm">
@@ -184,7 +184,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder={t('namePlaceholder')}
-                        className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                        className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                     />
                 </div>
 
@@ -196,7 +196,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                             value={stripePriceIdMonthly}
                             onChange={(e) => setStripePriceIdMonthly(e.target.value)}
                             placeholder="price_..."
-                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                         />
                     </div>
 
@@ -207,7 +207,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                             value={stripePriceIdSemestral}
                             onChange={(e) => setStripePriceIdSemestral(e.target.value)}
                             placeholder="price_..."
-                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                         />
                     </div>
 
@@ -218,7 +218,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                             value={stripePriceIdAnnual}
                             onChange={(e) => setStripePriceIdAnnual(e.target.value)}
                             placeholder="price_..."
-                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                         />
                     </div>
                 </div>
@@ -236,7 +236,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                                 value={maxQuizzes}
                                 onChange={(e) => setMaxQuizzes(e.target.value)}
                                 placeholder="e.g. 3"
-                                className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                                className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                             />
                             {maxQuizzes === '' && (
                                 <Infinity className="absolute right-6 top-1/2 -translate-y-1/2 text-custom-dark/30 dark:text-custom-cream/30" />
@@ -256,7 +256,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                                 value={maxSessionsPerMonth}
                                 onChange={(e) => setMaxSessionsPerMonth(e.target.value)}
                                 placeholder="e.g. 10"
-                                className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
+                                className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
                             />
                             {maxSessionsPerMonth === '' && (
                                 <Infinity className="absolute right-6 top-1/2 -translate-y-1/2 text-custom-dark/30 dark:text-custom-cream/30" />
@@ -271,7 +271,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                             <Bot size={24} />
                         </div>
                         <div className="flex-1">
-                            <div className="font-black uppercase tracking-widest text-sm text-custom-dark dark:text-white">
+                            <div className="font-black uppercase tracking-widest text-sm text-custom-dark dark:text-custom-cream">
                                 {t('hasAiAssistant')} <span className="text-red-500 ml-1">*</span>
                             </div>
                             <div className="text-sm font-medium text-custom-dark/60 dark:text-custom-cream/60 italic mt-1 pb-1">{t('hasAiAssistantDesc')}</div>
@@ -305,7 +305,7 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
                                 className={`flex items-center gap-4 cursor-pointer p-4 rounded-2xl border-2 transition-all ${themeIds.includes(theme.id) ? 'border-custom-purple bg-custom-purple/5' : 'border-custom-dark/10 dark:border-custom-cream/10 hover:border-custom-purple/50 bg-custom-cream dark:bg-custom-dark/50'}`}
                             >
                                 <div className="flex-1 space-y-1">
-                                    <div className="font-bold text-custom-dark dark:text-white">{theme.name}</div>
+                                    <div className="font-bold text-custom-dark dark:text-custom-cream">{theme.name}</div>
                                     <div className="flex gap-2">
                                         {theme.primaryColor && <div className="w-4 h-4 rounded-full shadow-inner" style={{ backgroundColor: theme.primaryColor }}></div>}
                                         {theme.secondaryColor && <div className="w-4 h-4 rounded-full shadow-inner" style={{ backgroundColor: theme.secondaryColor }}></div>}

@@ -34,11 +34,11 @@ export function BaseModal({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
             {/* Backdrop */}
-            <div 
-                className="fixed inset-0 bg-custom-dark/60 backdrop-blur-md animate-in fade-in duration-300" 
-                onClick={!preventClickOutside ? onClose : undefined} 
+            <div
+                className="fixed inset-0 bg-custom-dark/60 backdrop-blur-md animate-in fade-in duration-300"
+                onClick={!preventClickOutside ? onClose : undefined}
             />
-            
+
             {/* Modal Container */}
             <div className={cn(
                 "relative w-full bg-white dark:bg-custom-dark rounded-[2.5rem] shadow-2xl border border-custom-dark/10 dark:border-custom-cream/10 animate-in zoom-in-95 duration-200 overflow-hidden flex flex-col",
@@ -46,7 +46,7 @@ export function BaseModal({
                 className
             )}>
                 {showCloseButton && (
-                    <button 
+                    <button
                         onClick={onClose}
                         className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-colors z-10"
                     >
@@ -58,7 +58,7 @@ export function BaseModal({
                     {(title || subtitle) && (
                         <div className="mb-6 pr-8">
                             {title && (
-                                <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                                <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                                     {title}
                                 </h2>
                             )}

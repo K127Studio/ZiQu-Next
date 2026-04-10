@@ -17,7 +17,7 @@ export default function Home() {
       <Hero pt="pt-40 md:pt-48">
 
 
-        <h1 className="text-7xl md:text-9xl font-black text-custom-dark dark:text-white uppercase tracking-tight mb-8 leading-[0.9] transition-colors">
+        <h1 className="text-7xl md:text-9xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight mb-8 leading-[0.9] transition-colors">
           {t("title").split(' ').map((word: string, i: number) => (
             <span key={i} className={i % 2 !== 0 ? "text-transparent bg-clip-text bg-linear-to-r from-custom-purple to-custom-cyan" : ""}>
               {word}{' '}
@@ -51,7 +51,7 @@ export default function Home() {
             <div className={`w-14 h-14 bg-custom-cream dark:bg-custom-dark rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 ${feature.color}`}>
               <feature.icon size={28} strokeWidth={2.5} />
             </div>
-            <h3 className="text-2xl font-black text-custom-dark dark:text-white uppercase mb-3">
+            <h3 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase mb-3">
               {tL(`features.${feature.key}.title`)}
             </h3>
             <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic leading-relaxed">
@@ -71,7 +71,7 @@ export default function Home() {
               <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">{t('dataBadge')}</span>
             </div>
-            <h2 className="text-5xl md:text-6xl font-black text-custom-dark dark:text-white uppercase tracking-tighter leading-none">
+            <h2 className="text-5xl md:text-6xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter leading-none">
               {t('data.title')}
             </h2>
           </div>
@@ -101,7 +101,7 @@ export default function Home() {
               {/* Divider */}
               <div className={`w-10 h-0.5 ${item.accent.replace('border-', 'bg-')} mb-4 opacity-60`} />
               {/* Label */}
-              <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-white mb-2">
+              <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream mb-2">
                 {t(item.labelKey)}
               </div>
               {/* Desc */}

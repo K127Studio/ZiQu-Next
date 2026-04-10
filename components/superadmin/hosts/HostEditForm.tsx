@@ -203,7 +203,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                     <div className="p-2 bg-custom-purple/10 dark:bg-custom-purple/20 rounded-xl">
                         <Building2 className="text-custom-purple" size={20} />
                     </div>
-                    <h3 className="text-sm font-black uppercase tracking-widest text-custom-dark dark:text-white">{t('title')}</h3>
+                    <h3 className="text-sm font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream">{t('title')}</h3>
                 </div>
                 <div className="flex gap-3">
                     <Button
@@ -251,7 +251,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 onBlur={handleBlur}
                                 className={cn(
-                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                     validationErrors.name ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                 )}
                                 required
@@ -270,7 +270,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 onBlur={handleBlur}
                                 className={cn(
-                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                     validationErrors.email ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                 )}
                                 required
@@ -289,7 +289,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 onBlur={handleBlur}
                                 className={cn(
-                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                    "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                     validationErrors.phone ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                 )}
                             />
@@ -314,7 +314,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-14 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-14 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors.password ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                     placeholder={t('passwordPlaceholder')}
@@ -337,7 +337,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                     onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-14 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-14 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors.confirmPassword ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                 />
@@ -372,7 +372,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors?.city ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                 />
@@ -391,7 +391,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                     onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors?.zipCode ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                 />
@@ -410,7 +410,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                                     onChange={(e) => setFormData({ ...formData, street: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors?.street ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                 />
@@ -436,7 +436,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         {/* Logo Upload */}
                         <div className="lg:col-span-1 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('hostLogo')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-custom-cream tracking-widest ml-1">{t('hostLogo')}</label>
                             <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('logoHint')}</p>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.logo && !deleteLogo ? (
@@ -481,7 +481,7 @@ export function HostEditForm({ hostId, onSuccess, onCancel }: HostEditFormProps)
 
                         {/* Banner Upload */}
                         <div className="lg:col-span-2 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('hostBanner')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-custom-cream tracking-widest ml-1">{t('hostBanner')}</label>
                             <p className="text-[10px] text-custom-dark/40 dark:text-custom-cream/40 ml-1 -mt-2">{t('bannerHint')}</p>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.banner && !deleteBanner ? (

@@ -213,7 +213,7 @@ export default function SettingsPage() {
                     banner: data.hasBanner ? `/api/host/image?type=banner&t=${Date.now()}` : (data.hasBanner === false ? null : prev.banner),
                 }));
                 setDeleteBanner(false);
-                
+
                 // Trigger language change if selected language is different from current locale
                 if (selectedLanguage !== locale) {
                     router.replace(pathname, { locale: selectedLanguage });
@@ -244,7 +244,7 @@ export default function SettingsPage() {
         <form id="settings-form" onSubmit={handleSave} className="space-y-10 pb-20">
             <div className="flex justify-between">
                 <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight transition-colors">{t('title')}</h1>
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">{t('title')}</h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
                 </div>
                 <div className="flex gap-4">
@@ -291,7 +291,7 @@ export default function SettingsPage() {
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                     onBlur={handleBlur}
                                     className={cn(
-                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors.name ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                     )}
                                     placeholder={t('businessName')}
@@ -305,7 +305,7 @@ export default function SettingsPage() {
 
                         {/* Logo Upload */}
                         <div className="lg:col-span-4 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.logo')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-custom-cream tracking-widest ml-1">{t('branding.logo')}</label>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.logo && !deleteLogo ? (
                                     <>
@@ -314,8 +314,8 @@ export default function SettingsPage() {
                                             <label htmlFor="logo-edit" className="p-3 bg-white text-custom-dark rounded-xl cursor-pointer hover:bg-custom-pink hover:text-white transition-all transform hover:scale-110 active:scale-95">
                                                 <Pencil size={18} />
                                             </label>
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 onClick={() => { setFormData({ ...formData, logo: null }); setDeleteLogo(true); }}
                                                 className="p-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all transform hover:scale-110 active:scale-95"
                                             >
@@ -349,7 +349,7 @@ export default function SettingsPage() {
 
                         {/* Banner Upload */}
                         <div className="lg:col-span-8 flex flex-col gap-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-white tracking-widest ml-1">{t('branding.banner')}</label>
+                            <label className="text-[10px] font-black uppercase text-custom-dark dark:text-custom-cream tracking-widest ml-1">{t('branding.banner')}</label>
                             <div className="relative group h-52 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-3xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex items-center justify-center overflow-hidden transition-all hover:border-custom-pink/30">
                                 {formData.banner && !deleteBanner ? (
                                     <>
@@ -358,8 +358,8 @@ export default function SettingsPage() {
                                             <label htmlFor="banner-edit" className="p-3 bg-white text-custom-dark rounded-xl cursor-pointer hover:bg-custom-pink hover:text-white transition-all transform hover:scale-110 active:scale-95">
                                                 <Pencil size={18} />
                                             </label>
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 onClick={() => { setFormData({ ...formData, banner: null }); setDeleteBanner(true); }}
                                                 className="p-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all transform hover:scale-110 active:scale-95"
                                             >
@@ -399,7 +399,7 @@ export default function SettingsPage() {
                         <div className="absolute top-0 right-0 p-4 opacity-10">
                             <MapPin size={120} className="text-custom-purple translate-x-12 -translate-y-12" />
                         </div>
-                        
+
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-custom-purple/10 dark:bg-custom-purple/20 rounded-xl">
                                 <MapPin className="text-custom-purple" size={20} />
@@ -422,7 +422,7 @@ export default function SettingsPage() {
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.phone ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         placeholder={t('phonePlaceholder')}
@@ -444,7 +444,7 @@ export default function SettingsPage() {
                                         onChange={(e) => setFormData({ ...formData, street: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl pl-14 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.street ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         placeholder={t('streetPlaceholder')}
@@ -466,7 +466,7 @@ export default function SettingsPage() {
                                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.city ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         placeholder={t('cityPlaceholder')}
@@ -486,7 +486,7 @@ export default function SettingsPage() {
                                         onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.zipCode ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         placeholder={t('zipCodePlaceholder')}
@@ -503,7 +503,7 @@ export default function SettingsPage() {
                                 <label className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest ml-1">{t('country')}</label>
                                 <div className="flex items-center gap-3 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl px-6 py-4 border border-transparent opacity-60 grayscale-[0.5]">
                                     <Globe className="text-custom-dark/40 dark:text-custom-cream/40" size={18} />
-                                    <span className="font-bold text-custom-dark dark:text-white text-sm">
+                                    <span className="font-bold text-custom-dark dark:text-custom-cream text-sm">
                                         {formData.country ? (
                                             <>
                                                 {getEmojiFlag(formData.country as TCountryCode)} {countries[formData.country as TCountryCode]?.name}
@@ -555,12 +555,15 @@ export default function SettingsPage() {
 
 
                         <Link href="/plans" className="bg-linear-to-br from-custom-purple/10 to-custom-cyan/10 dark:from-custom-purple/20 dark:to-custom-cyan/20 border border-custom-purple/10 dark:border-custom-purple/30 p-8 rounded-4xl transition-all hover:shadow-xl hover:scale-[1.02] flex-1 flex flex-col justify-center relative overflow-hidden group">
-                            <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-700">
+                            <div className="absolute right-4 opacity-5 group-hover:scale-110 group-hover:rotate-45 transition-transform duration-700">
                                 <ExternalLink size={160} />
                             </div>
-                            
+
                             <h3 className="text-custom-purple dark:text-custom-cyan font-black uppercase text-xs tracking-widest mb-2 flex items-center gap-2">
-                                {t('subscription')} <ExternalLink size={14} />
+                                {t('subscription')}
+                                <span className="group-hover:rotate-45 transition-transform duration-700">
+                                    <ExternalLink size={14} />
+                                </span>
                             </h3>
                             {activePlan ? (
                                 <>

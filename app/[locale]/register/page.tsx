@@ -107,11 +107,11 @@ export default function RegisterPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // Final validation check
         let isFormValid = true;
         const requiredFields = ['hostName', 'email', 'country', 'city', 'zipCode', 'street', 'password', 'confirmPassword'];
-        
+
         const newErrors: Record<string, string> = {};
         requiredFields.forEach(field => {
             if (!(formData as any)[field]) {
@@ -176,7 +176,7 @@ export default function RegisterPage() {
                     password: formData.password,
                     redirect: false,
                 });
-                
+
                 setTimeout(() => {
                     router.push('/dashboard');
                 }, 2000);
@@ -197,7 +197,7 @@ export default function RegisterPage() {
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-custom-cyan/10 rounded-full blur-3xl -ml-32 -mb-32 pointer-events-none" />
 
                 <div className="text-center mb-12 relative z-10">
-                    <h1 className="text-4xl md:text-5xl font-black text-custom-dark dark:text-white uppercase tracking-tighter mb-2 transition-colors">
+                    <h1 className="text-4xl md:text-5xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter mb-2 transition-colors">
                         {t('title')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
@@ -241,7 +241,7 @@ export default function RegisterPage() {
                                         onBlur={handleBlur}
                                         placeholder={t('hostNamePlaceholder')}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.hostName ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         required
@@ -269,7 +269,7 @@ export default function RegisterPage() {
                                         onBlur={handleBlur}
                                         placeholder={t('emailPlaceholder')}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.email ? "ring-2 ring-red-500/50" : "focus:ring-custom-cyan/20"
                                         )}
                                         required
@@ -296,7 +296,7 @@ export default function RegisterPage() {
                                         onChange={handleCountryChange}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none appearance-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none appearance-none",
                                             validationErrors.country ? "ring-2 ring-red-500/50" : "focus:ring-custom-yellow/20"
                                         )}
                                         required
@@ -331,7 +331,7 @@ export default function RegisterPage() {
                                         onBlur={handleBlur}
                                         placeholder={t('phonePlaceholder')}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.phone ? "ring-2 ring-red-500/50" : "focus:ring-custom-pink/20"
                                         )}
                                     />
@@ -358,7 +358,7 @@ export default function RegisterPage() {
                                         onBlur={handleBlur}
                                         placeholder={t('streetPlaceholder')}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.street ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         required
@@ -382,7 +382,7 @@ export default function RegisterPage() {
                                     onBlur={handleBlur}
                                     placeholder={t('cityPlaceholder')}
                                     className={cn(
-                                        "w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors.city ? "ring-2 ring-red-500/50" : "focus:ring-custom-cyan/20"
                                     )}
                                     required
@@ -405,7 +405,7 @@ export default function RegisterPage() {
                                     onBlur={handleBlur}
                                     placeholder={t('zipCodePlaceholder')}
                                     className={cn(
-                                        "w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                        "w-full bg-white dark:bg-custom-dark border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                         validationErrors.zipCode ? "ring-2 ring-red-500/50" : "focus:ring-custom-cyan/20"
                                     )}
                                     required
@@ -431,7 +431,7 @@ export default function RegisterPage() {
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-14 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-14 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.password ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         required
@@ -465,7 +465,7 @@ export default function RegisterPage() {
                                         onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                                         onBlur={handleBlur}
                                         className={cn(
-                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-14 py-4 font-bold text-custom-dark dark:text-white focus:ring-4 transition-all outline-none",
+                                            "w-full bg-white dark:bg-custom-dark border-none rounded-2xl pl-12 pr-14 py-4 font-bold text-custom-dark dark:text-custom-cream focus:ring-4 transition-all outline-none",
                                             validationErrors.confirmPassword ? "ring-2 ring-red-500/50" : "focus:ring-custom-purple/20"
                                         )}
                                         required

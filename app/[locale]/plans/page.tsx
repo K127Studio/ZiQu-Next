@@ -117,7 +117,7 @@ export default function PlansPage() {
                         </button>
                     )}
 
-                    <h1 className="text-4xl md:text-7xl font-black text-custom-dark dark:text-white uppercase tracking-tighter mb-6 leading-[0.95]">
+                    <h1 className="text-4xl md:text-7xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter mb-6 leading-[0.95]">
                         {t('title')}
                     </h1>
                     <p className="text-base md:text-xl text-custom-dark/70 dark:text-white/60 font-medium max-w-2xl mx-auto px-4 leading-relaxed">
@@ -186,7 +186,7 @@ export default function PlansPage() {
                                 </div>
 
                                 <div className="space-y-4 mb-8">
-                                    <h3 className="text-3xl md:text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-white flex items-center gap-3">
+                                    <h3 className="text-3xl md:text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream flex items-center gap-3">
                                         {plan.name}
                                         {isCurrent && (
                                             <span className="hidden md:inline-block text-[10px] bg-custom-purple/10 text-custom-purple px-2 py-1 rounded-lg">
@@ -200,7 +200,7 @@ export default function PlansPage() {
                                         )}
                                     </h3>
                                     <div className="flex items-baseline gap-1">
-                                        <span className="text-5xl md:text-6xl font-black text-custom-dark dark:text-white tabular-nums">
+                                        <span className="text-5xl md:text-6xl font-black text-custom-dark dark:text-custom-cream tabular-nums">
                                             {symbol}{displayPrice.toFixed(2)}
                                         </span>
                                         <span className="text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">/mo</span>

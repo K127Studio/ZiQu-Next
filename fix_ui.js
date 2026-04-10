@@ -37,7 +37,7 @@ const newReturn = `    return (
                         <CalculatorIcon size={14} className="text-custom-purple" />
                         <span className="text-[10px] font-black uppercase tracking-widest text-custom-purple">{t('badge')}</span>
                     </div>
-                    <h1 className="text-5xl md:text-7xl font-black text-custom-dark dark:text-white uppercase tracking-tighter leading-none mb-6">
+                    <h1 className="text-5xl md:text-7xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter leading-none mb-6">
                         {t('title')}
                     </h1>
                     <p className="text-lg md:text-xl text-custom-dark/60 dark:text-custom-cream/60 font-medium max-w-3xl mx-auto leading-relaxed">
@@ -55,7 +55,7 @@ const newReturn = `    return (
                                 <select 
                                     value={country} 
                                     onChange={e => setCountry(e.target.value)}
-                                    className="w-full appearance-none bg-custom-cream dark:bg-white/5 border-2 border-transparent focus:border-custom-purple rounded-2xl px-6 py-4 text-custom-dark dark:text-white font-black text-lg focus:outline-none transition-all cursor-pointer"
+                                    className="w-full appearance-none bg-custom-cream dark:bg-white/5 border-2 border-transparent focus:border-custom-purple rounded-2xl px-6 py-4 text-custom-dark dark:text-custom-cream font-black text-lg focus:outline-none transition-all cursor-pointer"
                                 >
                                     {Object.entries(COUNTRY_PRICES).map(([code, p]) => (
                                         <option key={code} value={code} className="text-custom-dark bg-white">
@@ -105,7 +105,7 @@ const newReturn = `    return (
                                     <div className="w-10 h-10 rounded-full bg-orange-500/10 flex items-center justify-center">
                                         <Utensils className="text-orange-500" size={16} />
                                     </div>
-                                    <div className="font-bold text-custom-dark dark:text-white">{t('dinnerToggle')}</div>
+                                    <div className="font-bold text-custom-dark dark:text-custom-cream">{t('dinnerToggle')}</div>
                                 </div>
                                 <div className={\`w-12 h-6 rounded-full transition-colors relative \${includeDinner ? 'bg-orange-500' : 'bg-custom-dark/20 dark:bg-custom-cream/20'}\`}>
                                     <div className={\`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform \${includeDinner ? 'translate-x-7' : 'translate-x-1'}\`} />
@@ -118,7 +118,7 @@ const newReturn = `    return (
                                         <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center">
                                             <TrendingUp className="text-rose-500" size={16} />
                                         </div>
-                                        <div className="font-bold text-custom-dark dark:text-white capitalize">{t('agencyToggle')}</div>
+                                        <div className="font-bold text-custom-dark dark:text-custom-cream capitalize">{t('agencyToggle')}</div>
                                     </div>
                                     <div className={\`w-12 h-6 rounded-full transition-colors relative \${hasAgency ? 'bg-rose-500' : 'bg-custom-dark/20 dark:bg-custom-cream/20'}\`}>
                                         <div className={\`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform \${hasAgency ? 'translate-x-7' : 'translate-x-1'}\`} />
@@ -179,7 +179,7 @@ const newReturn = `    return (
                                 <div className="relative z-10 flex flex-col h-full justify-between">
                                     <div>
                                         <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 mb-2">Proiezione Annuale</div>
-                                        <div className="text-4xl md:text-5xl font-black tracking-tighter text-custom-dark dark:text-white mb-1">
+                                        <div className="text-4xl md:text-5xl font-black tracking-tighter text-custom-dark dark:text-custom-cream mb-1">
                                             +\${sym}{results.perYear.toLocaleString()}
                                         </div>
                                     </div>
@@ -229,7 +229,7 @@ const newReturn = `    return (
                             <div className="absolute -right-10 -bottom-10 opacity-5 scale-150 rotate-12 transition-transform duration-500 group-hover:scale-[1.7] group-hover:rotate-[20deg] pointer-events-none">
                                 <Gamepad2 size={250} />
                             </div>
-                            <h3 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tighter mb-4 relative z-10">
+                            <h3 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter mb-4 relative z-10">
                                 Perché ZiQu sbanca rispetto alle Agenzie?
                             </h3>
                             <p className="text-custom-dark/70 dark:text-custom-cream/70 text-base md:text-lg leading-relaxed relative z-10 font-medium">
@@ -275,7 +275,7 @@ function SliderCard({ label, value, min, max, step, onChange, display }: {
         <div className="bg-white/60 dark:bg-custom-dark/60 rounded-3xl p-6 border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md">
             <div className="flex justify-between items-center mb-4">
                 <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">{label}</label>
-                <span className="text-lg font-black text-custom-dark dark:text-white">{display}</span>
+                <span className="text-lg font-black text-custom-dark dark:text-custom-cream">{display}</span>
             </div>
             <div className="relative">
                 <div className="h-2 bg-custom-dark/5 dark:bg-custom-cream/10 rounded-full overflow-hidden mb-1">
@@ -299,7 +299,7 @@ function StatResult({ icon: Icon, label, value, sub, color }: { icon: any, label
         <div className="bg-white/60 dark:bg-custom-dark/60 rounded-3xl p-6 border border-custom-dark/10 dark:border-custom-cream/10 backdrop-blur-md flex flex-col items-end text-end h-full">
             <Icon className={\`\${color} mb-3\`} size={18} />
             <div className={\`text-2xl font-black tracking-tighter \${color} mb-1\`}>{value}</div>
-            <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-white mb-0.5">{label}</div>
+            <div className="text-[10px] font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream mb-0.5">{label}</div>
             <div className="text-xs text-custom-dark/40 dark:text-custom-cream/40 font-medium">{sub}</div>
         </div>
     );

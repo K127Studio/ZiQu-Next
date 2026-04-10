@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "Language",
     "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
@@ -316,6 +317,7 @@
     "create": "Create Quiz",
     "quizzes": "My Quizzes",
     "settings": "Settings",
+    "cleanUp": "Clean Up",
     "logout": "Logout",
     "planLine": "Your current plan",
     "theme": "Theme",
@@ -334,6 +336,8 @@
     "save": "Save Quiz",
     "saving": "Saving...",
     "cancel": "Cancel",
+    "question": "Question",
+    "answer": "Answer",
     "generalDetails": "General Details",
     "quizTitle": "Quiz Title",
     "titlePlaceholder": "e.g.: Beer Quiz",
@@ -347,9 +351,9 @@
     "addQuestion": "Add Question",
     "questionPlaceholder": "Write your question here...",
     "questionType": "Question Type",
-    "textOnly": "Text Only",
-    "withImage": "With Image",
-    "pressure": "Pressure",
+    "textQuestion": "Text Only",
+    "imageQuestion": "With Image",
+    "pressureQuestion": "Pressure",
     "uploadQuestionImage": "Upload Question Image",
     "scoringMode": "Scoring Mode",
     "scoringTypes": {
@@ -364,9 +368,13 @@
     "errors": {
       "titleRequired": "Please enter a title",
       "questionRequired": "Add at least one question",
+      "noAnswers": "Add at least one answer to this question",
+      "atLeastOneAnswer": "At least one answer is required",
       "saveError": "Error during save",
       "connectionError": "Connection error"
-    }
+    },
+    "isPremiumModalTitle": "Upgrade to Premium",
+    "isPremiumModalMessage": "This feature is only available for Premium and Ultimate plan users. Upgrade now to unlock all features!"
   },
   "ThemeForm": {
     "createTitle": "Create New Theme",
@@ -834,7 +842,31 @@
     "legal": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "cookies": "Cookie Policy",
-    "allRights": "All rights reserved."
+    "cookies": "Cookie Policy"
+  },
+  "CleanUp": {
+    "maintenance": "System Maintenance",
+    "title": "Database Clean-Up",
+    "subtitle": "Identify and remove inactive Quiz Hosts who have not subscribed and have been idle for more than 30 days. This action is irreversible.",
+    "staleFound": "Stale Hosts Found",
+    "execute": "Execute Clean-up",
+    "successTitle": "Operation Successful",
+    "successMessage": "Successfully removed {count} inactive hosts and all their data.",
+    "listTitle": "Inactive Hosts List",
+    "criteria": "Criteria: Unassigned + 30 Days Inactive",
+    "searching": "Searching stale data...",
+    "inactiveSince": "Inactive since: {date}",
+    "dataLeftover": "DATA LEFTOVER",
+    "quizzesCount": "{count} {count, plural, one {QUIZ} other {QUIZZES}}",
+    "hostId": "Host ID",
+    "deletionImpact": "Deletion Impact",
+    "impactMessage": "All questions & images will be destroyed",
+    "isCleanTitle": "DB is Clean!",
+    "isCleanMessage": "No stale hosts found meeting the current criteria.",
+    "cleaningTitle": "Cleaning Database...",
+    "cleaningSubtitle": "Processing records in chunks of 30",
+    "removedProgress": "Removed {current} / {total} records",
+    "otpError": "Please enter a 6-digit code",
+    "criticalAction": "CRITICAL ACTION: DATA WILL BE PERMANENTLY REMOVED"
   }
 }

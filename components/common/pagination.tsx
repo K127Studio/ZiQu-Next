@@ -32,14 +32,14 @@ export function Pagination({
                 <button
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1 || isPending}
-                    className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
+                    className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-custom-cream font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
                 >
                     {prevText}
                 </button>
                 <button
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === totalPages || isPending}
-                    className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-white font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
+                    className="px-4 py-2 rounded-xl bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark dark:text-custom-cream font-bold text-xs uppercase tracking-widest hover:bg-custom-dark/10 dark:hover:bg-custom-cream/10 disabled:opacity-50 transition-all"
                 >
                     {nextText}
                 </button>

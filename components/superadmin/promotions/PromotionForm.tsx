@@ -211,7 +211,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                         <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
                         {t('backToList')}
                     </button>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-white uppercase tracking-tight">
+                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                         {t('form.title')}
                     </h1>
                 </div>
@@ -252,7 +252,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                         {step === 0 && (
                             <div className="space-y-8 animate-in fade-in slide-in-from-right-8 duration-500">
                                 <div className="flex flex-col gap-2">
-                                    <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('form.step1Title')}</h2>
+                                    <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('form.step1Title')}</h2>
                                     <p className="text-sm font-medium text-custom-dark/50 dark:text-custom-cream/50">
                                         {t('form.step1Desc')}
                                     </p>
@@ -296,7 +296,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                                                 {selectedRuleId === rule.id && <CheckCircle2 size={24} className="text-custom-purple" />}
                                             </div>
                                             <div>
-                                                <h4 className="font-black text-lg text-custom-dark dark:text-white uppercase leading-tight">{rule.name}</h4>
+                                                <h4 className="font-black text-lg text-custom-dark dark:text-custom-cream uppercase leading-tight">{rule.name}</h4>
                                                 <p className="text-xs font-black uppercase tracking-widest text-custom-purple mt-1">
                                                     {rule.percentOff}% - {rule.duration === 'REPEATING' ? tRules('durations.REPEATING', { months: rule.durationInMonths || 0 }) : tRules(`durations.${rule.duration}`)}
                                                 </p>
@@ -310,7 +310,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-custom-dark/20 backdrop-blur-md animate-in fade-in duration-300">
                                         <div className="bg-white dark:bg-custom-dark p-8 rounded-[2.5rem] border border-white/20 shadow-2xl w-full max-w-md space-y-6">
                                             <div className="flex items-center justify-between">
-                                                <h3 className="text-xl font-black text-custom-dark dark:text-white uppercase tracking-tight">{tRules('form.title')}</h3>
+                                                <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{tRules('form.title')}</h3>
                                                 <Button
                                                     onClick={() => {
                                                         setIsCreatingRule(false);
@@ -330,15 +330,15 @@ export function PromotionForm({ locale }: { locale: string }) {
                                                 </div>
                                             )}
 
-                                        <form onSubmit={handleCreateRule} className="space-y-4">
+                                            <form onSubmit={handleCreateRule} className="space-y-4">
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/80 dark:text-custom-cream/80">
                                                         {tRules('form.name')} <span className="text-red-500 ml-1">*</span>
                                                     </label>
-                                                    <input 
-                                                        type="text" 
-                                                        value={ruleForm.name} 
-                                                        onChange={e => setRuleForm({...ruleForm, name: e.target.value})}
+                                                    <input
+                                                        type="text"
+                                                        value={ruleForm.name}
+                                                        onChange={e => setRuleForm({ ...ruleForm, name: e.target.value })}
                                                         placeholder={tRules('form.namePlaceholder')}
                                                         className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/40 rounded-xl px-4 py-3 font-bold text-sm outline-none focus:ring-2 focus:ring-custom-purple transition-all"
                                                     />
@@ -349,10 +349,10 @@ export function PromotionForm({ locale }: { locale: string }) {
                                                         <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/80 dark:text-custom-cream/80">
                                                             {tRules('form.percent')} <span className="text-red-500 ml-1">*</span>
                                                         </label>
-                                                        <input 
-                                                            type="number" 
-                                                            value={ruleForm.percentOff} 
-                                                            onChange={e => setRuleForm({...ruleForm, percentOff: e.target.value})}
+                                                        <input
+                                                            type="number"
+                                                            value={ruleForm.percentOff}
+                                                            onChange={e => setRuleForm({ ...ruleForm, percentOff: e.target.value })}
                                                             className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/40 rounded-xl px-4 py-3 font-bold text-sm outline-none focus:ring-2 focus:ring-custom-purple transition-all"
                                                         />
                                                     </div>
@@ -360,9 +360,9 @@ export function PromotionForm({ locale }: { locale: string }) {
                                                         <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/80 dark:text-custom-cream/80">
                                                             {tRules('form.duration')} <span className="text-red-500 ml-1">*</span>
                                                         </label>
-                                                        <select 
-                                                            value={ruleForm.duration} 
-                                                            onChange={e => setRuleForm({...ruleForm, duration: e.target.value})}
+                                                        <select
+                                                            value={ruleForm.duration}
+                                                            onChange={e => setRuleForm({ ...ruleForm, duration: e.target.value })}
                                                             className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/40 rounded-xl px-4 py-3 font-bold text-sm outline-none focus:ring-2 focus:ring-custom-purple transition-all text-custom-dark dark:text-custom-cream appearance-none"
                                                         >
                                                             {['ONCE', 'FOREVER', 'REPEATING'].map(d => (
@@ -379,17 +379,17 @@ export function PromotionForm({ locale }: { locale: string }) {
                                                         <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/80 dark:text-custom-cream/80">
                                                             {tRules('form.months')} <span className="text-red-500 ml-1">*</span>
                                                         </label>
-                                                        <input 
-                                                            type="number" 
-                                                            value={ruleForm.durationInMonths} 
-                                                            onChange={e => setRuleForm({...ruleForm, durationInMonths: e.target.value})}
+                                                        <input
+                                                            type="number"
+                                                            value={ruleForm.durationInMonths}
+                                                            onChange={e => setRuleForm({ ...ruleForm, durationInMonths: e.target.value })}
                                                             className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/40 rounded-xl px-4 py-3 font-bold text-sm outline-none focus:ring-2 focus:ring-custom-purple transition-all text-custom-dark dark:text-custom-cream"
                                                         />
                                                     </div>
                                                 )}
 
-                                                <Button 
-                                                    type="submit" 
+                                                <Button
+                                                    type="submit"
                                                     disabled={isSaving}
                                                     variant="primary"
                                                     size="lg"
@@ -409,7 +409,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                         {step === 1 && (
                             <div className="space-y-8 animate-in fade-in slide-in-from-right-8 duration-500">
                                 <div className="flex flex-col gap-2">
-                                    <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('form.step2Title')}</h2>
+                                    <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('form.step2Title')}</h2>
                                     <p className="text-sm font-medium text-custom-dark/50 dark:text-custom-cream/50">
                                         {t('form.step2Desc')}
                                     </p>
@@ -458,7 +458,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                         {step === 2 && (
                             <div className="space-y-10 animate-in fade-in slide-in-from-right-8 duration-500">
                                 <div className="flex flex-col gap-2">
-                                    <h2 className="text-2xl font-black text-custom-dark dark:text-white uppercase tracking-tight">{t('form.step3Title')}</h2>
+                                    <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('form.step3Title')}</h2>
                                     <p className="text-sm font-medium text-custom-dark/50 dark:text-custom-cream/50">
                                         {t('form.step3Desc')}
                                     </p>
@@ -472,7 +472,7 @@ export function PromotionForm({ locale }: { locale: string }) {
                                             type="text" required value={code}
                                             onChange={e => setCode(e.target.value.toUpperCase())}
                                             placeholder={t('form.codePlaceholder')}
-                                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-2xl pl-20 pr-8 py-8 font-black text-4xl text-custom-dark dark:text-white placeholder:text-custom-dark/10 dark:placeholder:text-custom-cream/5 outline-none focus:ring-8 focus:ring-custom-purple/5 transition-all tracking-[0.2em]"
+                                            className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-2xl pl-20 pr-8 py-8 font-black text-4xl text-custom-dark dark:text-custom-cream placeholder:text-custom-dark/10 dark:placeholder:text-custom-cream/5 outline-none focus:ring-8 focus:ring-custom-purple/5 transition-all tracking-[0.2em]"
                                         />
                                     </div>
                                 </div>

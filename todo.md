@@ -16,6 +16,10 @@
  -------------fix password allowed characters 
 
  -------------create standard componets with props and children to uniform the ui (buttons, inputs, cards, etc)
+
+----------------implement basic - premium - ultimate features in the quiz creation form 
+
+-----------------cron or webhooks or superadmin manage "deead db data" (quiz, questions, answers, images, etc)
  
 [TODO]
 -verfify that when host lauches quiz lastsession, quizplayed and total players infos are updated
@@ -28,11 +32,8 @@
 
 -implement teams feature 
 
--implement basic - premium - ultimate features in the quiz creation form 
-
 -consider superadmin stripe pk and sk credentials save/edit in admin dashboard and other superadmin settings
 
 -check all the chekout logic
 
--cron or webhooks or superadmin manage "deead db data" (quiz, questions, answers, images, etc)
 

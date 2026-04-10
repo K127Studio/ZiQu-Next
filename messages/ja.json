@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "言語",
     "save": "保存",
     "saving": "保存中...",
     "cancel": "キャンセル",
@@ -231,7 +232,7 @@
     "buttonContinue": "次へ進む",
     "buttonAuthorize": "アクセスを承認",
     "backButton": "ログイン情報の入力に戻る"
-},
+  },
   "Register": {
     "title": "新規登録",
     "subtitle": "クイズ革命に参加しましょう",
@@ -314,6 +315,7 @@
     "create": "クイズ作成",
     "quizzes": "マイ・クイズ",
     "settings": "設定",
+    "cleanUp": "クリーンアップ",
     "logout": "ログアウト",
     "planLine": "現在のプラン",
     "theme": "テーマ",
@@ -343,9 +345,9 @@
     "addQuestion": "質問を追加",
     "questionPlaceholder": "ここに質問を入力してください...",
     "questionType": "質問のタイプ",
-    "textOnly": "テキストのみ",
-    "withImage": "画像付き",
-    "pressure": "プレッシャー",
+    "textQuestion": "テキストのみ",
+    "imageQuestion": "画像付き",
+    "pressureQuestion": "プレッシャー",
     "uploadQuestionImage": "質問画像をアップロード",
     "scoringMode": "スコアモード",
     "scoringTypes": {
@@ -360,9 +362,13 @@
     "errors": {
       "titleRequired": "タイトルを入力してください",
       "questionRequired": "少なくとも1つの質問を追加してください",
+      "noAnswers": "この質問に少なくとも1つの回答を追加してください",
+      "atLeastOneAnswer": "少なくとも1つの回答が必要です",
       "saveError": "保存中にエラーが発生しました",
       "connectionError": "接続エラー"
-    }
+    },
+    "isPremiumModalTitle": "プレミアムにアップグレード",
+    "isPremiumModalMessage": "この機能はPremiumおよびUltimateプランのユーザーのみ利用可能です。今すぐアップグレードして全機能のロックを解除しましょう！"
   },
   "ThemeForm": {
     "createTitle": "新規テーマ作成",
@@ -704,5 +710,30 @@
     "terms": "利用規約",
     "cookies": "クッキーポリシー",
     "allRights": "無断複写・転載を禁じます。"
+  },
+  "CleanUp": {
+    "maintenance": "システムメンテナンス",
+    "title": "データベースクリーンアップ",
+    "subtitle": "購読しておらず、30日以上操作がない非アクティブなクイズホストを特定して削除します。この操作は取り消せません。",
+    "staleFound": "非アクティブなホストが見つかりました",
+    "execute": "クリーンアップを実行",
+    "successTitle": "操作が成功しました",
+    "successMessage": "{count}件の非アクティブなホストとそのすべてのデータが正常に削除されました。",
+    "listTitle": "非アクティブなホスト一覧",
+    "criteria": "条件：未割り当て + 30日間非アクティブ",
+    "searching": "古いデータを検索中...",
+    "inactiveSince": "非アクティブ開始日: {date}",
+    "dataLeftover": "残存データ",
+    "quizzesCount": "{count}件のクイズ",
+    "hostId": "ホストID",
+    "deletionImpact": "削除による影響",
+    "impactMessage": "すべての質問と画像が破棄されます",
+    "isCleanTitle": "データベースはクリーンです！",
+    "isCleanMessage": "現在の基準を満たす非アクティブなホストは見つかりませんでした。",
+    "cleaningTitle": "データベースをクリーンアップ中...",
+    "cleaningSubtitle": "30レコードずつのチャンクで処理中",
+    "removedProgress": "{current} / {total} レコードを削除済み",
+    "otpError": "6桁のコードを入力してください",
+    "criticalAction": "重要なアクション：データは完全に削除されます"
   }
 }

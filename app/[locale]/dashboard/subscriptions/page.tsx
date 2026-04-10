@@ -53,7 +53,7 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
         <div className="space-y-8">
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-white uppercase transition-colors">
+                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
                         {t('subscriptionsTitle')}
                     </h1>
                     <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
@@ -74,11 +74,11 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                 {plansWithPrices.map((plan) => {
                     const hasStripe = plan.stripePrices.length > 0;
                     return (
-                        <Card>
+                        <Card key={plan.id}>
                             <CardHeader>
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <h3 className="text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-white mb-2">{plan.name}</h3>
+                                        <h3 className="text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream mb-2">{plan.name}</h3>
                                         {hasStripe && (
                                             <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
                                                 {t('activeInStripe')}
@@ -149,7 +149,7 @@ function FeatureRow({ label, value }: { label: string, value: string }) {
     return (
         <div className="flex items-center justify-between text-sm">
             <span className="font-bold text-custom-dark/60 dark:text-custom-cream/60">{label}</span>
-            <span className="font-black text-custom-dark dark:text-white bg-custom-dark/5 dark:bg-custom-cream/5 px-3 py-1 rounded-lg text-xs uppercase tracking-widest">
+            <span className="font-black text-custom-dark dark:text-custom-cream bg-custom-dark/5 dark:bg-custom-cream/5 px-3 py-1 rounded-lg text-xs uppercase tracking-widest">
                 {value}
             </span>
         </div>

@@ -58,6 +58,7 @@
     }
   },
   "Common": {
+    "language": "Langue",
     "save": "Enregistrer",
     "saving": "Enregistrement...",
     "cancel": "Annuler",
@@ -314,6 +315,7 @@
     "create": "Créer un Quiz",
     "quizzes": "Mes quiz",
     "settings": "Paramètres",
+    "cleanUp": "Nettoyage",
     "logout": "Déconnexion",
     "planLine": "Votre plan actuel",
     "theme": "Thème",
@@ -343,9 +345,9 @@
     "addQuestion": "Ajouter une Question",
     "questionPlaceholder": "Écrivez votre question ici...",
     "questionType": "Type de Question",
-    "textOnly": "Texte Uniquement",
-    "withImage": "Avec Image",
-    "pressure": "Pressure",
+    "textQuestion": "Texte Uniquement",
+    "imageQuestion": "Avec Image",
+    "pressureQuestion": "Pressure",
     "uploadQuestionImage": "Télécharger l'Image de la Question",
     "scoringMode": "Mode de Score",
     "scoringTypes": {
@@ -360,9 +362,13 @@
     "errors": {
       "titleRequired": "Veuillez entrer un titre",
       "questionRequired": "Ajoutez au moins une question",
+      "noAnswers": "Ajoutez au moins une réponse à cette question",
+      "atLeastOneAnswer": "Au moins une réponse est requise",
       "saveError": "Erreur lors de l'enregistrement",
       "connectionError": "Erreur de connexion"
-    }
+    },
+    "isPremiumModalTitle": "Passez à Premium",
+    "isPremiumModalMessage": "Cette fonctionnalité est uniquement disponible pour les utilisateurs des plans Premium et Ultimate. Mettez à niveau dès maintenant pour débloquer toutes les fonctionnalités !"
   },
   "ThemeForm": {
     "createTitle": "Créer un Nouveau Thème",
@@ -704,5 +710,30 @@
     "terms": "Conditions d'utilisation",
     "cookies": "Politique de cookies",
     "allRights": "Tous droits réservés."
+  },
+  "CleanUp": {
+    "maintenance": "Maintenance du Système",
+    "title": "Nettoyage de la Base de Données",
+    "subtitle": "Identifiez et supprimez les hôtes de quiz inactifs qui ne se sont pas abonnés et ont été inactifs pendant plus de 30 jours. Cette action est irréversible.",
+    "staleFound": "Hôtes Inactifs Trouvés",
+    "execute": "Exécuter le Nettoyage",
+    "successTitle": "Opération Réussie",
+    "successMessage": "{count} hôtes inactifs et toutes leurs données ont été supprimés avec succès.",
+    "listTitle": "Liste des Hôtes Inactifs",
+    "criteria": "Critères : Non Assigné + 30 jours d'Inactivité",
+    "searching": "Recherche de données obsolètes...",
+    "inactiveSince": "Inactif depuis le : {date}",
+    "dataLeftover": "DONNÉES RESTANTES",
+    "quizzesCount": "{count} {count, plural, one {QUIZ} other {QUIZ}}",
+    "hostId": "ID de l'hôte",
+    "deletionImpact": "Impact de la Suppression",
+    "impactMessage": "Toutes les questions et images seront détruites",
+    "isCleanTitle": "La base est propre !",
+    "isCleanMessage": "Aucun hôte inactif ne correspond aux critères actuels.",
+    "cleaningTitle": "Nettoyage de la base de données...",
+    "cleaningSubtitle": "Traitement des enregistrements par blocs de 30",
+    "removedProgress": "{current} / {total} enregistrements supprimés",
+    "otpError": "Veuillez entrer un code à 6 chiffres",
+    "criticalAction": "ACTION CRITIQUE : LES DONNÉES SERONT DÉFINITIVEMENT SUPPRIMÉES"
   }
 }
