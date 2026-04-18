@@ -7,6 +7,7 @@ import LocaleSelector from '../guest/locale-selector';
 
 export default function Footer() {
     const t = useTranslations("Footer");
+    const tL = useTranslations("Links");
     const currentYear = new Date().getFullYear();
 
     // Configurazione Social
@@ -57,32 +58,32 @@ export default function Footer() {
                         {/* Product Column */}
                         <div className="flex flex-col gap-4">
                             <h4 className="text-md sm:text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-pink mb-2 text-center sm:text-left">
-                                {t('product') || "Product"}
+                                {tL('product') || "Product"}
                             </h4>
-                            <FooterLink href="/for-venues">{t('features') || "Features"}</FooterLink>
-                            <FooterLink href="/plans">{t('pricing') || "Pricing"}</FooterLink>
-                            <FooterLink href="/calculator">{t('calculator') || "ROI Calculator"}</FooterLink>
-                            <FooterLink href="/work-with-us">{t('workWithUs') || "Work with us"}</FooterLink>
+                            <FooterLink href="/for-venues">{tL('forVenues') || "For Venues"}</FooterLink>
+                            <FooterLink href="/plans">{tL('plans') || "Plans"}</FooterLink>
+                            <FooterLink href="/calculator">{tL('calculator') || "ROI Calculator"}</FooterLink>
+                           
                         </div>
 
                         {/* Company Column */}
                         <div className="flex flex-col gap-4">
                             <h4 className="text-md sm:text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-pink mb-2 text-center sm:text-left">
-                                {t('company') || "Company"}
+                                {tL('company') || "Company"}
                             </h4>
-                            <FooterLink href="/about">{t('about') || "About Us"}</FooterLink>
-                            <FooterLink href="/blog">{t('blog') || "Blog"}</FooterLink>
-                            <FooterLink href="hello@ziqu.com" isMail={true}>{t('contact') || "Contact"}</FooterLink>
+                            <FooterLink href="/about">{tL('about') || "About Us"}</FooterLink>
+                            <FooterLink href="hello@ziqu.com" isMail={true}>{tL('contact') || "Contact"}</FooterLink>
+                            <FooterLink href="/work-with-us">{tL('workWithUs') || "Work with us"}</FooterLink>
                         </div>
 
                         {/* Legal Column */}
                         <div className="flex flex-col gap-4">
                             <h4 className="text-md sm:text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-pink mb-2 text-center sm:text-left">
-                                {t('legal') || "Legal"}
+                                {tL('legal') || "Legal"}
                             </h4>
-                            <FooterLink href="/privacy">{t('privacy') || "Privacy Policy"}</FooterLink>
-                            <FooterLink href="/terms">{t('terms') || "Terms of Service"}</FooterLink>
-                            <FooterLink href="/cookies">{t('cookies') || "Cookie Policy"}</FooterLink>
+                            <FooterLink href="/privacy">{tL('privacy') || "Privacy Policy"}</FooterLink>
+                            <FooterLink href="/terms">{tL('terms') || "Terms of Service"}</FooterLink>
+                            <FooterLink href="/cookies">{tL('cookies') || "Cookie Policy"}</FooterLink>
                         </div>
 
                     </div>

@@ -23,7 +23,7 @@ export function Card({ children, className, onClick, hoverable = false, ...props
       className={cn(
         // AGGIUNTO 'isolate' e 'transform-gpu' QUI SOTTO
         "bg-white dark:bg-custom-dark rounded-2xl border border-custom-dark/10 dark:border-custom-cream/10 shadow-sm transition-all duration-300 overflow-hidden isolate transform-gpu",
-        isInteractive && "cursor-pointer hover:border-custom-purple/30 hover:shadow-2xl hover:shadow-custom-purple/10 active:scale-[0.99] hover:-translate-y-2",
+        isInteractive && "hover:border-custom-purple/30 hover:shadow-2xl hover:shadow-custom-purple/10 active:scale-[0.99] hover:-translate-y-2",
         className
       )}
     >

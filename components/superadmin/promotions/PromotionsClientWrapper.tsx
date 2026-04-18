@@ -18,6 +18,7 @@ import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { PromotionEditModal } from '@/components/superadmin/promotions/PromotionEditModal'
 import { Card, CardHeader, CardBody, CardFooter } from '@/components/common/card';
 import { Button } from '@/components/common/button';
+import  DashboardTabHeading  from '@/components/common/dashboard-tab-heading';
 import SearchBar from '@/components/common/search-bar';
 
 interface PromoCode {
@@ -126,15 +127,11 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
     return (
         <div className="space-y-10">
             {/* Page Header */}
-            <div className="flex justify-between items-end">
-                <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors tracking-tight">
-                        {title}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        {subtitle}
-                    </p>
-                </div>
+            <DashboardTabHeading
+                title={title}
+                subtitle={subtitle}
+                sticky={false}
+            >
                 <Button
                     href="/dashboard/promotions/new"
                     variant="primary"
@@ -143,8 +140,7 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                 >
                     {t('createBtn')}
                 </Button>
-            </div>
-
+            </DashboardTabHeading>
 
             <SearchBar
                 placeholder={t('searchPlaceholder')}

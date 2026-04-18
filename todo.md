@@ -20,20 +20,40 @@
 ----------------implement basic - premium - ultimate features in the quiz creation form 
 
 -----------------cron or webhooks or superadmin manage "deead db data" (quiz, questions, answers, images, etc)
+
+------------------verify unassigned plans fallbacks
+
+------------------secure stripe api keys
+
+------------------fix cureency rounding bug (korean woung as an example)
+
+------------------implement unsubscribe and customer portal 
+
+------------------verify currencies bugs (100% done)
+
+------------------try card not accepted error
+
+------------------implement demo quizes 
+
  
 [TODO]
--verfify that when host lauches quiz lastsession, quizplayed and total players infos are updated
 
--verify currencies bugs (95% done)
 
--verify unassined plans fallbacks
- 
--add info when quiz amount is reached (you can delete and create a new one to continue)
+-->webhook stripe renews
 
 -implement teams feature 
+
+-implement admin qr code game control
+refactoring fe ui for host and players
+
+-implement quiz preview before publishing
+
+-verfify that when host lauches quiz lastsession, quizplayed and total players infos are updated
+
+-add info when quiz amount is reached (you can delete and create a new one to continue)
 
 -consider superadmin stripe pk and sk credentials save/edit in admin dashboard and other superadmin settings
 
 -check all the chekout logic
 
-
+-caching 

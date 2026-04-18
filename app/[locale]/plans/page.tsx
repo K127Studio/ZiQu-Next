@@ -14,9 +14,13 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSession } from 'next-auth/react';
-import { getCurrencyFromLocale, getCurrencySymbol, getCurrencyForHost } from '@/lib/currencies';
+import { Link } from '@/lib/navigation';
+import { getCurrencyFromLocale, getCurrencyForHost, formatPrice } from '@/lib/currencies';
+import {Card, CardHeader, CardBody, CardFooter } from '@/components/common/card';
+
 import ActionButton from '@/components/guest/action-button';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Foooter';
 
 interface Subscription {
     id: string;
@@ -42,7 +46,12 @@ export default function PlansPage() {
     const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
     const [loading, setLoading] = useState(true);
     const [activePlanId, setActivePlanId] = useState<string | null>(null);
+    const [resolvedCurrency, setResolvedCurrency] = useState<string>('usd');
 
+
+
+    let currency = getCurrencyFromLocale(locale);
+    console.log("Valuta richiesta:", currency);
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -57,6 +66,7 @@ export default function PlansPage() {
                         setActivePlanId(profileData.subscriptionPlans[0].subscriptionId);
                     }
                 }
+                setResolvedCurrency(currency);
                 const subRes = await fetch(`/api/subscription?currency=${currency}`);
                 const subData = await subRes.json();
                 setSubscriptions(subData);
@@ -82,7 +92,7 @@ export default function PlansPage() {
 
     const handleSubscribe = async (plan: Subscription) => {
         if (!session) {
-            router.push('/login?callbackUrl=/plans');
+            router.push('/sign-in?callbackUrl=/plans');
             return;
         }
         let selectedPriceId = plan.stripePriceIdMonthly;
@@ -97,7 +107,7 @@ export default function PlansPage() {
                 <div className="absolute top-[-10%] left-[-10%] w-[70%] h-[50%] bg-custom-purple rounded-full blur-[120px]" />
                 <div className="absolute bottom-[-10%] right-[-10%] w-[70%] h-[50%] bg-custom-cyan rounded-full blur-[120px]" />
             </div>
-            {!session && <Navbar variant="absolute" page="home" />}
+            {!session && <Navbar variant="absolute" page="plans" />}
 
             {/* Hero Section - Padding ottimizzato per mobile */}
             <div className={cn(
@@ -108,13 +118,13 @@ export default function PlansPage() {
 
                 <div className="max-w-4xl mx-auto relative z-10">
                     {session && (
-                        <button
-                            onClick={() => router.back()}
-                            className="inline-flex items-center gap-2 text-custom-cream/60 hover:text-white transition-colors mb-6 text-[10px] font-black uppercase tracking-widest group"
+                        <Link
+                            href="/dashboard"
+                            className="inline-flex items-center gap-2 text-custom-dark/60 dark:text-custom-cream/60 hover:text-custom-dark dark:hover:text-custom-cream transition-colors mb-6 text-[10px] font-black uppercase tracking-widest group"
                         >
                             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
                             {t('back')}
-                        </button>
+                        </Link>
                     )}
 
                     <h1 className="text-4xl md:text-7xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter mb-6 leading-[0.95]">
@@ -153,8 +163,7 @@ export default function PlansPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                     {subscriptions.map((plan) => {
                         const isCurrent = plan.id === activePlanId;
-                        const currency = getCurrencyFromLocale(locale);
-                        const symbol = getCurrencySymbol(currency);
+                        const isPopular = plan.name === 'Premium';
 
                         let displayPrice = plan.priceMonthly;
                         let totalPeriodPrice = plan.priceMonthly;
@@ -168,85 +177,99 @@ export default function PlansPage() {
                         }
 
                         return (
-                            <div
+                            <Card
                                 key={plan.id}
+                                hoverable={!isCurrent}
                                 className={cn(
-                                    "flex flex-col bg-white dark:bg-custom-dark p-6 md:p-10 rounded-[32px] md:rounded-[40px] shadow-2xl transition-all duration-500 border-2",
+                                    "flex flex-col h-full rounded-[40px] border-2 transition-all duration-500",
                                     isCurrent
                                         ? "border-custom-purple ring-4 ring-custom-purple/10 scale-[1.01] md:scale-105 z-10"
-                                        : "border-transparent hover:border-custom-purple/20"
+                                        : "border-transparent"
                                 )}
                             >
-                                <div className="flex items-center justify-between md:block mb-6 md:mb-8">
-                                    {isCurrent && (
-                                        <span className="md:hidden text-[9px] bg-custom-purple text-white px-3 py-1 rounded-full font-black uppercase tracking-widest">
-                                            {t('currentPlan')}
-                                        </span>
-                                    )}
-                                </div>
+                                {/* CARD HEADER: Titolo e Badge */}
+                                <CardHeader className="bg-transparent border-none pt-10 pb-2 px-8 md:px-10 relative">
+                                    <div className="flex items-center justify-between w-full mb-2">
 
-                                <div className="space-y-4 mb-8">
-                                    <h3 className="text-3xl md:text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream flex items-center gap-3">
-                                        {plan.name}
-                                        {isCurrent && (
-                                            <span className="hidden md:inline-block text-[10px] bg-custom-purple/10 text-custom-purple px-2 py-1 rounded-lg">
-                                                {t('currentPlan')}
-                                            </span>
-                                        )}
-                                        {plan.name === 'Premium' && (
-                                            <span className="text-[10px] bg-custom-pink/10 text-custom-pink px-2 py-1 rounded-lg">
-                                                MOST POPULAR
-                                            </span>
-                                        )}
-                                    </h3>
-                                    <div className="flex items-baseline gap-1">
-                                        <span className="text-5xl md:text-6xl font-black text-custom-dark dark:text-custom-cream tabular-nums">
-                                            {symbol}{displayPrice.toFixed(2)}
-                                        </span>
-                                        <span className="text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">/mo</span>
+                                        <div className="absolute top-4 right-4 flex flex-col items-end gap-1">
+                                            <div className="flex flex-col items-end gap-1 shrink-0">
+                                                {isCurrent && (
+                                                    <span className="text-[8px] bg-custom-purple text-white px-2 py-0.5 rounded-full font-black uppercase tracking-tighter whitespace-nowrap">
+                                                        {t('currentPlan')}
+                                                    </span>
+                                                )}
+                                                {isPopular && (
+                                                    <span className="text-[8px] bg-custom-pink text-white px-2 py-0.5 rounded-full font-black uppercase tracking-tighter whitespace-nowrap shadow-md shadow-custom-pink/10">
+                                                        {t('mostPopular')}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <h3 className="text-3xl md:text-2xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream">
+                                            {plan.name}
+                                        </h3>
                                     </div>
-                                    {billingCycle !== 'monthly' && (
-                                        <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-500/5 py-1.5 px-3 rounded-full w-fit">
-                                            Billed every {billingCycle === 'semestral' ? '6' : '12'} months ({symbol}{totalPeriodPrice.toFixed(2)})
-                                        </p>
-                                    )}
-                                </div>
 
-                                <div className="space-y-3 md:space-y-4 flex-1 mb-8">
-                                    <PlanFeature
-                                        included={true}
-                                        text={plan.maxQuizzes === null
-                                            ? t('features.unlimitedQuizzes')
-                                            : t('features.maxQuizzes', { count: plan.maxQuizzes })}
-                                    />
-                                    <PlanFeature
-                                        included={true}
-                                        text={plan.maxSessionsPerMonth === null
-                                            ? t('features.unlimitedSessions')
-                                            : t('features.maxSessions', { count: plan.maxSessionsPerMonth })}
-                                    />
-                                    <PlanFeature included={true} text="Real-time Analytics" />
-                                    <PlanFeature
-                                        included={plan.hasAiAssistant}
-                                        text={t('features.aiAssistant')}
-                                    />
-                                    <PlanFeature included={plan.name === 'Ultimate'} text="Custom Branding" />
-                                    <PlanFeature included={plan.name === 'Ultimate'} text="Priority Support" />
-                                </div>
+                                    {/* PREZZO */}
+                                    <div className="mt-4">
+                                        <div className="flex items-baseline gap-1">
+                                            <span className="text-5xl md:text-6xl font-black text-custom-dark dark:text-custom-cream tabular-nums">
+                                                {formatPrice(displayPrice, resolvedCurrency)}
+                                            </span>
+                                            <span className="text-sm font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">/mo</span>
+                                        </div>
+                                        {billingCycle !== 'monthly' && (
+                                            <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest mt-2">
+                                                Billed every {billingCycle === 'semestral' ? '6' : '12'} months
+                                            </p>
+                                        )}
+                                    </div>
+                                </CardHeader>
 
-                                <ActionButton
-                                    onClick={() => handleSubscribe(plan)}
-                                    disabled={isCurrent}
-                                    variant={!session ? 'cyan' : 'purple'}
-                                    fullWidth
-                                    className="py-4 md:py-6"
-                                >
-                                    <span className="flex items-center justify-center gap-2">
-                                        {isCurrent ? t('currentPlan') : !session ? "LOGIN" : t('getStarted')}
-                                        {!isCurrent && <ArrowRight size={16} />}
-                                    </span>
-                                </ActionButton>
-                            </div>
+                                {/* CARD BODY: Features */}
+                                <CardBody className="px-8 md:px-10 py-6 flex-1">
+                                    <div className="space-y-4">
+                                        <PlanFeature
+                                            included={true}
+                                            text={plan.maxQuizzes === null
+                                                ? t('features.unlimitedQuizzes')
+                                                : t('features.maxQuizzes', { count: plan.maxQuizzes })}
+                                        />
+                                        <PlanFeature
+                                            included={true}
+                                            text={plan.maxSessionsPerMonth === null
+                                                ? t('features.unlimitedSessions')
+                                                : t('features.maxSessions', { count: plan.maxSessionsPerMonth })}
+                                        />
+                                        <PlanFeature included={true} text="Real-time Analytics" />
+                                        <PlanFeature
+                                            included={plan.hasAiAssistant}
+                                            text={t('features.aiAssistant')}
+                                        />
+                                        <PlanFeature included={plan.name === 'Ultimate'} text="Custom Branding" />
+                                        <PlanFeature included={plan.name === 'Ultimate'} text="Priority Support" />
+                                    </div>
+                                </CardBody>
+
+                                {/* CARD FOOTER: Bottone */}
+                                <CardFooter className="bg-transparent border-none pb-10 pt-2 px-8 md:px-10">
+                                    <ActionButton
+                                        onClick={() => handleSubscribe(plan)}
+                                        disabled={isCurrent}
+                                        variant={!session ? 'cyan' : (isPopular ? 'purple' : 'purple')}
+                                        fullWidth
+                                        className={cn(
+                                            "py-4 md:py-6 rounded-2xl",
+                                            isPopular && "shadow-xl shadow-custom-purple/20"
+                                        )}
+                                    >
+                                        <span className="flex items-center justify-center gap-2">
+                                            {isCurrent ? t('currentPlan') : !session ? t('signIn') : t('getStarted')}
+                                            {!isCurrent && <ArrowRight size={16} />}
+                                        </span>
+                                    </ActionButton>
+                                </CardFooter>
+                            </Card>
                         );
                     })}
                 </div>
@@ -258,6 +281,7 @@ export default function PlansPage() {
                     <TrustItem icon={Zap} text="INSTANT" />
                 </div>
             </div>
+            {!session && <Footer />}
         </div>
     );
 }

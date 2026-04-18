@@ -55,7 +55,7 @@ export default async function CheckoutPage({
         plan = await getPriceDetails(priceId, targetCurrency);
     } catch (err) {
         console.error("Failed to fetch plan details:", err);
-        redirect(`/${locale}/plans`);
+        redirect(`/plans`);
     }
 
     const initialProfile = {

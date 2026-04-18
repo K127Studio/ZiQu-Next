@@ -5,6 +5,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL") 
 }
 
 model Account {
@@ -76,6 +77,7 @@ model QuizHost {
   subscription      Subscription?      @relation(fields: [subscriptionId], references: [id])
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscriptionPlans SubscriptionPlan[]
+  discountClicks    DiscountClick[]
 }
 
 model Quiz {
@@ -83,11 +85,12 @@ model Quiz {
   title            String
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
-  hostId           String
+  hostId           String?
   questionDuration Int        @default(60)
   themeId          String?
+  isSample         Boolean    @default(false)
   questions        Question[]
-  host             QuizHost   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  host             QuizHost?  @relation(fields: [hostId], references: [id], onDelete: Cascade)
   theme            Theme?     @relation(fields: [themeId], references: [id])
 }
 
@@ -137,6 +140,7 @@ model Theme {
   primaryColor   String?
   secondaryColor String?
   fontFamily     String?
+  isSample       Boolean        @default(false)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   soundtrack     Bytes?
@@ -241,4 +245,35 @@ model PromoCode {
   updatedAt             DateTime     @updatedAt
   promoter              Promoter     @relation(fields: [promoterId], references: [id], onDelete: Cascade)
   discountRule          DiscountRule @relation(fields: [discountRuleId], references: [id], onDelete: Cascade)
+}
+
+model PartnerDiscount {
+  id              String       @id @default(cuid())
+  title           String       
+  description     String?      
+  discountCode    String?      
+  affiliateUrl    String       
+  logo            Bytes?       
+  requiredMonths  Int          @default(0) 
+  isActive        Boolean      @default(true) 
+  
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+
+  clicks          DiscountClick[] 
+}
+
+model DiscountClick {
+  id            String   @id @default(cuid())
+  discountId    String
+  hostId        String
+  createdAt     DateTime @default(now())
+  userAgent     String?  
+  ipAddress     String?  
+
+  discount      PartnerDiscount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  host          QuizHost        @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@index([discountId])
+  @@index([hostId])
 }

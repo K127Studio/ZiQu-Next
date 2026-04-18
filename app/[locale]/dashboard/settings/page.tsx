@@ -16,12 +16,14 @@ import {
     ExternalLink,
     Lock
 } from 'lucide-react';
-import { countries, ICountry, getEmojiFlag, TCountryCode } from 'countries-list';
+import { countries, getEmojiFlag, TCountryCode } from 'countries-list';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { Link } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter, usePathname } from '@/lib/navigation';
+import { Button } from '@/components/common/button';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 
 const LANGUAGES = [
     { code: 'en', name: 'English', flag: '🇺🇸' },
@@ -40,7 +42,6 @@ export default function SettingsPage() {
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
     const t = useTranslations('Settings');
-    const commonT = useTranslations('Common');
     const locale = useLocale();
     const router = useRouter();
     const pathname = usePathname();
@@ -242,28 +243,30 @@ export default function SettingsPage() {
 
     return (
         <form id="settings-form" onSubmit={handleSave} className="space-y-10 pb-20">
-            <div className="flex justify-between">
-                <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">{t('title')}</h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
-                </div>
-                <div className="flex gap-4">
-                    {success && (
-                        <div className="flex items-center gap-2 text-emerald-500 font-bold animate-in fade-in slide-in-from-right-4">
-                            <CheckCircle2 size={16} />
-                            <span className="text-xs uppercase tracking-widest">{t('saved')}</span>
-                        </div>
-                    )}
-                    <button
-                        type="submit"
-                        disabled={saving}
-                        className="bg-custom-purple text-white px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all flex items-center gap-2 shadow-lg active:scale-95"
-                    >
-                        {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                        {t('saveBtn')}
-                    </button>
-                </div>
-            </div>
+            <DashboardTabHeading
+                title={t('title')}
+                subtitle={t('subtitle')}
+                sticky={false} // Regola in base a se vuoi l'effetto blur/fixed
+            >
+                {/* Messaggio di successo condizionale */}
+                {success && (
+                    <div className="flex items-center gap-2 text-emerald-500 font-bold animate-in fade-in slide-in-from-right-4">
+                        <CheckCircle2 size={16} />
+                        <span className="text-xs uppercase tracking-widest">{t('saved')}</span>
+                    </div>
+                )}
+
+                {/* Bottone principale */}
+                <Button
+                    type="submit"
+                    disabled={saving}
+                    variant="primary"
+                    size="md"
+                    icon={saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+                >
+                    {t('saveBtn')}
+                </Button>
+            </DashboardTabHeading>
 
             <div className="space-y-8">
                 {/* 1. SECTION: BRANDING & IDENTITY */}
@@ -551,6 +554,7 @@ export default function SettingsPage() {
                                     </button>
                                 ))}
                             </div>
+
                         </div>
 
 

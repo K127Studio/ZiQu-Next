@@ -15,7 +15,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
-import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
+import { BaseModal, BaseModalBody } from '@/components/common/base-modal';
 import { validateForm, buildQuizSchema } from '@/lib/validator';
 
 // --- CONFIGURATION CONSTANTS ---
@@ -256,24 +257,31 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
     return (
         <div className="mx-auto space-y-12 pb-24">
             {/* Header */}
-            <div className="flex justify-between items-end sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
-                <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
-                        {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic">
-                        {t('configure')}
-                    </p>
-                </div>
-                <div className="flex gap-4">
-                    <Button onClick={() => router.back()} variant="secondary" size="md" icon={<X size={16} />}>
-                        {t('cancel')}
-                    </Button>
-                    <Button onClick={handleSave} disabled={loading} variant="primary" size="md" icon={<Save size={16} />}>
-                        {loading ? t('saving') : t('save')}
-                    </Button>
-                </div>
-            </div>
+       <DashboardTabHeading 
+  title={mode === 'CREATE' ? t('createTitle') : t('editTitle')}
+  subtitle={t('configure')}
+  sticky={true} // mantiene il backdrop-blur e il bordo
+>
+  {/* I children vengono posizionati automaticamente a destra in un flex gap-4 */}
+  <Button 
+    onClick={() => router.back()} 
+    variant="secondary" 
+    size="md" 
+    icon={<X size={16} />}
+  >
+    {t('cancel')}
+  </Button>
+
+  <Button 
+    onClick={handleSave} 
+    disabled={loading} 
+    variant="primary" 
+    size="md" 
+    icon={<Save size={16} />}
+  >
+    {loading ? t('saving') : t('save')}
+  </Button>
+</DashboardTabHeading>
 
             {/* Validation Errors */}
             {validationErrors.length > 0 && (

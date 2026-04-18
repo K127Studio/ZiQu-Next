@@ -17,6 +17,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { Inter, Roboto, Outfit, Playfair_Display, Montserrat, Fira_Code, Comic_Neue } from 'next/font/google';
 import { Button } from '@/components/common/button';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { validateForm } from '@/lib/validator'; // IMPORT DELLA VALIDAZIONE
 
 const inter = Inter({ subsets: ['latin'] });
@@ -203,7 +204,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
     const isCustomFont = !!customFonts.find(f => f.name === fontFamily);
 
     return (
-        <div className="mx-auto space-y-6 pb-24">
+        <div className="mx-auto space-y-10 pb-24">
             {/* @font-face injection for custom fonts */}
             {customFonts.length > 0 && (
                 <style>{customFonts.map(f =>
@@ -211,36 +212,31 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                 ).join('\n')}</style>
             )}
 
-            {/* Sticky Header */}
-            <div className="flex justify-between items-center sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
-                <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">
-                        {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors text-sm">
-                        {t('subtitle')}
-                    </p>
-                </div>
-                <div className="flex gap-3">
-                    <Button
-                        onClick={() => router.back()}
-                        variant="secondary"
-                        size="md"
-                        icon={<X size={16} />}
-                    >
-                        {tCommon('cancel')}
-                    </Button>
-                    <Button
-                        onClick={handleSave}
-                        disabled={loading}
-                        variant="primary"
-                        size="md"
-                        icon={loading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                    >
-                        {loading ? tCommon('saving') : tCommon('save')}
-                    </Button>
-                </div>
-            </div>
+            <DashboardTabHeading
+                title={mode === 'CREATE' ? t('createTitle') : t('editTitle')}
+                subtitle={t('subtitle')}
+                sticky={true}
+            >
+                <Button
+                    onClick={() => router.back()}
+                    variant="secondary"
+                    size="md"
+                    icon={<X size={16} />}
+                >
+                    {tCommon('cancel')}
+                </Button>
+                <Button
+                    onClick={handleSave}
+                    disabled={loading}
+                    variant="primary"
+                    size="md"
+                    icon={loading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                >
+                    {loading ? tCommon('saving') : tCommon('save')}
+                </Button>
+            </DashboardTabHeading>
+
+    
 
             {/* ERROR BANNER */}
             {error && (

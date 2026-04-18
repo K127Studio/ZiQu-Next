@@ -4,6 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { NextResponse as NextResp } from "next/server";
 
+const ZERO_DECIMAL_CURRENCIES = new Set([
+    'bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga', 
+    'pyg', 'rwf', 'ugx', 'vnd', 'vuv', 'xaf', 'xof', 'xpf'
+]);
+
+
 export async function GET(req: Request) {
     try {
         const { searchParams } = new URL(req.url);
@@ -12,6 +18,9 @@ export async function GET(req: Request) {
         const subscriptions = await prisma.subscription.findMany({
             orderBy: { name: 'asc' }
         });
+
+        // Determina il divisore: 1 per le valute senza decimali, 100 per le altre (USD, EUR, ecc.)
+        const divisor = ZERO_DECIMAL_CURRENCIES.has(requestedCurrency) ? 1 : 100;
 
         // Fetch actual prices from Stripe
         const subscriptionsWithPrices = await Promise.all(subscriptions.map(async (sub) => {
@@ -22,27 +31,29 @@ export async function GET(req: Request) {
                     const price = await stripe.prices.retrieve(sub.stripePriceIdMonthly, { expand: ['currency_options'] });
                     const amount = price.currency_options?.[requestedCurrency]?.unit_amount;
                     if (amount !== undefined && amount !== null) {
-                        plan.priceMonthly = amount / 100;
+                        plan.priceMonthly = amount / divisor;
                     } else if (price.currency === requestedCurrency) {
-                        if (price.unit_amount) plan.priceMonthly = price.unit_amount / 100;
+                        if (price.unit_amount) plan.priceMonthly = price.unit_amount / divisor;
                     }
                 }
+                
                 if (sub.stripePriceIdSemestral) {
                     const price = await stripe.prices.retrieve(sub.stripePriceIdSemestral, { expand: ['currency_options'] });
                     const amount = price.currency_options?.[requestedCurrency]?.unit_amount;
                     if (amount !== undefined && amount !== null) {
-                        plan.priceSemestral = amount / 100;
+                        plan.priceSemestral = amount / divisor;
                     } else if (price.currency === requestedCurrency) {
-                        if (price.unit_amount) plan.priceSemestral = price.unit_amount / 100;
+                        if (price.unit_amount) plan.priceSemestral = price.unit_amount / divisor;
                     }
                 }
+                
                 if (sub.stripePriceIdAnnual) {
                     const price = await stripe.prices.retrieve(sub.stripePriceIdAnnual, { expand: ['currency_options'] });
                     const amount = price.currency_options?.[requestedCurrency]?.unit_amount;
                     if (amount !== undefined && amount !== null) {
-                        plan.priceAnnual = amount / 100;
+                        plan.priceAnnual = amount / divisor;
                     } else if (price.currency === requestedCurrency) {
-                        if (price.unit_amount) plan.priceAnnual = price.unit_amount / 100;
+                        if (price.unit_amount) plan.priceAnnual = price.unit_amount / divisor;
                     }
                 }
             } catch (stripeError: any) {

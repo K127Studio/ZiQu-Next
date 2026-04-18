@@ -10,6 +10,7 @@ import {
     Library,
     Settings,
     LogOut,
+    Percent,
     User,
     Megaphone,
     BrushCleaning,
@@ -20,7 +21,7 @@ import { Palette, CreditCard } from 'lucide-react';
 import Switch from './dark-mode-switch/switch';
 import { Button } from './button';
 
-export function Sidebar() {
+export function Sidebar({ children }: { children?: React.ReactNode }) {
     const { data: session, update } = useSession();
     const pathname = usePathname();
     const router = useRouter();
@@ -39,6 +40,7 @@ export function Sidebar() {
         { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
         { name: t('create'), href: '/dashboard/create', icon: PlusCircle },
         { name: t('quizzes'), href: '/dashboard/quizzes', icon: Library },
+        { name: t('discounts'), href: '/dashboard/discounts', icon: Percent },
         { name: t('settings'), href: '/dashboard/settings', icon: Settings },
     ];
 
@@ -46,12 +48,12 @@ export function Sidebar() {
         navItems = [
             { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
             { name: t('hosts'), href: '/dashboard/hosts', icon: User },
+            { name: t('partnerDiscounts'), href: '/dashboard/partner-discounts', icon: Percent },
             { name: t('promoters'), href: '/dashboard/promoters', icon: Megaphone },
             { name: t('promotions'), href: '/dashboard/promotions', icon: Tag },
             { name: t('themes'), href: '/dashboard/themes', icon: Palette },
             { name: t('subscriptions'), href: '/dashboard/subscriptions', icon: CreditCard },
             { name: t('cleanUp'), href: '/dashboard/clean-up', icon: BrushCleaning },
-            { name: t('settings'), href: '/dashboard/superadmin-settings', icon: Settings },
         ];
     }
 
@@ -85,6 +87,7 @@ export function Sidebar() {
                         </Link>
                     );
                 })}
+                 {children}
                 <div className="mt-auto flex items-center justify-between px-4 py-3 mb-4 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl transition-colors border border-custom-dark/5 dark:border-custom-cream/5 group">
                     <span className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest leading-none translate-y-0.5">{t('theme')}</span>
                     <Switch
@@ -150,7 +153,7 @@ export function Sidebar() {
 
                 {/* Logout Button */}
                 <button
-                    onClick={() => signOut({ callbackUrl: '/login' })}
+                    onClick={() => signOut({ callbackUrl: '/sign-in' })}
                     className="w-full flex items-center gap-3 px-4 py-3 text-red-500 dark:text-red-400 font-bold hover:bg-red-500/10 dark:hover:bg-red-500/20 rounded-2xl transition-all"
                 >
                     <LogOut size={20} />

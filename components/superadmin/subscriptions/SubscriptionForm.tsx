@@ -5,6 +5,7 @@ import { useRouter } from '@/lib/navigation';
 import { Save, X, Bot, Infinity, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { validateForm } from '@/lib/validator';
 
 interface SubscriptionFormProps {
@@ -130,36 +131,31 @@ export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: 
     };
 
     return (
-        <div className="mx-auto space-y-12 pb-24">
-            <div className="flex justify-between items-center sticky top-0 z-10 backdrop-blur-md py-4 border-b border-custom-dark/10 dark:border-custom-cream/10 transition-all duration-300">
-                <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">
-                        {mode === 'CREATE' ? t('createTitle') : t('editTitle')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors text-sm">
-                        {t('subtitle')}
-                    </p>
-                </div>
-                <div className="flex gap-3">
-                    <Button
-                        onClick={() => router.back()}
-                        variant="secondary"
-                        size="md"
-                        icon={<X size={16} />}
-                    >
-                        {tCommon('cancel')}
-                    </Button>
-                    <Button
-                        onClick={handleSave}
-                        disabled={loading}
-                        variant="primary"
-                        size="md"
-                        icon={loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                    >
-                        {loading ? tCommon('saving') : tCommon('save')}
-                    </Button>
-                </div>
-            </div>
+        <div className="mx-auto space-y-10 pb-24">
+            <DashboardTabHeading
+                title={mode === 'CREATE' ? t('createTitle') : t('editTitle')}
+                subtitle={t('subtitle')}
+                sticky={false}
+            >
+                <Button
+                    onClick={() => router.back()}
+                    variant="secondary"
+                    size="md"
+                    icon={<X size={16} />}
+                >
+                    {tCommon('cancel')}
+                </Button>
+                <Button
+                    onClick={handleSave}
+                    disabled={loading}
+                    variant="primary"
+                    size="md"
+                    icon={loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                >
+                    {loading ? tCommon('saving') : tCommon('save')}
+                </Button>
+            </DashboardTabHeading>
+
             {error && (
                 <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-3xl flex items-center gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
                     <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-500 shrink-0">

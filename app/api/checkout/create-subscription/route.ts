@@ -3,7 +3,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
-import { getCurrencyForHost } from "@/lib/currencies";
+import { getCurrencyForHost, normalizeStripeAmount } from "@/lib/currencies";
+
+
 
 export async function POST(req: Request) {
     try {
@@ -46,17 +48,28 @@ export async function POST(req: Request) {
         });
 
         customerId = lastPlan?.stripeCustomerId;
+        const customerAddress = {
+            line1: hostProfile.street || "",
+            city: hostProfile.city || "",
+            postal_code: hostProfile.zipCode || "",
+            country: hostProfile.country,
+        };
 
         if (!customerId) {
             const customer = await stripe.customers.create({
                 email: hostProfile.user.email,
                 name: hostProfile.user.name,
+                address: customerAddress,
                 metadata: {
                     userId: (session.user as any).id,
                     hostId: hostProfile.id,
                 }
             });
             customerId = customer.id;
+        }else {
+            await stripe.customers.update(customerId, {
+                address: customerAddress,
+            });
         }
 
         // 3. Create Subscription in Stripe
@@ -111,6 +124,11 @@ export async function POST(req: Request) {
             usedPromoCode = pc?.code;
         }
 
+
+
+        // Sostituisci la riga incriminata con questa:
+        const cleanPaidAmount = normalizeStripeAmount(paymentIntent.amount, paymentIntent.currency);
+
         await (prisma.subscriptionPlan as any).create({
             data: {
                 hostId: hostProfile.id,
@@ -123,7 +141,7 @@ export async function POST(req: Request) {
                 status: "PENDING",
                 sessionsLeft: subDetails.maxSessionsPerMonth || 0,
                 currency: paymentIntent.currency.toUpperCase(),
-                paidAmount: paymentIntent.amount / 100,
+                paidAmount: cleanPaidAmount,
                 discountCode: usedPromoCode,
             }
         });

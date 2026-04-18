@@ -154,7 +154,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             line1: profile.street,
                             city: profile.city,
                             postal_code: profile.zipCode,
-                            country: 'IT', // Default to Italy if not ISO
+                            country: profile.country, // Default to Italy if not ISO
                         }
                     }
                 }

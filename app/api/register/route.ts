@@ -7,7 +7,7 @@ export async function POST(req: Request) {
         const body = await req.json();
         const { 
             email, 
-            hostName, 
+            name, 
             phone, 
             street, 
             city, 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
             password 
         } = body;
 
-        if (!email || !password || !hostName || !country || !city || !zipCode || !street) {
+        if (!email || !password || !name || !country || !city || !zipCode || !street) {
             return NextResponse.json(
                 { error: 'Missing required fields' },
                 { status: 400 }
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
             const user = await tx.user.create({
                 data: {
                     email,
-                    name: hostName,
+                    name: name,
                     password: hashedPassword,
                     role: 'QUIZ_HOST',
                 },

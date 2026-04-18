@@ -12,17 +12,12 @@ import { useSession } from 'next-auth/react';
 
 interface NavbarProps {
     variant?: 'absolute' | 'sticky';
-    page?: 'home' | 'for-venues' | 'calculator';
+    page?: 'home' | 'for-venues' | 'calculator' | 'cookies' | 'privacy' | 'terms' | 'work-with-us' | 'about' | 'contact' | 'plans'
 }
 
 export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const tH = useTranslations("Home");
-    const tF = useTranslations("Footer");
-    const tL = useTranslations("Landing");
-    const tW = useTranslations("ForVenues");
-    const tC = useTranslations("Calculator");
-    const tS = useTranslations("Sidebar");
+    const tL = useTranslations("Links");
     const { data: session } = useSession();
 
     useEffect(() => {
@@ -54,7 +49,7 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
                     <div className="w-px h-6 bg-custom-dark/40 dark:bg-custom-cream/40 mx-2" />
                     <Switch idPrefix="nav-desktop-" duration={750} />
                     <div className="w-px h-6 bg-custom-dark/40 dark:bg-custom-cream/40 mx-2" />
-                    <DesktopNavLinks page={page} tH={tH} tL={tL} tW={tW} tC={tC} tS={tS} session={session} />
+                    <DesktopNavLinks page={page} tL={tL} session={session} />
                 </div>
 
                 {/* MOBILE HAMBURGER */}
@@ -90,38 +85,39 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
 
                         <div className="flex flex-col gap-4 text-center">
                             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple dark:text-custom-cyan opacity-60">
-                                {tF('product')}
+                                {tL('product')}
                             </p>
-                            <ModalLink href="/for-venues" onClick={closeMenu}>{tF('features')}</ModalLink>
-                            <ModalLink href="/plans" onClick={closeMenu}>{tF('pricing')}</ModalLink>
-                            <ModalLink href="/calculator" onClick={closeMenu}>{tF('calculator')}</ModalLink>
+                            <ModalLink href="/for-venues" onClick={closeMenu}>{tL('forVenues')}</ModalLink>
+                            <ModalLink href="/plans" onClick={closeMenu}>{tL('plans')}</ModalLink>
+                            <ModalLink href="/calculator" onClick={closeMenu}>{tL('calculator')}</ModalLink>
                         </div>
 
                         <div className="flex flex-col gap-4 text-center">
                             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple dark:text-custom-cyan opacity-60">
-                                {tF('company')}
+                                {tL('company')}
                             </p>
-                            <ModalLink href="/about" onClick={closeMenu}>{tF('about')}</ModalLink>
-                            <ModalLink href="/blog" onClick={closeMenu}>{tF('blog')}</ModalLink>
-                            <ModalLink href="hello@ziqu.com" isMail onClick={closeMenu}>{tF('contact')}</ModalLink>
+                            <ModalLink href="/about" onClick={closeMenu}>{tL('about')}</ModalLink>
+                            <ModalLink href="hello@ziqu.com" onClick={closeMenu} isMail={true}>{tL('contact')}</ModalLink>
+                            <ModalLink href="/work-with-us" onClick={closeMenu}>{tL('workWithUs')}</ModalLink>
                         </div>
 
                         <div className="flex flex-col gap-4 text-center">
                             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple dark:text-custom-cyan opacity-60">
-                                {tF('legal')}
+                                {tL('legal')}
                             </p>
-                            <ModalLink href="/privacy" onClick={closeMenu}>{tF('privacy')}</ModalLink>
-                            <ModalLink href="/terms" onClick={closeMenu}>{tF('terms')}</ModalLink>
+                            <ModalLink href="/privacy" onClick={closeMenu}>{tL('privacy')}</ModalLink>
+                            <ModalLink href="/terms" onClick={closeMenu}>{tL('terms')}</ModalLink>
+                            <ModalLink href="/cookie-policy" onClick={closeMenu}>{tL('cookies')}</ModalLink>
                         </div>
 
                         <div className="pt-6 flex flex-col items-center">
                             {session ? (
                                 <ActionButton href="/dashboard" variant="primary" size="lg" fullWidth onClick={closeMenu}>
-                                    {tS("dashboard")}
+                                    {tL("dashboard")}
                                 </ActionButton>
                             ) : (
-                                <ActionButton href="/login" variant="primary" size="lg" fullWidth onClick={closeMenu}>
-                                    {tH("login")}
+                                <ActionButton href="/sign-in" variant="primary" size="lg" fullWidth onClick={closeMenu}>
+                                    {tL("signIn")}
                                 </ActionButton>
                             )}
                         </div>
@@ -141,72 +137,89 @@ export default function Navbar({ variant = 'absolute', page = 'home' }: NavbarPr
     );
 }
 
-// --- Helper: Desktop Nav Links ---
-function DesktopNavLinks({ page, tH, tL, tW, tC, tS, session }: any) {
+// --- Helper: Desktop Nav Links Ottimizzato ---
+function DesktopNavLinks({ page, tL, session }: any) {
+    // 1. Recupero l'email dai placeholder/env
+    const contactEmail = process.env.NEXT_PUBLIC_COMPANY_CONTACT_CONTACT_EMAIL || "info@ziqu.it";
+
+    // 2. Configurazione Unica (Guest come base)
+    const navConfigs: Record<string, any[]> = {
+        'home': [
+            { href: '/for-venues', variant: 'secondary', label: tL("forVenues") },
+            { href: '/sign-in', variant: 'purple', label: tL("signIn") }
+        ],
+        'for-venues': [
+            { href: '/plans', variant: 'secondary', label: tL('plans') },
+            { href: '/sign-in', variant: 'purple', label: tL('startFree') }
+        ],
+        'plans': [
+            { href: '/calculator', variant: 'outline', label: tL('calculator') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'calculator': [
+            { href: '/for-venues', variant: 'outline', label: tL('forVenues') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'about': [
+            { href: '/for-venues', variant: 'outline', label: tL('forVenues') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'contact': [
+            { href: contactEmail, variant: 'outline', label: tL('forVenues'), isMail: true },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'work-with-us': [
+            { href: '/for-venues', variant: 'outline', label: tL('forVenues') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'terms': [
+            { href: '/privacy', variant: 'outline', label: tL('privacy') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'privacy': [
+            { href: '/cookies', variant: 'outline', label: tL('cookies') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ],
+        'cookies': [
+            { href: '/privacy', variant: 'outline', label: tL('privacy') },
+            { href: '/sign-in', variant: 'pink', label: tL('startFree') }
+        ]
+    };
+
+    // 3. Selezione link con fallback Home/Login
+    let linksToRender = navConfigs[page as string] || [
+        { href: '/', variant: 'outline', label: tL("home") },
+        { href: '/sign-in', variant: 'purple', label: tL("signIn") }
+    ];
+
+    // 4. Se loggato, sovrascriviamo il secondo bottone con Dashboard
     if (session) {
-        return (
-            <div className="flex items-center gap-4">
-                {page === 'home' && (
-                    <ActionButton href="/for-venues" variant="secondary" size="sm">
-                        {tL("whyLink")}
-                    </ActionButton>
-                )}
-                {page === 'for-venues' && (
-                    <ActionButton href="/plans" variant="secondary" size="sm">
-                        {tW('navPlans')}
-                    </ActionButton>
-                )}
-                {page === 'calculator' && (
-                    <ActionButton href="/for-venues" variant="outline" size="sm">
-                        {tC('navBack')}
-                    </ActionButton>
-                )}
-                <ActionButton href="/dashboard" variant="purple" size="sm">
-                    {tS("dashboard")}
-                </ActionButton>
-            </div>
-        );
+        linksToRender = [
+            linksToRender[0],
+            { href: "/dashboard", variant: "purple", label: tL("dashboard") }
+        ];
     }
 
-    if (page === 'home') {
-        return (
-            <div className="flex items-center gap-4">
-                <ActionButton href="/for-venues" variant="secondary" size="sm">
-                    {tL("whyLink")}
-                </ActionButton>
-                <ActionButton href="/login" variant="purple" size="sm">
-                    {tH("login")}
-                </ActionButton>
-            </div>
-        );
-    }
-
-    if (page === 'for-venues') {
-        return (
-            <div className="flex items-center gap-4">
-                <ActionButton href="/plans" variant="secondary" size="sm">
-                    {tW('navPlans')}
-                </ActionButton>
-                <ActionButton href="/login" variant="purple" size="sm">
-                    {tW('startFree')}
-                </ActionButton>
-            </div>
-        );
-    }
-
-    // Default / Calculator
     return (
         <div className="flex items-center gap-4">
-            <ActionButton href="/for-venues" variant="outline" size="sm">
-                {tC('navBack')}
-            </ActionButton>
-            <ActionButton href="/login" variant="pink" size="sm">
-                {tC('navStart')}
-            </ActionButton>
+            {linksToRender.map((link, idx) => {
+                // Gestione dinamica dell'href per email
+                const finalHref = link.isMail ? `mailto:${link.href}` : link.href;
+
+                return (
+                    <ActionButton
+                        key={`${finalHref}-${idx}`}
+                        href={finalHref}
+                        variant={link.variant}
+                        size="sm"
+                    >
+                        {link.label}
+                    </ActionButton>
+                );
+            })}
         </div>
     );
 }
-
 // --- Helper: Modal Link ---
 interface ModalLinkProps {
     href: string;
@@ -217,11 +230,9 @@ interface ModalLinkProps {
 
 function ModalLink({ href, children, onClick, isMail = false }: ModalLinkProps) {
     const baseClass = "text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tighter hover:text-custom-purple dark:hover:text-custom-cyan transition-colors text-center";
-
-
-
+    const contactEmail = process.env.NEXT_PUBLIC_COMPANY_CONTACT_CONTACT_EMAIL || "info@ziqu.it";
     return (
-        <Link href={isMail ? `mailto:${href}` : href as any} onClick={onClick} className={baseClass}>
+        <Link href={isMail ? `mailto:${contactEmail}` : href as any} onClick={onClick} className={baseClass}>
             {children}
         </Link>
     );

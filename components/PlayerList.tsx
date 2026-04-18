@@ -8,7 +8,7 @@ interface PlayerListProps {
 }
 
 export function PlayerList({ players, className }: PlayerListProps) {
-    const tHost = useTranslations('Host');
+    const t = useTranslations('HostPublic');
     const tCommon = useTranslations('Common');
 
     return (
@@ -32,7 +32,7 @@ export function PlayerList({ players, className }: PlayerListProps) {
             ))}
             {players.length === 0 && (
                 <div className="col-span-full py-12 text-center text-white/60 italic text-xl">
-                    {tHost('waitingPlayers')}...
+                    {t('waitingPlayers')}...
                 </div>
             )}
         </div>

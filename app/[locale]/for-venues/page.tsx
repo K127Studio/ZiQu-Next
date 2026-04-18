@@ -23,7 +23,6 @@ import { AuraCard } from '@/components/special-effects/aura-card';
 
 export default function ForVenuesPage() {
     const t = useTranslations("ForVenues");
-    const tL = useTranslations("Landing");
 
     const features = [
         { id: 'value', icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-500', num: '01' },
@@ -45,7 +44,10 @@ export default function ForVenuesPage() {
 
             <Navbar variant="absolute" page="for-venues" />
 
-            <Hero pt="pt-32 md:pt-40">
+            <Hero pt="pt-32 md:pt-40"
+                bgImage="/images/for-venues/bg-light.png"
+                darkModeBgImage="/images/for-venues/bg-dark.png"
+            >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center text-left">
                     {/* Left: Text - Forzato a 1 secondo con opacità pura */}
                     <div className="animate-in fade-in fill-mode-both duration-1000 ease-in-out">
@@ -57,7 +59,7 @@ export default function ForVenuesPage() {
                             {t('subtitle')}
                         </p>
                         <div className="flex flex-wrap gap-4">
-                            <ActionButton href="/login" variant="primary" icon={ArrowRight}>
+                            <ActionButton href="/sign-in" variant="primary" icon={ArrowRight}>
                                 {t('cta')}
                             </ActionButton>
                             <ActionButton href="/plans" variant="secondary">

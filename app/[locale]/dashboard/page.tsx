@@ -8,16 +8,19 @@ import {
     Gamepad2,
     Trophy,
     ExternalLink,
-    Plus,
-    Palette
+    Palette,
+    HandCoins,
+    TrendingUp,
+    Clock,
+    Users as UsersIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CreateQuizButton } from "@/components/CreateQuizButton";
 import StatsCharts from "@/components/superadmin/dashboard/StatsCharts";
-
+import { Button } from "@/components/common/button";
+import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { getTranslations } from "next-intl/server";
-import { DollarSign, Clock, Users as UsersIcon, TrendingUp } from 'lucide-react';
-import { getCurrencyFromLocale, getCurrencySymbol } from "@/lib/currencies";
+import { getCurrencyForHost, formatPrice, convertToUsd, cleanAmount } from "@/lib/currencies";
 import countryPricesData from "@/lib/country_prices.json";
 export const dynamic = "force-dynamic";
 
@@ -77,7 +80,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     const t = await getTranslations('Dashboard');
 
     if (!session) {
-        redirect(`/${locale}/login`);
+        redirect(`/${locale}/sign-in`);
     }
 
     const user = session.user as any;
@@ -113,10 +116,20 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         const activeSubscribers = await prisma.subscriptionPlan.count({
             where: { status: "ACTIVE" }
         });
-        const revenueResult = await prisma.subscriptionPlan.aggregate({
-            _sum: { paidAmount: true }
+        const revenuePlans = await prisma.subscriptionPlan.findMany({
+            select: { paidAmount: true, currency: true }
         });
-        const totalRevenue = revenueResult._sum.paidAmount || 0;
+
+
+        const totalRevenue = revenuePlans.reduce((sum, plan) =>
+            sum + convertToUsd(plan.paidAmount, plan.currency || 'USD'),
+            0);
+
+        // Per sicurezza estrema sui residui del reduce (floating point error)
+        // puoi fare un'ultima passata, ma usa una logica coerente
+        const finalTotalRevenue = cleanAmount(totalRevenue, 'usd');;
+
+
 
         // Fetch distribution and timelines for charts
         const subDistributionRaw = await prisma.subscriptionPlan.groupBy({
@@ -156,7 +169,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
         const monthlyRevenueRaw = await prisma.subscriptionPlan.findMany({
             where: { createdAt: { gte: sixMonthsAgo } },
-            select: { paidAmount: true, createdAt: true }
+            select: { paidAmount: true, createdAt: true, currency: true }
         });
 
         const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -174,7 +187,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         monthlyRevenueRaw.forEach(item => {
             const d = new Date(item.createdAt);
             const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
-            if (revenueByMonth[key] !== undefined) revenueByMonth[key] += item.paidAmount;
+            if (revenueByMonth[key] !== undefined) {
+                revenueByMonth[key] += convertToUsd(item.paidAmount, item.currency || 'USD');
+            }
         });
 
         const monthlyHostsRaw = await prisma.quizHost.findMany({
@@ -189,29 +204,34 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         });
 
         // 3. Host Revenue Ranking
-        const hostRankingRaw = await prisma.subscriptionPlan.groupBy({
-            by: ['hostId'],
-            _sum: {
-                paidAmount: true
-            },
-            orderBy: {
-                _sum: {
-                    paidAmount: 'desc'
-                }
-            },
-            take: 5
+        const hostRankingPlans = await prisma.subscriptionPlan.findMany({
+            select: {
+                hostId: true,
+                paidAmount: true,
+                currency: true
+            }
         });
 
-        const hostIds = hostRankingRaw.map(h => h.hostId);
+        const rankingMap: Record<string, number> = {};
+        hostRankingPlans.forEach(plan => {
+            const usdAmount = convertToUsd(plan.paidAmount, plan.currency || 'USD');
+            rankingMap[plan.hostId] = (rankingMap[plan.hostId] || 0) + usdAmount;
+        });
+
+        const sortedHosts = Object.entries(rankingMap)
+            .sort(([, a], [, b]) => b - a)
+            .slice(0, 5);
+
+        const hostIds = sortedHosts.map(([id]) => id);
         const hostsInfo = await prisma.quizHost.findMany({
             where: { id: { in: hostIds } },
             include: { user: { select: { name: true } } }
         });
 
-        const hostRanking = hostRankingRaw.map(item => ({
-            name: hostsInfo.find(h => h.id === item.hostId)?.user?.name || 'Unknown Host',
-            revenue: item._sum.paidAmount || 0
-        })).slice(0, 5);
+        const hostRanking = sortedHosts.map(([hostId, revenue]) => ({
+            name: hostsInfo.find(h => h.id === hostId)?.user?.name || 'Unknown Host',
+            revenue: revenue
+        }));
 
         const chartData = {
             distributions: { subscriptions: subDistribution },
@@ -224,20 +244,17 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
         return (
             <div className="space-y-12">
-                <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
-                        {t('superuser.title')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        {t('superuser.subtitle')}
-                    </p>
-                </div>
+                <DashboardTabHeading
+                    title={t('superuser.title')}
+                    subtitle={t('superuser.subtitle')}
+                />
+
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     <StatCard icon={Users} label={t('superuser.hosts')} value={totalHosts.toString()} color="indigo" />
                     <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value={totalQuizzes.toString()} color="pink" />
                     <StatCard icon={Trophy} label={t('superuser.activePlans')} value={activeSubscribers.toString()} color="emerald" />
-                    <StatCard icon={Palette} label={t('superuser.revenue')} value={`${getCurrencySymbol('usd')}${totalRevenue.toLocaleString()}`} color="indigo" />
+                    <StatCard icon={Palette} label={t('superuser.revenue')} value={formatPrice(finalTotalRevenue, 'usd')} color="indigo" />
                 </div>
 
                 <div className="space-y-6">
@@ -257,7 +274,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             {/* Header & Stats Section with Optional Banner */}
             <div className={cn(
                 "relative rounded-4xl overflow-hidden transition-all duration-500",
-                bannerUrl ? "p-10 mb-6 shadow-2xl" : "p-4"
+                bannerUrl ? "p-10 mb-6 shadow-2xl" : ""
             )}>
                 {bannerUrl && (
                     <>
@@ -270,46 +287,52 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
                 <div className="relative z-10 space-y-10">
                     {/* Welcome Header */}
-                    <div className="flex justify-between items-end">
-                        <div>
-                            <h1 className={cn(
-                                "text-4xl font-black uppercase tracking-tight transition-colors",
-                                bannerUrl ? "text-white" : "text-custom-dark dark:text-custom-cream"
-                            )}>
-                                {t('welcome', { name: hostProfile?.user?.name || user.name })}
-                            </h1>
-                            <p className={cn(
-                                "font-medium italic transition-colors",
-                                bannerUrl ? "text-custom-dark/10" : "text-custom-dark/60 dark:text-custom-cream/60"
-                            )}>
-                                {t('subtitle')}
-                            </p>
-                        </div>
-
+                    <DashboardTabHeading
+                        title={t('welcome', { name: hostProfile?.user?.name || user.name })}
+                        subtitle={t('subtitle')}
+                        invertColors={!!bannerUrl} // Diventa true se bannerUrl esiste
+                        sticky={!bannerUrl} // Magari se c'è il banner non vuoi che sia sticky
+                    >
                         <CreateQuizButton
                             locale={locale}
                             t={t('createBtn')}
                             quizCount={quizCount}
-                            maxQuizzes={
-                                hostProfile?.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1
-                            }
+                            maxQuizzes={hostProfile?.subscriptionPlans?.[0]?.subscription?.maxQuizzes ?? 1}
                         />
+                    </DashboardTabHeading>
 
-                    </div>
+                    {hostProfile?.subscriptionPlans?.[0] ? (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <StatCard icon={Gamepad2} label={t('stats.myQuizzes')} value={quizCount.toString()} color="indigo" isGlass={!!bannerUrl} />
+                            <StatCard icon={Users} label={t('stats.players')} value={(hostProfile?.totalPlayers || 0).toString()} color="pink" isGlass={!!bannerUrl} />
+                            <StatCard icon={Trophy} label={t('stats.bestScore')} value={hostProfile?.bestScore ? hostProfile.bestScore.toString() : "-"} color="emerald" isGlass={!!bannerUrl} />
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-6 rounded-4xl bg-linear-to-r dark:from-custom-purple dark:via-custom-baby dark:to-custom-pink from-custom-baby via-custom-cream to-custom-purple p-8 md:p-16 text-white shadow-2xl shadow-custom-purple/20">
+                            <div className="flex flex-col gap-6">
 
-                    {/* Stats Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <StatCard icon={Gamepad2} label={t('stats.myQuizzes')} value={quizCount.toString()} color="indigo" isGlass={!!bannerUrl} />
-                        <StatCard icon={Users} label={t('stats.players')} value={(hostProfile?.totalPlayers || 0).toString()} color="pink" isGlass={!!bannerUrl} />
-                        <StatCard icon={Trophy} label={t('stats.bestScore')} value={hostProfile?.bestScore ? hostProfile.bestScore.toString() : "-"} color="emerald" isGlass={!!bannerUrl} />
-                    </div>
+                                <p className="text-2xl font-black text-custom-dark dark:text-custom-cream transition-colors">{t('noSubscription')}</p>
+                                <p className="text-lg font-bold text-custom-dark dark:text-custom-cream transition-colors">{t('noSubscriptionDescription')}</p>
+
+                            </div>
+
+                            <div className="flex justify-end">
+                                <Button
+                                    href="/plans"
+                                    variant="secondary"
+                                >
+                                    {t('upgradeNow')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* Host Profile Info Section */}
-            <div className={cn("grid grid-cols-1 lg:grid-cols-3 gap-8", bannerUrl ? "" : "px-4")}>
+            <div className={cn("grid grid-cols-1 lg:grid-cols-3 gap-8", bannerUrl ? "" : "")}>
                 <div className="lg:col-span-2 flex flex-col h-full">
-                    <div className="bg-white dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors h-full">
+                    <div className="bg-custom-cream dark:bg-custom-dark p-8 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors h-full">
                         <h2 className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 mb-6">{t('hostInfo')}</h2>
                         <div className="flex flex-col md:flex-row gap-8 items-start">
                             {hostProfile?.logo && (
@@ -324,12 +347,12 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('contactEmail')}</p>
-                                    <p className="font-bold text-custom-dark/60 dark:text-custom-cream/60 transition-colors">{user.email}</p>
+                                    <p className="font-bold text-custom-dark dark:text-custom-cream transition-colors">{user.email}</p>
                                 </div>
                                 {hostProfile?.phone && (
                                     <div>
                                         <p className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter mb-0.5">{t('phone')}</p>
-                                        <p className="font-bold text-custom-dark/60 dark:text-custom-cream/60 transition-colors">{hostProfile.phone}</p>
+                                        <p className="font-bold text-custom-dark dark:text-custom-cream transition-colors">{hostProfile.phone}</p>
                                     </div>
                                 )}
                             </div>
@@ -369,7 +392,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             </>
                         ) : (
                             <Link
-                                href={`/${locale}/plans`}
+                                href={`/plans`}
                                 className="text-custom-purple dark:text-custom-cyan/80 font-bold transition-colors text-lg hover:text-custom-pink"
                             >
                                 {t('viewPlans') || 'View Plans & Upgrade'} →
@@ -381,7 +404,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
             {/* Extra Revenue Statistics Section */}
             {hostProfile?.subscriptionPlans?.[0] && hostProfile.subscriptionPlans[0].subscription && (
-                <div className="bg-custom-dark dark:bg-white p-8 lg:p-12 rounded-4xl shadow-2xl relative overflow-hidden transition-colors mt-8">
+                <div className={`bg-custom-dark dark:bg-white p-8 lg:p-12 rounded-4xl shadow-2xl relative overflow-hidden transition-colors mt-8 ${bannerUrl ? "" : ""}`}>
                     {/* Background decorations */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-custom-purple/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-custom-pink/20 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
@@ -440,29 +463,28 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
                                 const revData = getExtraRevenue(hostProfile.country, players, sessionsPlayed);
 
-                                const currency = getCurrencyFromLocale(locale);
-                                const symbol = getCurrencySymbol(currency);
+                                const currency = getCurrencyForHost(hostProfile.country, locale);
 
                                 return (
                                     <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-2 gap-6">
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
-                                            <DollarSign className="text-amber-400 mb-4" size={28} />
+                                            <HandCoins className="text-amber-400 mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                {symbol}{revData.totalExtraRevenue}
+                                                {formatPrice(revData.totalExtraRevenue, currency)}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.totalExtraRevenue') || 'Total Extra Revenues'}</p>
                                         </div>
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
                                             <UsersIcon className="text-custom-cyan mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                {symbol}{revData.newCustomerRevenue}
+                                                {formatPrice(revData.newCustomerRevenue, currency)}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.newCustomers')}</p>
                                         </div>
                                         <div className="bg-white/10 dark:bg-custom-dark/5 p-6 rounded-3xl border border-white/5 dark:border-custom-dark/5 hover:bg-white/20 transition-all">
                                             <TrendingUp className="text-custom-pink mb-4" size={28} />
                                             <p className="text-white dark:text-custom-dark text-3xl font-black mb-1">
-                                                {symbol}{revData.upsellExistingRevenue}
+                                                {formatPrice(revData.upsellExistingRevenue, currency)}
                                             </p>
                                             <p className="text-custom-cream/60 dark:text-custom-dark/60 text-xs font-black uppercase tracking-widest">{t('revenue.upselling')}</p>
                                         </div>
@@ -497,7 +519,7 @@ function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, lab
             "p-8 rounded-2xl shadow-sm border transition-all duration-300 flex items-center gap-6",
             isGlass
                 ? "bg-white/10 dark:bg-custom-dark/20 backdrop-blur-xl border-white/20 dark:border-custom-cream/10 hover:bg-white/20 dark:hover:bg-custom-dark/30"
-                : "bg-white dark:bg-custom-dark border-custom-dark/10 dark:border-custom-cream/10 hover:shadow-md dark:hover:shadow-custom-purple/10"
+                : "bg-custom-cream dark:bg-custom-dark border-custom-dark/10 dark:border-custom-cream/10 hover:shadow-md dark:hover:shadow-custom-purple/10"
         )}>
             <div className={cn("p-4 rounded-3xl border flex items-center justify-center transition-colors shadow-inner", colorClasses[color])}>
                 <Icon size={24} />
@@ -505,13 +527,13 @@ function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, lab
             <div>
                 <p className={cn(
                     "text-[10px] font-black uppercase tracking-widest mb-1",
-                    isGlass ? "text-slate-100/60" : "text-slate-400"
+                    isGlass ? "text-custom-dark/60 dark:text-custom-cream/60" : "text-custom-dark/40 dark:text-custom-cream/40"
                 )}>
                     {label}
                 </p>
                 <p className={cn(
                     "text-2xl font-black tracking-tight transition-colors",
-                    isGlass ? "text-white" : "text-slate-900 dark:text-white"
+                    isGlass ? "text-custom-dark dark:text-custom-cream" : "text-custom-dark dark:text-custom-cream"
                 )}>
                     {value}
                 </p>

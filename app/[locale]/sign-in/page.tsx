@@ -18,15 +18,16 @@ import { AuraCard } from '@/components/special-effects/aura-card';
 import Navbar from '@/components/layout/Navbar';
 import Icon from '@/components/common/icon';
 import { validateForm, buildLoginSchema } from '@/lib/validator';
+import { countryToLocale } from '@/lib/currencies';
 
 
-export default function LoginPage() {
+export default function SignInPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState<string | null>(null);
-    const t = useTranslations('Login');
+    const t = useTranslations('SignIn');
     const c = useTranslations('Common');
     const router = useRouter();
 
@@ -85,6 +86,22 @@ export default function LoginPage() {
                         setError(t('invalidCredentials'));
                 }
             } else {
+                try {
+                    const profileRes = await fetch('/api/host/profile');
+                    if (profileRes.ok) {
+                        const profileData = await profileRes.json();
+                        if (profileData.country) {
+                            const targetLocale = countryToLocale[profileData.country.toUpperCase()];
+                            if (targetLocale) {
+                                document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000`;
+                                router.push('/dashboard', { locale: targetLocale });
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to fetch host profile for locale detection", e);
+                }
                 router.push('/dashboard');
             }
         } catch (err) {
@@ -138,15 +155,9 @@ export default function LoginPage() {
                         <div className="text-center mb-6">
                             <div className="inline-flex mb-4">
                                 <span className="text-3xl md:text-4xl font-black text-custom-pink font-view text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter">
-                                    ZiQu
+                                    {t('title')}
                                 </span>
                             </div>
-                            <h1 className="text-lg md:text-xl font-black uppercase tracking-tighter mb-1 leading-none">
-                                {t('title')}
-                            </h1>
-                            <p className="text-xs text-custom-cream/50 font-medium">
-                                {t('subtitle')}
-                            </p>
                             {error && (
                                 <div className="mt-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-2 rounded-lg text-xs font-bold border border-red-100 dark:border-red-900/30 italic animate-shake">
                                     {error}
@@ -247,7 +258,7 @@ export default function LoginPage() {
                                 type="submit"
                             >
                                 <span className="flex items-center justify-center gap-2">
-                                    {loading === 'email' ? <Loader2 className="animate-spin" size={16} /> : t('loginBtn')}
+                                    {loading === 'email' ? <Loader2 className="animate-spin" size={16} /> : t('signInBtn')}
                                 </span>
                             </ActionButton>
                         </div>
@@ -255,8 +266,8 @@ export default function LoginPage() {
                         {/* Footer */}
                         <p className="mt-5 text-center text-[10px] font-bold text-custom-cream/30 uppercase tracking-widest leading-relaxed">
                             {t('notRegistered')}{' '}
-                            <Link href="/register" className="text-custom-cream/60 hover:text-white underline transition-all">
-                                {t('registerNow')}
+                            <Link href="/sign-up" className="text-custom-cream/60 hover:text-white underline transition-all">
+                                {t('signUpNow')}
                             </Link>
                         </p>
                     </AuraCard>

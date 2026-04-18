@@ -1,6 +1,6 @@
 // app/[locale]/superadmin/[salt]/page.tsx
 import { notFound } from 'next/navigation';
-import LoginForm from '@/components/superadmin/login/LoginForm';
+import LoginForm from '@/components/superadmin/sign-in/SignInForm';
 
 export default async function SuperAdminPage({ 
   params 

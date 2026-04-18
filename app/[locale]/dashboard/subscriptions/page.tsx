@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { Plus, Edit2, CheckCircle2, XCircle } from "lucide-react";
 import DeleteSubscriptionButton from "@/components/superadmin/subscriptions/DeleteSubscriptionButton";
 import { getCurrencySymbol } from "@/lib/currencies";
+import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { Card, CardHeader, CardBody, CardFooter } from "@/components/common/card";
 import { Button } from "@/components/common/button";
 
@@ -50,16 +51,12 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
     }));
 
     return (
-        <div className="space-y-8">
-            <div className="flex justify-between items-end">
-                <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
-                        {t('subscriptionsTitle')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        {t('subscriptionsSubtitle')}
-                    </p>
-                </div>
+        <div className="space-y-10">
+            <DashboardTabHeading
+                title={t('subscriptionsTitle')}
+                subtitle={t('subscriptionsSubtitle')}
+                sticky={false}
+            >
                 <Button
                     href={`/dashboard/subscriptions/create`}
                     icon={<Plus size={16} />}
@@ -68,7 +65,8 @@ export default async function SubscriptionsPage({ params }: { params: Promise<{ 
                 >
                     {t('createPlan')}
                 </Button>
-            </div>
+            </DashboardTabHeading>
+ 
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {plansWithPrices.map((plan) => {

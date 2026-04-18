@@ -51,7 +51,9 @@ export async function POST(req: Request) {
 
     // Verifica il limite dei quiz con fallback gerarchico
     const activePlan = host.subscriptionPlans[0];
-    const quizCount = host._count.quizzes;
+    const quizCount = await prisma.quiz.count({
+      where: { hostId: host.id, isSample: false }
+    });
     const maxQuizzes = activePlan?.subscription?.maxQuizzes ?? 1;
 
     if (maxQuizzes !== null && quizCount >= maxQuizzes) {
@@ -125,7 +127,12 @@ export async function GET(req: Request) {
     }
 
     const quizzes = await prisma.quiz.findMany({
-      where: { hostId: host.id },
+      where: {
+        OR: [
+          { hostId: host.id },
+          { isSample: true }
+        ]
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -133,6 +140,7 @@ export async function GET(req: Request) {
         questionDuration: true,
         createdAt: true,
         updatedAt: true,
+        isSample: true,
         _count: {
           select: { questions: true }
         }

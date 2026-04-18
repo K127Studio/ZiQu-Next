@@ -13,6 +13,7 @@ export default function middleware(request: NextRequest) {
 
     // --- LOGICA DI DETEZIONE FORZATA SOLO PER LA ROOT "/" ---
     if (pathname === '/') {
+        const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
         const acceptLanguage = request.headers.get('accept-language');
         const browserLocale = acceptLanguage?.split(',')?.[0].split('-')?.[0];
         const cfCountry = request.headers.get('cf-ipcountry');
@@ -21,7 +22,7 @@ export default function middleware(request: NextRequest) {
             IT: 'it', DE: 'de', FR: 'fr', ES: 'es', JP: 'ja', CN: 'zh', KR: 'ko'
         };
 
-        const detectedLocale = (cfCountry ? countryToLocale[cfCountry] : null) || browserLocale || 'en';
+        const detectedLocale = cookieLocale || (cfCountry ? countryToLocale[cfCountry] : null) || browserLocale || 'en';
 
         // Se rileviamo una lingua supportata che NON è il default ('en'),
         // facciamo il redirect forzato alla home localizzata (es: /it)

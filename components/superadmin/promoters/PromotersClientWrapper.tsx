@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -22,9 +22,11 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/common/button';
 
 // Nuovi import dei componenti riutilizzabili
+import  DashboardTabHeading  from '@/components/common/dashboard-tab-heading';
 import { ControlBar } from '@/components/common/control-bar';
 import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/accordion';
 import { Pagination } from '@/components/common/pagination';
+import { formatPrice, cleanAmount } from '@/lib/currencies';
 
 interface Promoter {
     id: string;
@@ -158,15 +160,11 @@ export function PromotersClientWrapper({
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
             {/* Page Header */}
-            <div className="flex justify-between items-end">
-                <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors tracking-tight">
-                        {title}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        {subtitle}
-                    </p>
-                </div>
+            <DashboardTabHeading
+                title={title}
+                subtitle={subtitle}
+                sticky={false}
+            >
                 <Button
                     onClick={() => {
                         setSelectedPromoter(null);
@@ -178,17 +176,17 @@ export function PromotersClientWrapper({
                 >
                     {t('createBtn')}
                 </Button>
-            </div>
+            </DashboardTabHeading>
 
             {/* Control Bar Component */}
             <ControlBar
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
-                searchPlaceholder={t('searchPlaceholder')}
+                searchPlaceholder={tCommon('searchPlaceholder')}
                 isPending={isPending}
                 currentLimit={currentLimit}
                 onLimitChange={(limit) => updateUrl(1, limit, searchTerm)}
-                showLabel={t('show')}
+                showLabel={tCommon('show')}
             />
 
             {/* List */}
@@ -288,7 +286,10 @@ export function PromotersClientWrapper({
                                                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-custom-purple">{t('amountOwed')}</span>
                                                 </div>
                                                 <div className="text-4xl mt-4 text-center font-black text-custom-dark dark:text-custom-cream">
-                                                    {promoterDetails[promoter.id]?.totalOwed.toFixed(2)}
+                                                    {formatPrice(
+                                                        cleanAmount(promoterDetails[promoter.id]?.totalOwed || 0, 'usd'),
+                                                        'usd'
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 mt-4 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest">

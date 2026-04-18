@@ -3,8 +3,10 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
+import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { HostsClientWrapper } from "@/components/superadmin/hosts/HostsClientWrapper";
 import { Prisma } from "@prisma/client";
+import { convertToUsd } from "@/lib/currencies";
 
 export const dynamic = "force-dynamic";
 
@@ -82,13 +84,14 @@ export default async function HostsPage({
         })
     ]);
 
-    const revenueMap: Record<string, { amount: number; currency: string }[]> = {};
+    const revenueMap: Record<string, number> = {};
     for (const group of revenueGroups) {
         const hostId = (group as any).hostId as string;
         const currency = ((group as any).currency as string) || 'USD';
         const amount = (group as any)._sum?.paidAmount ?? 0;
-        if (!revenueMap[hostId]) revenueMap[hostId] = [];
-        revenueMap[hostId].push({ amount, currency });
+
+        if (!revenueMap[hostId]) revenueMap[hostId] = 0;
+        revenueMap[hostId] += convertToUsd(amount, currency);
     }
 
     const hostsData = hosts.map(h => {
@@ -104,22 +107,23 @@ export default async function HostsPage({
             subscription: h.subscription ? { name: h.subscription.name } : null,
             stripeCustomerId: latestPlan?.stripeCustomerId || null,
             stripeSubscriptionId: latestPlan?.stripeSubscriptionId || null,
-            revenue: revenueMap[h.id] || []
+            revenue: revenueMap[h.id] || 0
         };
     });
 
     const totalPages = Math.ceil(totalItems / limit);
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
-                    {t('hostsTitle')}
-                </h1>
-                <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                    {t('hostsSubtitle')}
-                </p>
-            </div>
+        <div className="space-y-10">
+
+
+            <DashboardTabHeading
+                title={t('hostsTitle')}
+                subtitle={t('hostsSubtitle')}
+                sticky={false}
+            />
+
+
 
             <HostsClientWrapper
                 initialHosts={hostsData}

@@ -58,14 +58,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       return NextResponse.json({ error: "VALIDATION_FAILED", details: validationErrors }, { status: 400 });
     }
 
-    // Verify ownership
+    // Verify ownership and prevent modifying samples
     const existingQuiz = await prisma.quiz.findUnique({
       where: { id },
       include: { host: true }
     });
 
-    if (!existingQuiz || (existingQuiz.host as any).userId !== (session.user as any).id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    if (!existingQuiz || existingQuiz.isSample || (existingQuiz.host as any)?.userId !== (session.user as any).id) {
+      return NextResponse.json({ error: "Unauthorized or Protected Sample" }, { status: 403 });
     }
 
     // Process questions and their potential images
@@ -130,14 +130,14 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
     const session = await getServerSession(authOptions);
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Verify ownership
+    // Verify ownership and prevent deleting samples
     const quiz = await prisma.quiz.findUnique({
       where: { id },
       include: { host: true }
     });
 
-    if (!quiz || (quiz.host as any).userId !== (session.user as any).id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    if (!quiz || quiz.isSample || (quiz.host as any)?.userId !== (session.user as any).id) {
+      return NextResponse.json({ error: "Unauthorized or Protected Sample" }, { status: 403 });
     }
 
     await prisma.quiz.delete({ where: { id } });

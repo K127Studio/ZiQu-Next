@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { convertToUsd } from "@/lib/currencies";
 
 export async function GET() {
     const session = await getServerSession(authOptions);
@@ -18,12 +19,10 @@ export async function GET() {
             where: { status: "ACTIVE" }
         });
 
-        const revenueResult = await prisma.subscriptionPlan.aggregate({
-            _sum: {
-                paidAmount: true
-            }
+        const revenuePlans = await prisma.subscriptionPlan.findMany({
+            select: { paidAmount: true, currency: true }
         });
-        const totalRevenue = revenueResult._sum.paidAmount || 0;
+        const totalRevenue = revenuePlans.reduce((sum, plan) => sum + convertToUsd(plan.paidAmount, plan.currency || 'USD'), 0);
 
         // 2. Subscription Distribution (Active only)
         const subDistributionRaw = await prisma.subscriptionPlan.groupBy({
@@ -55,7 +54,8 @@ export async function GET() {
             },
             select: {
                 paidAmount: true,
-                createdAt: true
+                createdAt: true,
+                currency: true
             }
         });
 
@@ -74,7 +74,7 @@ export async function GET() {
             const d = new Date(item.createdAt);
             const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
             if (revenueByMonth[key] !== undefined) {
-                revenueByMonth[key] += item.paidAmount;
+                revenueByMonth[key] += convertToUsd(item.paidAmount, item.currency || 'USD');
             }
         });
 

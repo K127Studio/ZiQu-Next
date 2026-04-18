@@ -15,8 +15,9 @@ import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/lib/navigation';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { SessionLimitModal } from '@/components/SessionLimitModal';
-import { Card, CardHeader, CardBody, CardFooter } from '@/components/common/card';
+import { Card, CardBody, CardFooter } from '@/components/common/card';
 import { Button } from '@/components/common/button';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 
 export default function MyQuizzesPage() {
     const { data: session } = useSession();
@@ -32,7 +33,8 @@ export default function MyQuizzesPage() {
     const [sessionLimitModalOpen, setSessionLimitModalOpen] = useState(false);
     const router = useRouter();
     const t = useTranslations('Quizzes');
-    const commonT = useTranslations('Common');
+    const tCommon = useTranslations('Common');
+    const tRoot = useTranslations();
 
     const hostName = (session?.user as any)?.name?.toLowerCase().replace(/ /g, '-') || '';
 
@@ -69,11 +71,11 @@ export default function MyQuizzesPage() {
                 setQuizzes(quizzes.filter(q => q.id !== deleteModal.quizId));
                 setDeleteModal({ isOpen: false, quizId: null, quizTitle: '' });
             } else {
-                alert(commonT('errorDeletion'));
+                alert(tCommon('errorDeletion'));
             }
         } catch (err) {
             console.error(err);
-            alert(commonT('errorConnection'));
+            alert(tCommon('errorConnection'));
         } finally {
             setIsDeleting(false);
         }
@@ -101,11 +103,11 @@ export default function MyQuizzesPage() {
 
     return (
         <div className="space-y-10">
-            <div className="flex justify-between items-end">
-                <div>
-                    <h1 className="text-4xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight transition-colors">{t('title')}</h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">{t('subtitle')}</p>
-                </div>
+            <DashboardTabHeading
+                title={t('title')}
+                subtitle={t('subtitle')}
+                sticky={false} // Se in questa vista non lo vuoi fisso in alto
+            >
                 <Button
                     href="/dashboard/create"
                     variant="primary"
@@ -114,12 +116,25 @@ export default function MyQuizzesPage() {
                 >
                     {t('newQuiz')}
                 </Button>
-            </div>
+            </DashboardTabHeading>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {quizzes.map((quiz) => {
-                    const quizSlug = quiz.title.toLowerCase().replace(/ /g, '-');
-                    const launchUrl = `/${hostName}/${quizSlug}?fresh=true`;
+                    const isSample = quiz.isSample;
+                    let quizSlug = quiz.title.toLowerCase().replace(/ /g, '-');
+
+                    // Se è un sample, usiamo slug inglesi fissi per l'URL invece della chiave di traduzione
+                    if (isSample) {
+                        if (quiz.title === 'Samples.quiz1.title') quizSlug = 'incredible-india';
+                        else if (quiz.title === 'Samples.quiz2.title') quizSlug = 'animal-wonders';
+                        else if (quiz.title === 'Samples.quiz3.title') quizSlug = 'global-cuisine';
+                    }
+
+                    const hostForUrl = quiz.isSample ? 'ziqu-quiz-sample' : hostName;
+                    const launchUrl = `/${hostForUrl}/${quizSlug}?fresh=true`;
+
+                    // Se è un sample, il titolo è una chiave di traduzione completa (es. Samples.quiz1.title)
+                    const displayedTitle = isSample ? tRoot(quiz.title) : quiz.title;
 
                     return (
                         <Card
@@ -131,18 +146,27 @@ export default function MyQuizzesPage() {
                             <div className="h-32 relative overflow-hidden flex items-center justify-center text-custom-dark/20 dark:text-custom-cream/20 bg-linear-to-br from-custom-cyan/80 via-custom-purple/80 to-custom-pink/80 after:content-[''] after:absolute after:inset-0 after:bg-custom-yellow/20 after:mix-blend-lighten dark:bg-linear-to-br dark:from-custom-cyan/60 dark:via-custom-purple/60 dark:to-custom-pink/60 dark:after:bg-custom-yellow/30 dark:after:mix-blend-soft-light">
                                 <Gamepad2 size={40} />
 
+                                <div className="absolute top-4 left-4">
+                                    {isSample && (
+                                        <div className="bg-custom-yellow text-custom-dark text-[10px] font-black px-2 py-1 rounded-md shadow-lg uppercase tracking-widest">
+                                            Sample
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="absolute top-4 right-4 flex gap-2">
-                                    <Button
-                                        variant="ghost"
-                                        size="xs"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            setDeleteModal({ isOpen: true, quizId: quiz.id, quizTitle: quiz.title });
-                                        }}
-                                        icon={<Trash2 size={16} />}
-                                        className="bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-custom-dark"
-                                    />
+                                    {!isSample && (
+                                        <Button
+                                            variant="ghost"
+                                            size="xs"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                setDeleteModal({ isOpen: true, quizId: quiz.id, quizTitle: quiz.title });
+                                            }}
+                                            icon={<Trash2 size={16} />}
+                                            className="bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-custom-dark"
+                                        />
+                                    )}
                                 </div>
                             </div>
 
@@ -150,15 +174,17 @@ export default function MyQuizzesPage() {
                             <CardBody className="flex-1 flex flex-col gap-4 -me-2">
                                 <div className="flex items-center justify-between gap-4">
                                     <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase truncate transition-colors">
-                                        {quiz.title}
+                                        {displayedTitle}
                                     </h3>
-                                    <Button
-                                        href={`/dashboard/quizzes/${quiz.id}` as any}
-                                        variant="ghost"
-                                        size="xs"
-                                        icon={<Pencil size={16} />}
-                                        className="shrink-0 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow"
-                                    />
+                                    {!isSample && (
+                                        <Button
+                                            href={`/dashboard/quizzes/${quiz.id}` as any}
+                                            variant="ghost"
+                                            size="xs"
+                                            icon={<Pencil size={16} />}
+                                            className="shrink-0 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow"
+                                        />
+                                    )}
                                 </div>
 
                                 <div className="flex items-center gap-4 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest transition-colors">
@@ -212,7 +238,7 @@ export default function MyQuizzesPage() {
                 message={t('deleteConfirm', { title: deleteModal.quizTitle })}
                 confirmLabel={t('confirmDelete')}
                 cancelLabel={t('cancel')}
-                loadingLabel={commonT('loading')}
+                loadingLabel={tCommon('loading')}
                 isLoading={isDeleting}
             />
 

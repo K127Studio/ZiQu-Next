@@ -52,6 +52,7 @@ export default function JoinPage({ params }: JoinPageProps) {
     const t = useTranslations('Join');
     const tCommon = useTranslations('Common');
     const tHost = useTranslations('Host');
+    const tRoot = useTranslations();
 
     // Security
     const [securityError, setSecurityError] = useState(false);
@@ -85,6 +86,12 @@ export default function JoinPage({ params }: JoinPageProps) {
     // 1. Join Quiz
     const handleJoin = async () => {
         if (!name || !avatar) return;
+
+        // Check 1-player limit for samples
+        if (quizData?.isSample && quizStatus?.players?.length >= 1) {
+            alert("Sample quizzes are limited to 1 player.");
+            return;
+        }
 
         const id = crypto.randomUUID();
         const response = await fetch('/api/join', {
@@ -125,7 +132,9 @@ export default function JoinPage({ params }: JoinPageProps) {
                     setLoading(false);
                     return;
                 }
-
+                if (data.isSample && data.questions) {
+                    data.questions = deterministicShuffle(data.questions, data.id);
+                }
                 setQuizData(data);
                 setLoading(false);
             })
@@ -441,6 +450,11 @@ export default function JoinPage({ params }: JoinPageProps) {
                         <div className="space-y-4">
                             <h1 className="text-xs font-black uppercase tracking-[0.5em] text-custom-cream/60">{t('youAreIn')}</h1>
                             <p className="text-5xl font-black text-white uppercase italic drop-shadow-xl">{name}</p>
+                            {quizData?.isSample && (
+                                <p className="text-[10px] font-black text-custom-yellow uppercase tracking-widest text-center">
+                                    {tRoot(quizData.title)}
+                                </p>
+                            )}
                         </div>
 
                         <div className="bg-white/10 backdrop-blur-md px-8 py-4 rounded-3xl border border-white/20 flex items-center gap-3 animate-pulse">
@@ -531,7 +545,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                                             "text-2xl md:text-3xl font-black uppercase text-center leading-tight",
                                             quizStatus.question.type === 'PRESSURE' ? "text-red-600 animate-pressure" : "text-white"
                                         )}>
-                                            {quizStatus.question.text}
+                                            {quizData?.isSample ? tRoot(quizStatus.question.text) : quizStatus.question.text}
                                         </h2>
 
                                         {quizStatus.question.image && (
@@ -561,7 +575,7 @@ export default function JoinPage({ params }: JoinPageProps) {
                                                     >
                                                         <div className="flex items-center gap-3">
                                                             <span className="opacity-50 text-xs shrink-0">0{idx + 1}</span>
-                                                            <span className="wrap-break-word">{ans.text}</span>
+                                                            <span className="wrap-break-word">{quizData?.isSample ? tRoot(ans.text) : ans.text}</span>
                                                         </div>
                                                     </button>
                                                 ))}
@@ -619,7 +633,11 @@ export default function JoinPage({ params }: JoinPageProps) {
                         {quizStatus?.state !== 'FINAL_RESULTS' && (
                             <div className="space-y-2">
                                 <p className="text-white/60 font-bold uppercase text-[10px] tracking-[0.3em]">{t('correctAnswerWas')}</p>
-                                <p className="text-white font-black uppercase text-xl">{quizStatus?.question?.answers?.find((a: any) => a.points > 0)?.text}</p>
+                                <p className="text-white font-black uppercase text-xl">
+                                    {quizData?.isSample 
+                                        ? tRoot(quizStatus?.question?.answers?.find((a: any) => a.points > 0)?.text || '') 
+                                        : quizStatus?.question?.answers?.find((a: any) => a.points > 0)?.text}
+                                </p>
                             </div>
                         )}
                     </div>

@@ -324,7 +324,7 @@ export default function CalculatorPage() {
                                 <span className="text-custom-purple">{t('cta.headlineHighlight')}</span>
                             </h2>
                             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                                <ActionButton href="/login" variant="secondary" size="lg" icon={Zap} iconAnimation="bounce" className="w-full sm:w-auto">
+                                <ActionButton href="/sign-in" variant="secondary" size="lg" icon={Zap} iconAnimation="bounce" className="w-full sm:w-auto">
                                     {t('cta.startFree')}
                                 </ActionButton>
                                 <ActionButton href="/plans" variant="pink" size="lg" icon={ArrowUp} iconRotate iconAnimation="bounce" className="w-full sm:w-auto">

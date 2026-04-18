@@ -7,6 +7,7 @@ import { ImpersonateButton } from '@/components/superadmin/hosts/ImpersonateButt
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
+import { formatPrice, cleanAmount } from '@/lib/currencies';
 
 // Modals & Forms
 import { HostSubscriptionPlanEditModal } from '@/components/superadmin/hosts/HostSubscriptionPlanEditModal';
@@ -18,12 +19,14 @@ import { ControlBar } from '@/components/common/control-bar';
 import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/accordion';
 import { Pagination } from '@/components/common/pagination';
 
-const formatRevenue = (entries: { amount: number; currency: string }[]) => {
-    if (!entries || entries.length === 0) return '—';
-    return entries.map(e => {
-        const symbol = e.currency === 'EUR' ? '€' : '$';
-        return `${symbol}${e.amount.toFixed(2)}`;
-    }).join(' + ');
+const formatRevenue = (amount: number) => {
+    if (!amount || amount === 0) return '—';
+
+    // Arrotonda a 2 decimali per evitare residui matematici come 15.7789...
+    const cleanPaidAmount = cleanAmount(amount, 'usd');
+
+    // Ora formatPrice userà Intl.NumberFormat correttamente
+    return formatPrice(cleanPaidAmount, 'usd');
 };
 
 interface Host {
@@ -34,7 +37,7 @@ interface Host {
     subscription: { name: string; } | null;
     stripeCustomerId: string | null;
     stripeSubscriptionId: string | null;
-    revenue: { amount: number; currency: string }[];
+    revenue: number;
 }
 
 interface Subscription {
@@ -159,16 +162,17 @@ export function HostsClientWrapper({
             <ControlBar
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
-                searchPlaceholder={t('searchPlaceholder')}
+                searchPlaceholder={tCommon('searchPlaceholder')}
                 isPending={isPending}
                 currentLimit={currentLimit}
                 onLimitChange={(limit) => updateUrl(1, limit, searchTerm)}
-                showLabel={t('show')}
+                showLabel={tCommon('show')}
             />
 
             <div className="bg-white dark:bg-custom-dark p-2 md:p-6 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors">
                 <div className="space-y-2">
                     {initialHosts.map((host) => (
+
                         <Accordion
                             key={host.id}
                             isOpen={expandedHost === host.id}
@@ -283,6 +287,7 @@ export function HostsClientWrapper({
                                 ) : null}
                             </AccordionBody>
                         </Accordion>
+
                     ))}
 
                     {initialHosts.length === 0 && (

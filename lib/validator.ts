@@ -15,7 +15,7 @@ export interface ValidationRule {
     allowedMimeTypes?: string[];
     allowedExtensions?: string[];
     label: string; // The translated field name
-    custom?: (value: any) => string | null; // Custom logic that returns an error message or null
+    custom?: (value: any, allData?: Record<string, any>) => string | null;
 }
 
 export type ValidationSchema = Record<string, ValidationRule>;
@@ -48,7 +48,6 @@ export function validateForm(
     tCommon: any
 ): ValidationResult {
     const errors: string[] = [];
-
     for (const [field, rule] of Object.entries(schema)) {
         const value = data[field];
         const label = rule.label;
@@ -120,7 +119,7 @@ export function validateForm(
 
         // 7. Custom Validator
         if (rule.custom) {
-            const error = rule.custom(value);
+            const error = rule.custom(value, data);
             if (error) {
                 errors.push(error);
             }
@@ -172,7 +171,27 @@ export function buildRegisterSchema(t: (key: string) => string): ValidationSchem
         name: {
             required: true,
             minLength: 2,
-            label: t('hostName'),
+            label: t('name'),
+        },
+        country: {
+            required: true,
+            label: t('country'),
+        },
+        street: {
+            required: true,
+            minLength: 5,
+            label: t('street'),
+        },
+        city: {
+            required: true,
+            minLength: 2,
+            label: t('city'),
+        },
+        zipCode: {
+            required: true,
+            minLength: 5,
+            maxLength: 10,
+            label: t('zipCode'),
         },
         password: {
             required: true,
@@ -185,6 +204,16 @@ export function buildRegisterSchema(t: (key: string) => string): ValidationSchem
                 return null;
             }
         },
+        confirmPassword: {
+            required: true,
+            label: t('confirmPassword'),
+            custom: (value: any, allData: any) => {
+                if (value !== allData.password) {
+                    return t('passwordsDoNotMatch');
+                }
+                return null;
+            }
+        }
     };
 }
 

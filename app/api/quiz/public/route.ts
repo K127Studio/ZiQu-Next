@@ -13,23 +13,35 @@ export async function GET(req: Request) {
     }
 
     // Cerchiamo il quiz basato sul titolo (slugificato), sull'host e opzionalmente sull'id
-    // Nota: In produzione questo dovrebbe essere un match più robusto (es. slug field)
-    // Per ora cerchiamo un quiz che appartenga a un host il cui nome utente sia storeName
+    const isSampleRequest = hostName === 'ziqu-quiz-sample';
+    
+    // Mappatura inversa per i sample quiz: lo slug inglese -> la chiave nel DB
+    let effectiveQuizName = quizName.replace(/-/g, ' ');
+    if (isSampleRequest) {
+      if (quizName === 'incredible-india') effectiveQuizName = 'Samples.quiz1.title';
+      else if (quizName === 'animal-wonders') effectiveQuizName = 'Samples.quiz2.title';
+      else if (quizName === 'global-cuisine') effectiveQuizName = 'Samples.quiz3.title';
+    }
+
     const quiz = await prisma.quiz.findFirst({
       where: {
         ...(id ? { id } : {}),
         title: {
-          contains: quizName.replace(/-/g, ' '),
+          contains: effectiveQuizName,
           mode: 'insensitive'
         },
-        host: {
-          user: {
-            name: {
-              contains: hostName.replace(/-/g, ' '),
-              mode: 'insensitive'
+        ...(isSampleRequest ? {
+          isSample: true
+        } : {
+          host: {
+            user: {
+              name: {
+                contains: hostName.replace(/-/g, ' '),
+                mode: 'insensitive'
+              }
             }
           }
-        }
+        })
       },
       include: {
         host: {
@@ -76,6 +88,13 @@ export async function GET(req: Request) {
 
     const sanitizedQuiz = {
       ...quiz,
+      isSample: !!(quiz as any).isSample,
+      host: quiz.host || {
+        id: "sample-system",
+        userId: "sample-system",
+        user: { name: "ZiQu Samples" },
+        subscriptionPlans: []
+      },
       theme: quiz.theme ? {
         id: quiz.theme.id,
         name: quiz.theme.name,

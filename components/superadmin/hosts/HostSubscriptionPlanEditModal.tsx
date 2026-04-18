@@ -4,6 +4,7 @@ import { Save, Loader2, AlertCircle, Trash2, Copy, Check } from 'lucide-react';
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
 import { Button } from '@/components/common/button';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
+import { convertToUsd, formatPrice } from '@/lib/currencies';
 
 function CopyButton({ value }: { value: string }) {
     const [copied, setCopied] = useState(false);
@@ -353,6 +354,11 @@ export function HostSubscriptionPlanEditModal({ isOpen, onClose, hostId, hostNam
                                         readOnly
                                         className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark/40 dark:text-custom-cream/40 outline-none transition-all text-sm cursor-not-allowed"
                                     />
+                                    {currency && currency.toUpperCase() !== 'USD' && paidAmount > 0 && (
+                                        <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                                            ≈ {formatPrice(convertToUsd(paidAmount, currency), 'usd')}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('currency')}</label>

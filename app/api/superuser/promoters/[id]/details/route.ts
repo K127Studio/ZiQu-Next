@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { convertToUsd, cleanAmount } from "@/lib/currencies";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
@@ -50,7 +51,9 @@ export async function GET(
         let totalOwed = 0;
 
         plans.forEach((plan: any) => {
-            totalOwed += (plan.paidAmount * commissionRate) / 100;
+            const usdAmount = convertToUsd(plan.paidAmount, plan.currency || 'USD');
+            const singleCommission = (usdAmount * commissionRate) / 100;
+            totalOwed += cleanAmount(singleCommission, 'usd');
         });
 
         return NextResponse.json({

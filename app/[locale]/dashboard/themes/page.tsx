@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
 import { Plus, Edit2 } from "lucide-react";
 import { Link } from '@/lib/navigation';
+import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import DeleteThemeButton from "@/components/superadmin/themes/DeleteThemeButton";
 import { Card, CardBody, CardFooter } from "@/components/common/card";
 import { Button } from "@/components/common/button";
@@ -45,22 +46,21 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
 
     return (
         <div className="space-y-8">
-            <div className="flex justify-between items-end">
-                <div>
-                    <h1 className="text-3xl font-black text-custom-dark dark:text-custom-cream uppercase transition-colors">
-                        {t('themesTitle')}
-                    </h1>
-                    <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic transition-colors">
-                        {t('themesSubtitle')}
-                    </p>
-                </div>
-                <Link
-                    href={`/${locale}/dashboard/themes/create`}
-                    className="bg-custom-purple text-white px-6 py-3 rounded-lg font-black uppercase text-xs tracking-widest hover:bg-custom-cyan transition-all shadow-lg active:scale-95 flex items-center gap-2"
+            <DashboardTabHeading
+                title={t('themesTitle')}
+                subtitle={t('themesSubtitle')}
+                sticky={false}
+            >
+                <Button
+                    href={`/dashboard/themes/create`}
+                    icon={<Plus size={16} />}
+                    variant="primary"
+                    size="md"
                 >
-                    <Plus size={16} /> {t('createTheme')}
-                </Link>
-            </div>
+                    {t('createTheme')}
+                </Button>
+            </DashboardTabHeading>
+    
 
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

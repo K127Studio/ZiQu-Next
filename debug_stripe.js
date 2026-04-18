@@ -3,7 +3,7 @@ const Stripe = require('stripe');
 require('dotenv').config({ path: '.env.local' });
 
 const prisma = new PrismaClient();
-const stripeKey = process.env.NEXT_PUBLIK_STRIPE_SK || process.env.STRIPE_SECRET_KEY;
+const stripeKey = process.env.STRIPE_SK || process.env.STRIPE_SECRET_KEY;
 const stripe = new Stripe(stripeKey);
 
 async function main() {

@@ -4,11 +4,9 @@ import { ArrowRight, Zap, Rocket, Star } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/layout/Hero";
 import Footer from "@/components/layout/Foooter";
-import ActionButton from '@/components/guest/action-button';
 
 export default function Home() {
   const t = useTranslations("Home");
-  const tL = useTranslations("Landing");
 
   return (
     <main className="min-h-screen bg-custom-cream dark:bg-custom-dark transition-colors duration-500 overflow-hidden relative selection:bg-custom-purple selection:text-white font-sans">
@@ -52,10 +50,10 @@ export default function Home() {
               <feature.icon size={28} strokeWidth={2.5} />
             </div>
             <h3 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase mb-3">
-              {tL(`features.${feature.key}.title`)}
+              {t(`features.${feature.key}.title`)}
             </h3>
             <p className="text-custom-dark/60 dark:text-custom-cream/60 font-medium italic leading-relaxed">
-              {tL(`features.${feature.key}.desc`)}
+              {t(`features.${feature.key}.desc`)}
             </p>
           </div>
         ))}

@@ -14,6 +14,7 @@ import {
     Copy
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { notFound } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { SessionLimitModal } from '@/components/SessionLimitModal';
 
@@ -46,15 +47,17 @@ function deterministicShuffle<T>(array: T[], seed: string): T[] {
 
 export default function HostPage({ params }: HostPageProps) {
     const { locale, hostName, quizName } = use(params);
-    const t = useTranslations('Host');
+    const t = useTranslations('HostPublic');
     const tCommon = useTranslations('Common');
     const tQuizForm = useTranslations('QuizForm');
+    const tRoot = useTranslations();
 
     // Quiz Data & State
     const [quizData, setQuizData] = useState<any>(null);
     const [gameState, setGameState] = useState<QuizState>('LOBBY');
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [notFoundError, setNotFoundError] = useState(false);
     const [recordStatus, setRecordStatus] = useState<{ isNewRecord: boolean; recordWinnerId: string | null }>({
         isNewRecord: false,
         recordWinnerId: null,
@@ -113,24 +116,65 @@ export default function HostPage({ params }: HostPageProps) {
         : '';
 
     useEffect(() => {
-        // 1. Fetch static quiz data
+        let imgRef: HTMLImageElement | null = null;
+        let audioRef: HTMLAudioElement | null = null;
+
+        // 1. Fetch dei dati statici (ora veloce!)
         fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}`)
             .then(res => res.json())
             .then(data => {
                 if (!data.error) {
+                    if (data.isSample && data.questions) {
+                        data.questions = deterministicShuffle(data.questions, data.id);
+                    }
                     setQuizData(data);
+
                     if (data.theme) {
-                        setMediaLoading({
-                            bg: true,
-                            audio: !!data.theme.hasSoundtrack
-                        });
+                        const themeId = data.theme.id;
+                        const hasAudio = data.theme.hasSoundtrack && data.theme.name !== 'Default';
+
+                        // Attiviamo lo stato di caricamento
+                        setMediaLoading({ bg: true, audio: hasAudio });
                         setShowMediaProgress(true);
                         setVisualProgress(0);
+
+                        // CARICAMENTO IMMAGINE DI SFONDO (REALE O FALLBACK)
+                        imgRef = new Image();
+                        const hasBgMedia = data.theme.bgMediaType && data.theme.bgMediaType !== 'NONE';
+                        imgRef.src = hasBgMedia 
+                            ? `/api/theme/media?themeId=${themeId}&type=bgImage` 
+                            : '/images/default-theme-bg.png';
+
+                        imgRef.onload = () => {
+                            setMediaLoading(prev => ({ ...prev, bg: false }));
+                        };
+                        imgRef.onerror = () => {
+                            setMediaLoading(prev => ({ ...prev, bg: false }));
+                        };
+
+                        // CARICAMENTO AUDIO (REALE)
+                        if (hasAudio) {
+                            audioRef = new Audio();
+                            audioRef.src = `/api/theme/media?themeId=${themeId}&type=soundtrack`;
+
+                            audioRef.oncanplaythrough = () => {
+                                setMediaLoading(prev => ({ ...prev, audio: false }));
+                            };
+                            audioRef.onerror = () => {
+                                setMediaLoading(prev => ({ ...prev, audio: false }));
+                            };
+                            audioRef.load();
+                        }
                     }
+                } else {
+                    setNotFoundError(true);
                 }
                 setLoading(false);
             })
-            .catch(() => setLoading(false));
+            .catch(() => {
+                setNotFoundError(true);
+                setLoading(false);
+            });
 
         // 2. Rehydrate from localStorage
         const urlParams = new URLSearchParams(window.location.search);
@@ -209,6 +253,16 @@ export default function HostPage({ params }: HostPageProps) {
         return () => {
             pusher.unsubscribe(channelName);
             pusher.disconnect();
+            if (imgRef) {
+                imgRef.onload = null;
+                imgRef.onerror = null;
+            }
+            if (audioRef) {
+                audioRef.oncanplaythrough = null;
+                audioRef.onerror = null;
+                audioRef.pause();
+                audioRef.src = "";
+            }
         };
     }, [hostName, quizName, channelName]);
 
@@ -230,9 +284,11 @@ export default function HostPage({ params }: HostPageProps) {
 
     // Handlers
     const startQuiz = async () => {
-        // 0. Check session limit
+        // 0. Check session limit (Bypass for sample quizzes)
         const activePlan = quizData?.host?.subscriptionPlans?.[0];
-        if (!activePlan || activePlan.sessionsLeft <= 0) {
+        const isSampleQuiz = quizData?.isSample;
+        
+        if (!isSampleQuiz && (!activePlan || activePlan.sessionsLeft <= 0)) {
             setIsSessionLimitModalOpen(true);
             return;
         }
@@ -257,15 +313,17 @@ export default function HostPage({ params }: HostPageProps) {
             gameSessionId: newSessionId
         });
 
-        // Track the last time this host started a session
-        fetch('/api/host/active-session', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                hostName,
-                hostId: quizData.host.id
-            })
-        }).catch(err => console.error("Failed to track session", err));
+        // Track the last time this host started a session (Only for non-samples)
+        if (!isSampleQuiz) {
+            fetch('/api/host/active-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hostName,
+                    hostId: quizData.host.id
+                })
+            }).catch(err => console.error("Failed to track session", err));
+        }
     };
 
     // Global Timer Effect (Declarative & Robust)
@@ -372,40 +430,40 @@ export default function HostPage({ params }: HostPageProps) {
     };
 
     // Simulated Media Progress Effect
-    useEffect(() => {
-        if (!showMediaProgress) return;
-        
-        const interval = setInterval(() => {
-            setVisualProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    return 100;
-                }
+useEffect(() => {
+    if (!showMediaProgress) return;
 
-                const theme = quizData?.theme;
+    const interval = setInterval(() => {
+        setVisualProgress((prev) => {
+            const hasAudio = !!quizData?.theme?.hasSoundtrack;
 
-                // Phase 1: Background Loading
-                if (mediaLoading.bg) {
-                    if (prev < 45) return prev + 0.5;
-                    return prev;
-                }
-
-                // Background is loaded.
-                // If there's a soundtrack and it's still loading, crawl to 95 from 50
-                if (theme?.hasSoundtrack && mediaLoading.audio) {
-                    if (prev < 50) return Math.min(prev + 5, 50); // Fast jump to 50
-                    if (prev < 95) return prev + 0.4;
-                    return prev;
-                }
-
-                // Everything is actually loaded
-                if (prev < 100) return Math.min(prev + 10, 100); // Rapid jump to 100
+            // 1. TRAGUARDO FINALE: Se tutto è caricato, corriamo al 100%
+            const allLoaded = !mediaLoading.bg && (!hasAudio || !mediaLoading.audio);
+            if (allLoaded) {
+                if (prev < 100) return prev + 1; // Incremento fluido verso la fine
                 return 100;
-            });
-        }, 100);
+            }
 
-        return () => clearInterval(interval);
-    }, [showMediaProgress, mediaLoading, quizData?.theme]);
+            // 2. MURO DEL BACKGROUND: Se l'immagine non è ancora pronta, ci fermiamo al 60%
+            if (mediaLoading.bg) {
+                if (prev < 60) return prev + 1;
+                return prev; // Resta bloccato al 60% finché bg è true
+            }
+
+            // 3. MURO DELL'AUDIO: Se lo sfondo è pronto ma l'audio no, ci fermiamo al 90%
+            if (hasAudio && mediaLoading.audio) {
+                // Se abbiamo appena superato il muro del bg (60), facciamo un piccolo salto
+                if (prev < 65) return prev + 2; 
+                if (prev < 90) return prev + 0.5; // Avanza molto lentamente mentre aspetta l'audio
+                return prev;
+            }
+
+            return prev;
+        });
+    }, 50); // 50ms per un movimento molto fluido (20fps)
+
+    return () => clearInterval(interval);
+}, [showMediaProgress, mediaLoading, quizData]);
 
     // Persistence Effect: Hide bar after 2s of 100%
     useEffect(() => {
@@ -501,6 +559,9 @@ export default function HostPage({ params }: HostPageProps) {
         const filename = fontName.replace(/\s+/g, '_') + '.otf';
         return `@font-face { font-family: '${fontName}'; src: url('/fonts/${filename}') format('opentype'); }`;
     };
+    if (notFoundError) {
+        notFound();
+    }
 
     return (
         <div className={cn(
@@ -549,7 +610,7 @@ export default function HostPage({ params }: HostPageProps) {
                         />
                     ) : (
                         <img
-                            src={`/api/theme/media?themeId=${theme.id}&type=bgImage`}
+                            src={(theme.bgMediaType && theme.bgMediaType !== 'NONE') ? `/api/theme/media?themeId=${theme.id}&type=bgImage` : '/images/default-theme-bg.png'}
                             className="w-full h-full object-cover"
                             alt="Theme Background"
                             onLoad={() => setMediaLoading(prev => ({ ...prev, bg: false }))}
@@ -561,7 +622,7 @@ export default function HostPage({ params }: HostPageProps) {
             )}
 
             {/* Theme Soundtrack */}
-            {theme?.hasSoundtrack && (
+            {theme?.hasSoundtrack && theme.name !== 'Default' && (
                 <audio
                     ref={audioRef}
                     src={`/api/theme/media?themeId=${theme.id}&type=soundtrack`}
@@ -579,34 +640,42 @@ export default function HostPage({ params }: HostPageProps) {
                         <div className="w-full h-[28vh] overflow-hidden mb-[1vh] shrink-0">
                             <div className="flex flex-col p-[2vh] justify-between">
                                 <div className="flex justify-between items-start w-full">
-                                    <div className="flex items-end gap-[1.5vw] animate-in slide-in-from-left duration-700">
-                                        {quizData?.host?.id && (
-                                            <div className="w-[5vw] h-[5vw] min-w-[60px] min-h-[60px]">
-                                                <img
-                                                    src={`/api/host/image?type=logo&userId=${quizData.host.userId}`}
-                                                    alt="Logo"
-                                                    className="w-full h-full object-contain"
-                                                />
-                                            </div>
+                                    <div className="flex flex-col gap-2 animate-in slide-in-from-left duration-700">
+                                        {quizData?.isSample ? (
+                                            <span className="hidden md:block text-3xl font-black text-custom-pink font-view text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter">
+                                                ZiQu
+                                            </span>
+                                        ) : (
+                                            quizData?.host?.id && (
+                                                <div className="w-[5vw] h-[5vw] min-w-[60px] min-h-[60px]">
+                                                    <img
+                                                        src={`/api/host/image?type=logo&userId=${quizData.host.userId}`}
+                                                        alt="Logo"
+                                                        className="w-full h-full object-contain"
+                                                    />
+                                                </div>
+                                            )
                                         )}
-                                        <div className="flex flex-col">
-                                            <p className={cn("font-black font-sans uppercase tracking-[0.3em] text-xs  opacity-70 mb-1", theme ? "theme-text-primary" : "text-custom-cyan")}>
-                                                {t('hostedBy')}
-                                            </p>
-                                            <p className="text-white font-black font-sans uppercase tracking-tight text-lg leading-none drop-shadow-lg">
+                                        {!quizData?.isSample && (
+                                            <div className="flex flex-col">
+                                                <p className={cn("font-black font-sans uppercase tracking-[0.3em] text-xs  opacity-70 mb-1", theme ? "theme-text-primary" : "text-custom-cyan")}>
+                                                    {t('hostedBy')}
+                                                </p>
+                                                <p className="text-white font-black font-sans uppercase tracking-tight text-lg leading-none drop-shadow-lg">
                                                 {quizData?.host?.user?.name}
                                             </p>
                                         </div>
+                                        )}
                                     </div>
 
                                     <div className="flex flex-col items-end gap-[1vh] animate-in slide-in-from-right duration-700">
                                         <div className="bg-emerald-500/20 backdrop-blur-md px-[2vw] py-[1vh] rounded-full border border-emerald-500/30 flex items-center gap-[0.5vw] shadow-lg shadow-emerald-500/10">
                                             <div className="w-[0.6vw] h-[0.6vw] min-w-[8px] min-h-[8px] rounded-full bg-emerald-500 animate-pulse" />
-                                            <span className="text-emerald-400 font-bold text-[0.7rem] uppercase tracking-widest leading-none">
+                                            <span className="text-emerald-400 font-bold text-[0.7rem] font-sans uppercase tracking-widest leading-none">
                                                 {t('waitingPlayers')}
                                             </span>
                                         </div>
-                                        
+
                                         {showMediaProgress && (
                                             <div className="w-full min-w-[120px] space-y-1 self-end animate-in fade-in slide-in-from-top-2 duration-500 backdrop-blur-sm p-2 rounded-lg bg-black/10">
                                                 <div className="flex justify-between items-center text-[0.5rem] font-black uppercase tracking-widest text-white/70">
@@ -614,7 +683,7 @@ export default function HostPage({ params }: HostPageProps) {
                                                     <span>{Math.floor(visualProgress)}%</span>
                                                 </div>
                                                 <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                                                    <div 
+                                                    <div
                                                         className={cn(
                                                             "h-full transition-all duration-300",
                                                             visualProgress >= 100 ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" : "bg-custom-cyan"
@@ -629,7 +698,7 @@ export default function HostPage({ params }: HostPageProps) {
 
                                 <div className="flex flex-col items-center justify-center animate-in zoom-in duration-1000 text-center">
                                     <h1 className="text-[5.5rem] font-black text-white uppercase tracking-tighter leading-[0.8] mb-[1.5vh]">
-                                        {quizData?.title}
+                                        {quizData?.isSample ? tRoot(quizData.title) : quizData?.title}
                                     </h1>
                                     <div className={cn(
                                         "w-[8vw] h-[0.8vh] rounded-full",
@@ -649,7 +718,7 @@ export default function HostPage({ params }: HostPageProps) {
                                 </div>
 
                                 <div className="flex-1 flex flex-col items-center justify-center w-full min-h-0">
-                                    <div 
+                                    <div
                                         onClick={() => {
                                             navigator.clipboard.writeText(joinLink);
                                             setHasCopiedUrl(true);
@@ -682,10 +751,10 @@ export default function HostPage({ params }: HostPageProps) {
                                         </div>
                                     </div>
                                     <p className={cn("mt-[1.5vh] font-black uppercase text-[1rem] tracking-[0.2em] text-center w-full drop-shadow-sm leading-tight", theme ? "theme-text-secondary" : "text-custom-yellow")}>
-                                        {t('scanToEnter')} 
+                                        {t('scanToEnter')}
                                     </p>
                                 </div>
-                                
+
                                 <div className="w-full mt-[1.5vh] pt-[1.5vh] border-t border-white/10 hidden">
                                     <div className="bg-black/40 rounded-2xl p-[1.5vh] flex flex-col items-center gap-[0.2vh] border border-white/5 shadow-inner">
                                         <span className={cn("text-[0.6rem] font-black uppercase tracking-[0.3em] opacity-50", theme ? "theme-text-primary" : "text-custom-cyan")}>JOIN URL</span>
@@ -715,8 +784,8 @@ export default function HostPage({ params }: HostPageProps) {
 
                                 {players.length > 0 && (
                                     <div className="mt-[3vh] shrink-0">
-                                        <button 
-                                            onClick={startQuiz} 
+                                        <button
+                                            onClick={startQuiz}
                                             className={cn(
                                                 "w-full py-[2.5vh] rounded-2xl font-sans font-black text-[1.4rem] uppercase tracking-[0.3em] shadow-[0_20px_50px_rgba(16,185,129,0.2)] hover:scale-[1.02] hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 text-white",
                                                 theme ? "theme-bg-primary hover:opacity-90" : "bg-emerald-500 hover:bg-emerald-400"
@@ -793,6 +862,11 @@ export default function HostPage({ params }: HostPageProps) {
                                 </div>
                             )}
 
+                            {quizData.isSample && (
+                                <div className="absolute top-[12vh] left-1/2 -translate-x-1/2 bg-custom-yellow text-custom-dark text-[14px] font-black px-4 py-1 rounded-full shadow-lg uppercase tracking-widest z-50">
+                                    Sample Quiz: {tRoot(quizData.title)}
+                                </div>
+                            )}
                         </header>
 
                         {/* Main Interaction Area */}
@@ -803,7 +877,7 @@ export default function HostPage({ params }: HostPageProps) {
                                 currentQuestion.image && isReveal ? "mb-[6vh]" : "",
                                 isPressure ? "text-red-600 animate-pressure" : (theme ? "theme-text-primary" : "text-white")
                             )}>
-                                {currentQuestion.text}
+                                {quizData.isSample ? tRoot(currentQuestion.text) : currentQuestion.text}
                             </h2>
 
                             {currentQuestion.image && !isReveal && (
@@ -824,11 +898,11 @@ export default function HostPage({ params }: HostPageProps) {
                                     {shuffledAnswers
                                         .filter((ans: any) => ans.text && ans.text.trim() !== "")
                                         .map((ans: any, idx: number) => {
-                                                const getRevealColor = (type: string, pts: number) => {
-                                                    if (type === 'SINGLE') {
-                                                        return pts > 0
-                                                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.3)]"
-                                                            : "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_40px_rgba(239,68,68,0.3)]";
+                                            const getRevealColor = (type: string, pts: number) => {
+                                                if (type === 'SINGLE') {
+                                                    return pts > 0
+                                                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.3)]"
+                                                        : "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_40px_rgba(239,68,68,0.3)]";
                                                 }
                                                 if (type === 'PENALTY') {
                                                     if (pts > 0) return "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.3)]";
@@ -876,7 +950,7 @@ export default function HostPage({ params }: HostPageProps) {
                                                             {String.fromCharCode(65 + idx)}
                                                         </span>
                                                         <span className="text-[1.8rem] font-bold uppercase tracking-tight leading-tight">
-                                                            {ans.text}
+                                                            {quizData.isSample ? tRoot(ans.text) : ans.text}
                                                         </span>
                                                     </div>
                                                     {isReveal && ans.points > 0 && <CheckCircle2 className="shrink-0 text-emerald-500" size={40} />}
@@ -948,19 +1022,19 @@ export default function HostPage({ params }: HostPageProps) {
                             {players.sort((a, b) => (b.score || 0) - (a.score || 0)).map((p, i) => (
                                 <div key={p.id} className={cn(
                                     "mx-[1.5vw] pr-[3vw] pl-[2vw] py-[2.5vh] rounded-[2.5rem] flex items-center justify-between border-2 transition-all duration-1000 animate-in slide-in-from-right",
-                                    i === 0 ? (theme ? "theme-bg-primary/20 theme-border-primary scale-105 shadow-[0_0_40px_rgba(var(--theme-primary-rgb),0.2)]" : "bg-amber-500/10 border-amber-500/50 scale-105 shadow-[0_0_40px_rgba(245,158,11,0.2)]") : 
-                                    i === 1 ? "bg-white/10 border-white/20 shadow-xl" :
-                                    i === 2 ? "bg-white/5 border-white/10 shadow-lg" :
-                                    "bg-black/20 border-white/5 opacity-80"
+                                    i === 0 ? (theme ? "theme-bg-primary/20 theme-border-primary scale-105 shadow-[0_0_40px_rgba(var(--theme-primary-rgb),0.2)]" : "bg-amber-500/10 border-amber-500/50 scale-105 shadow-[0_0_40px_rgba(245,158,11,0.2)]") :
+                                        i === 1 ? "bg-white/10 border-white/20 shadow-xl" :
+                                            i === 2 ? "bg-white/5 border-white/10 shadow-lg" :
+                                                "bg-black/20 border-white/5 opacity-80"
                                 )}
                                     style={{ animationDelay: `${i * 150}ms` }}
                                 >
                                     <div className="flex items-center gap-[2vw]">
                                         <span className={cn("text-[3rem] font-black italic min-w-[3vw] leading-none",
-                                            i === 0 ? (theme ? "theme-text-primary" : "text-amber-500") : 
-                                            i === 1 ? "text-slate-300" : 
-                                            i === 2 ? "text-orange-400" : 
-                                            "text-white/20")}>
+                                            i === 0 ? (theme ? "theme-text-primary" : "text-amber-500") :
+                                                i === 1 ? "text-slate-300" :
+                                                    i === 2 ? "text-orange-400" :
+                                                        "text-white/20")}>
                                             #{i + 1}
                                         </span>
                                         <div className="flex items-center gap-[1.5vw]">
@@ -997,7 +1071,7 @@ export default function HostPage({ params }: HostPageProps) {
                                 </div>
                             ))}
                         </div>
-                        
+
                         <div className="mt-[4vh] shrink-0">
                             <button
                                 onClick={() => {
@@ -1017,10 +1091,10 @@ export default function HostPage({ params }: HostPageProps) {
                     </div >
                 )}
             </div>
-            
-            <SessionLimitModal 
-                isOpen={isSessionLimitModalOpen} 
-                onClose={() => setIsSessionLimitModalOpen(false)} 
+
+            <SessionLimitModal
+                isOpen={isSessionLimitModalOpen}
+                onClose={() => setIsSessionLimitModalOpen(false)}
                 currentCount={(quizData?.host?.subscriptionPlans?.[0]?.subscription?.maxSessionsPerMonth || 0) - (quizData?.host?.subscriptionPlans?.[0]?.sessionsLeft || 0)}
                 maxCount={quizData?.host?.subscriptionPlans?.[0]?.subscription?.maxSessionsPerMonth || 0}
             />
