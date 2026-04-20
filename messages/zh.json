@@ -29,7 +29,9 @@
     "invalidFormat": "无效格式",
     "tooShort": "太短（最少 {min} 个字符）",
     "tooLong": "太长（最多 {max} 个字符）",
-    "superAdminError": "用户已找到，但未获得此路由的授权。请通过专用门户登录。"
+    "superAdminError": "用户已找到，但未获得此路由的授权。请通过专用门户登录。",
+    "prev": "上一页",
+    "next": "下一页"
   },
   "Home": {
     "title": "创新问答平台",
@@ -405,6 +407,7 @@
     "errorMfa": "身份验证码错误或已过期。",
     "buttonContinue": "继续",
     "buttonAuthorize": "授权访问",
+    "verifying": "验证中",
     "backButton": "返回登录"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "活跃方案",
       "revenue": "总收入",
       "analytics": "系统分析",
+      "errorLoadingStats": "加载统计数据时出错",
       "charts": {
         "activePlans": "活跃方案分布",
         "revenue": "收入",
@@ -743,7 +747,9 @@
     "statusActive": "激活",
     "statusInactive": "停用",
     "uploadLogo": "上传 Logo",
-    "changeLogo": "更换 Logo"
+    "changeLogo": "更换 Logo",
+    "prev": "上一页",
+    "next": "下一页"
   },
   "ThemeForm": {
     "createTitle": "创建新主题",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "此代码仅供新客户使用。",
       "discountRow": "折扣 ({percent}%)",
       "remove": "移除"
-    }
+    },
+    "prev": "上一页",
+    "next": "下一页"
   },
   "DiscountRules": {
     "title": "折扣规则",
@@ -1031,7 +1039,9 @@
     "statusActive": "活跃",
     "statusInactive": "停用",
     "monthsPrefix": "最少月数",
-    "monthsSuffix": "个月"
+    "monthsSuffix": "个月",
+    "prev": "上一页",
+    "next": "下一页"
   },
   "PartnerDiscountForm": {
     "createTitle": "创建合作伙伴折扣",

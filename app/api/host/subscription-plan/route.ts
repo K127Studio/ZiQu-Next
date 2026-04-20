@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -7,7 +8,7 @@ import { stripe } from "@/lib/stripe";
 export async function GET(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ error: "No hostId provided" }, { status: 400 });
         }
 
-        const plan = await (prisma as any).subscriptionPlan.findFirst({
+        const plan = await prisma.subscriptionPlan.findFirst({
             where: {
                 hostId,
                 status: "ACTIVE"
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -84,13 +85,13 @@ export async function POST(req: NextRequest) {
 
         if (planId) {
             // Update existing plan - strictly exclude immutable fields
-            await (prisma as any).subscriptionPlan.update({
+            await prisma.subscriptionPlan.update({
                 where: { id: planId },
                 data: planData
             });
         } else {
             // Create new plan - allow setting all fields for initial record
-            await (prisma as any).subscriptionPlan.create({
+            await prisma.subscriptionPlan.create({
                 data: {
                     hostId,
                     ...planData,
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Also update the legacy subscriptionId on the QuizHost
-        await (prisma.quizHost as any).update({
+        await prisma.quizHost.update({
             where: { id: hostId },
             data: { subscriptionId }
         });
@@ -121,7 +122,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -132,7 +133,7 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ error: "No hostId provided" }, { status: 400 });
         }
 
-        const plan = await (prisma as any).subscriptionPlan.findFirst({
+        const plan = await prisma.subscriptionPlan.findFirst({
             where: {
                 hostId,
                 status: "ACTIVE"
@@ -156,12 +157,12 @@ export async function DELETE(req: NextRequest) {
         }
 
         // Delete the subscription plan record
-        await (prisma as any).subscriptionPlan.delete({
+        await prisma.subscriptionPlan.delete({
             where: { id: plan.id }
         });
 
         // Reset the host's legacy subscription status
-        await (prisma as any).quizHost.update({
+        await prisma.quizHost.update({
             where: { id: hostId },
             data: { subscriptionId: null }
         });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { 
     ShieldCheck, 
@@ -26,25 +26,27 @@ export function OtpVerificationModal({
     onVerified,
     isExecuting 
 }: OtpVerificationModalProps) {
-    const t = useTranslations('SuperAdminLogin');
+    const t = useTranslations('SuperAdminSignIn');
     const tClean = useTranslations('CleanUp');
     const [otpCode, setOtpCode] = useState('');
     const [error, setError] = useState('');
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const executeFinal = async () => {
+        if (isExecuting) return;
         setError('');
-        if (otpCode.length !== 6) {
-            setError(tClean('otpError'));
-            return;
-        }
         try {
             await onVerified(otpCode);
         } catch (err: any) {
             setError(err.message || 'Verification failed');
+            setOtpCode(''); // reset on failure to allow immediate retry
         }
     };
 
+    useEffect(() => {
+        if (otpCode.length === 6) {
+            executeFinal();
+        }
+    }, [otpCode, isExecuting]);
     return (
         <BaseModal 
             isOpen={isOpen} 
@@ -76,19 +78,34 @@ export function OtpVerificationModal({
                         </p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-                        <div className="relative group animate-in zoom-in-95">
-                            <SquareAsterisk className="absolute left-4 top-1/2 -translate-y-1/2 text-custom-pink" size={20} />
-                            <input
-                                type="text"
-                                maxLength={6}
-                                autoFocus
-                                placeholder={t('mfaPlaceholder')}
-                                className="w-full bg-white/5 border border-custom-pink/20 rounded-xl py-4 pl-12 text-3xl tracking-[0.6em] font-mono font-black text-custom-pink focus:outline-none focus:ring-4 focus:ring-custom-pink/40 transition-all text-center"
-                                value={otpCode}
-                                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                                disabled={isExecuting}
-                            />
+                    <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-6">
+                        <div className="relative overflow-hidden rounded-xl animate-in zoom-in-95 duration-500">
+                            {/* Overlay Scuro di Caricamento - Appare sopra l'input quando loading è true */}
+                            {isExecuting && (
+                                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm animate-in fade-in duration-300">
+                                    <Loader2 className="animate-spin text-custom-pink mb-4" size={48} />
+                                    <span className="text-sm font-black text-custom-pink uppercase tracking-[0.3em] animate-pulse">
+                                        Verifying
+                                    </span>
+                                </div>
+                            )}
+
+                            <div className="relative group">
+                                <SquareAsterisk
+                                    className="absolute left-5 top-1/2 -translate-y-1/2 text-custom-pink"
+                                    size={24}
+                                />
+                                <input
+                                    type="text"
+                                    maxLength={6}
+                                    autoFocus
+                                    value={otpCode}
+                                    placeholder={t('mfaPlaceholder')}
+                                    className="w-full bg-white/5 border border-custom-pink/20 rounded-xl py-8 pl-16 text-4xl tracking-[0.8em] font-mono font-black text-custom-pink focus:outline-none focus:ring-4 focus:ring-custom-pink/40 transition-all text-left"
+                                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                                    disabled={isExecuting}
+                                />
+                            </div>
                         </div>
 
                         {error && (
@@ -97,16 +114,6 @@ export function OtpVerificationModal({
                                 <p className="text-red-500 text-[10px] font-bold uppercase tracking-widest leading-tight">{error}</p>
                             </div>
                         )}
-
-                        <ActionButton 
-                            variant="pink" 
-                            fullWidth 
-                            type="submit" 
-                            disabled={isExecuting || otpCode.length !== 6}
-                            className="h-14 text-sm shadow-[0_0_20px_rgba(255,0,122,0.3)] transition-all font-black"
-                        >
-                            {isExecuting ? <Loader2 className="animate-spin" /> : t('buttonAuthorize')}
-                        </ActionButton>
                         
                         <p className="text-[9px] text-center text-white/20 uppercase font-black tracking-widest italic px-4">
                             {tClean('criticalAction')}

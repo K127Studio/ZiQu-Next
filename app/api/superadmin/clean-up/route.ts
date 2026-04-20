@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -7,17 +8,17 @@ import * as OTPAuth from "otpauth";
 export async function GET(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        // Calculate 1 day ago using exact absolute milliseconds to avoid any date wrapping concerns
+        const thirtyDaysAgo = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
 
-        const staleHosts = await (prisma.quizHost as any).findMany({
+        const staleHosts = await prisma.quizHost.findMany({
             where: {
                 subscriptionId: null,
-                updatedAt: { lte: thirtyDaysAgo },
+                createdAt: { lte: thirtyDaysAgo },
                 subscriptionPlans: {
                     none: { status: "ACTIVE" }
                 }
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
                     select: { quizzes: true }
                 }
             },
-            orderBy: { updatedAt: 'desc' }
+            orderBy: { createdAt: 'desc' }
         });
 
         return NextResponse.json(staleHosts);
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -76,13 +77,13 @@ export async function POST(req: NextRequest) {
         }
 
         // Logic for deletion in chunks
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        // Calculate 1 day ago using exact absolute milliseconds
+        const thirtyDaysAgo = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
 
-        const staleHosts = await (prisma.quizHost as any).findMany({
+        const staleHosts = await prisma.quizHost.findMany({
             where: {
                 subscriptionId: null,
-                updatedAt: { lte: thirtyDaysAgo },
+                createdAt: { lte: thirtyDaysAgo },
                 subscriptionPlans: {
                     none: { status: "ACTIVE" }
                 }
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
         const userIdsToDelete = staleHosts.map((h: any) => h.userId);
 
         if (userIdsToDelete.length > 0) {
-            await (prisma.user as any).deleteMany({
+            await prisma.user.deleteMany({
                 where: {
                     id: { in: userIdsToDelete }
                 }

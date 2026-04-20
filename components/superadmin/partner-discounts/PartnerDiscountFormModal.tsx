@@ -5,17 +5,9 @@ import { useTranslations } from 'next-intl';
 import { Save, Loader2, AlertCircle, Handshake, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/common/button';
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
+import { PartnerDiscount } from '@/types/templates/dashboard/partner-discounts';
 
-interface PartnerDiscount {
-    id: string;
-    title: string;
-    description: string | null;
-    discountCode: string | null;
-    affiliateUrl: string;
-    logo: boolean | string | null;
-    requiredMonths: number;
-    isActive: boolean;
-}
+
 
 interface PartnerDiscountFormModalProps {
     isOpen: boolean;

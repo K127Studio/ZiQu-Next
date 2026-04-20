@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
     Plus,
@@ -12,14 +13,16 @@ import {
     Check,
     Copy,
     Tag,
-    Edit2
+    Edit2,
+    Search
 } from 'lucide-react';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { PromotionEditModal } from '@/components/superadmin/promotions/PromotionEditModal'
 import { Card, CardHeader, CardBody, CardFooter } from '@/components/common/card';
 import { Button } from '@/components/common/button';
-import  DashboardTabHeading  from '@/components/common/dashboard-tab-heading';
-import SearchBar from '@/components/common/search-bar';
+import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
+import { ControlBar } from '@/components/common/control-bar';
+import { Pagination } from '@/components/common/pagination';
 
 interface PromoCode {
     id: string;
@@ -70,16 +73,34 @@ function CopyButton({ value }: { value: string }) {
 interface PromotionsClientWrapperProps {
     title: string;
     subtitle: string;
+    initialPromotions: PromoCode[];
+    totalItems: number;
+    totalPages: number;
+    currentPage: number;
+    currentLimit: number;
+    currentSearch: string;
 }
 
-export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWrapperProps) {
+export function PromotionsClientWrapper({ 
+    title, 
+    subtitle,
+    initialPromotions,
+    totalItems,
+    totalPages,
+    currentPage,
+    currentLimit,
+    currentSearch,
+}: PromotionsClientWrapperProps) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const [isPending, startTransition] = useTransition();
+
     const t = useTranslations('Promotions');
     const tCommon = useTranslations('Common');
     const tRules = useTranslations('DiscountRules');
 
-    const [promotions, setPromotions] = useState<PromoCode[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchTerm, setSearchTerm] = useState(currentSearch);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [promoToDelete, setPromoToDelete] = useState<PromoCode | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -87,35 +108,45 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [promoToEdit, setPromoToEdit] = useState<PromoCode | null>(null);
 
-    const fetchPromotions = async () => {
-        setIsLoading(true);
-        try {
-            const res = await fetch(`/api/superuser/promo-codes?q=${encodeURIComponent(searchQuery)}`);
-            if (res.ok) {
-                setPromotions(await res.json());
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
+    // Debounce search input to avoid hitting the server on every keystroke
     useEffect(() => {
-        const timer = setTimeout(fetchPromotions, 300);
+        const timer = setTimeout(() => {
+            if (searchTerm !== currentSearch) {
+                updateUrl(1, currentLimit, searchTerm);
+            }
+        }, 500);
         return () => clearTimeout(timer);
-    }, [searchQuery]);
+    }, [searchTerm, currentSearch, currentLimit]);
+
+    const updateUrl = (page: number, limit: number, search: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('page', page.toString());
+        params.set('limit', limit.toString());
+
+        if (search) {
+            params.set('q', search);
+        } else {
+            params.delete('q');
+        }
+
+        startTransition(() => {
+            router.replace(`${pathname}?${params.toString()}`);
+        });
+    };
 
     const handleDelete = async () => {
         if (!promoToDelete) return;
         setIsDeleting(true);
         try {
-            const res = await fetch(`/api/superuser/promo-codes?id=${promoToDelete.id}`, {
+            const res = await fetch(`/api/superadmin/promo-codes?id=${promoToDelete.id}`, {
                 method: 'DELETE'
             });
             if (res.ok) {
-                fetchPromotions();
                 setIsDeleteOpen(false);
+                setPromoToDelete(null);
+                startTransition(() => {
+                    router.refresh();
+                });
             }
         } catch (error) {
             console.error(error);
@@ -142,33 +173,28 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                 </Button>
             </DashboardTabHeading>
 
-            <SearchBar
-                placeholder={t('searchPlaceholder')}
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+            {/* Content Control Bar */}
+            <ControlBar
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder={t('searchPlaceholder')}
+                isPending={isPending}
+                currentLimit={currentLimit}
+                onLimitChange={(limit) => updateUrl(1, limit, searchTerm)}
+                showLabel={tCommon('show')}
             />
 
-            {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-32 gap-6">
-                    <div className="relative">
-                        <div className="w-16 h-16 border-4 border-custom-purple/20 rounded-full animate-ping" />
-                        <Loader2 size={40} className="absolute inset-0 m-auto animate-spin text-custom-purple" />
-                    </div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-custom-dark/40 dark:text-custom-cream/30">
-                        {tCommon('loading')}
-                    </p>
-                </div>
-            ) : promotions.length === 0 ? (
+            {initialPromotions.length === 0 ? (
                 <div className="bg-white/40 dark:bg-custom-dark/40 backdrop-blur-3xl rounded-[3rem] border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 py-32 flex flex-col items-center justify-center text-center px-8 animate-in fade-in duration-700">
                     <div className="w-24 h-24 bg-custom-purple/5 rounded-[2.5rem] flex items-center justify-center mb-8 rotate-12">
                         <Ticket size={48} className="text-custom-purple/30 -rotate-12" />
                     </div>
                     <h3 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">{t('messages.noPromotions')}</h3>
-                    <p className="max-w-xs text-sm font-medium text-custom-dark/40 dark:text-custom-cream/40 mt-3 italic">Non ci sono ancora codici attivi. Clicca su "Nuova Promozione" per iniziare.</p>
+                    <p className="max-w-xs text-sm font-medium text-custom-dark/40 dark:text-custom-cream/40 mt-3 italic">Non ci sono ancora codici attivi pertinenti.</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in slide-in-from-bottom-10 duration-700">
-                    {promotions.map((p) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-6 animate-in slide-in-from-bottom-10 duration-700">
+                    {initialPromotions.map((p) => (
                         <Card
                             key={p.id}
                             className="relative"
@@ -288,10 +314,29 @@ export function PromotionsClientWrapper({ title, subtitle }: PromotionsClientWra
                 </div>
             )}
 
+            {/* Pagination Component */}
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                isPending={isPending}
+                showingText={t('showing', {
+                    from: Math.min((currentPage - 1) * currentLimit + 1, totalItems),
+                    to: Math.min(currentPage * currentLimit, totalItems),
+                    total: totalItems
+                })}
+                prevText={tCommon('prev')}
+                nextText={tCommon('next')}
+                onPageChange={(page) => updateUrl(page, currentLimit, searchTerm)}
+            />
+
             <PromotionEditModal
                 isOpen={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
-                onSave={fetchPromotions}
+                onSave={() => {
+                    startTransition(() => {
+                        router.refresh();
+                    });
+                }}
                 promo={promoToEdit}
             />
 

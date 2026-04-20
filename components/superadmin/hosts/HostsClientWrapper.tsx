@@ -19,6 +19,9 @@ import { ControlBar } from '@/components/common/control-bar';
 import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/accordion';
 import { Pagination } from '@/components/common/pagination';
 
+// Importiamo l'interfaccia Subscription generica, la estendiamo o usiamo quella base
+import { Subscription } from '@/types';
+
 const formatRevenue = (amount: number) => {
     if (!amount || amount === 0) return '—';
 
@@ -29,24 +32,23 @@ const formatRevenue = (amount: number) => {
     return formatPrice(cleanPaidAmount, 'usd');
 };
 
-interface Host {
+// Definiamo il tipo dell'Host che ci arriva dall'API (più leggero dell'oggetto DB intero)
+export interface HostListItem {
     id: string;
     userId: string;
-    logo: string | null;
-    user: { name: string | null; email: string | null; };
+    hasLogo: boolean;
+    user: { 
+        name: string | null; 
+        email: string | null; 
+    };
     subscription: { name: string; } | null;
     stripeCustomerId: string | null;
     stripeSubscriptionId: string | null;
     revenue: number;
 }
 
-interface Subscription {
-    id: string;
-    name: string;
-}
-
 interface HostsClientWrapperProps {
-    initialHosts: Host[];
+    initialHosts: HostListItem[];
     currentPage: number;
     totalPages: number;
     totalItems: number;
@@ -73,16 +75,19 @@ export function HostsClientWrapper({
     const [expandedHost, setExpandedHost] = useState<string | null>(null);
 
     // Lazy Loading States
+    // Tieni l'any qui perché l'API di dettaglio `/api/host/[id]` restituisce un oggetto profondo e complesso
     const [hostDetails, setHostDetails] = useState<Record<string, any>>({});
     const [isLoadingDetails, setIsLoadingDetails] = useState<Record<string, boolean>>({});
 
-    const [modifyingHost, setModifyingHost] = useState<Host | null>(null);
+    const [modifyingHost, setModifyingHost] = useState<HostListItem | null>(null);
     const [hostToDelete, setHostToDelete] = useState<{ id: string, name: string } | null>(null);
     const [editingHostId, setEditingHostId] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const t = useTranslations('HostsAdmin');
     const tCommon = useTranslations('Common');
+
+    // Debounce search input to avoid hitting the server on every keystroke
     useEffect(() => {
         const timer = setTimeout(() => {
             if (searchTerm !== currentSearch) {
@@ -90,15 +95,18 @@ export function HostsClientWrapper({
             }
         }, 500);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, currentSearch, currentLimit]);
 
     const updateUrl = (page: number, limit: number, search: string) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set('page', page.toString());
         params.set('limit', limit.toString());
 
-        if (search) params.set('q', search);
-        else params.delete('q');
+        if (search) {
+            params.set('q', search);
+        } else {
+            params.delete('q');
+        }
 
         startTransition(() => {
             router.replace(`${pathname}?${params.toString()}`);
@@ -172,7 +180,6 @@ export function HostsClientWrapper({
             <div className="bg-white dark:bg-custom-dark p-2 md:p-6 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors">
                 <div className="space-y-2">
                     {initialHosts.map((host) => (
-
                         <Accordion
                             key={host.id}
                             isOpen={expandedHost === host.id}
@@ -181,12 +188,20 @@ export function HostsClientWrapper({
                             <AccordionToggle>
                                 <div className="flex items-center gap-4 md:col-span-5 w-full">
                                     <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 items-center justify-center flex">
-                                        {host.logo ? (
-                                            <img src={`/api/host/image?type=logo&userId=${host.userId}`} className="w-full h-full object-cover" alt="Logo" />
+                                        {/* Modificato: Usa hasLogo invece di logo e aggiunge Date.now() */}
+                                        {host.hasLogo ? (
+                                            <img
+                                                src={`/api/host/image?type=logo&userId=${host.userId}&t=${Date.now()}`}
+                                                className="w-full h-full object-cover"
+                                                alt={`Logo di ${host.user?.name || 'Host'}`}
+                                            />
                                         ) : (
-                                            <span className="text-xs font-bold uppercase text-slate-400">{host.user?.name?.substring(0, 2) || 'NA'}</span>
+                                            <span className="text-xs font-bold uppercase text-slate-400">
+                                                {host.user?.name?.substring(0, 2) || 'NA'}
+                                            </span>
                                         )}
                                     </div>
+                                    
                                     <div className="flex flex-col min-w-0">
                                         <span className="text-sm font-black text-custom-dark dark:text-custom-cream truncate">
                                             {host.user?.name || 'Anonymous User'}
@@ -215,9 +230,9 @@ export function HostsClientWrapper({
 
                             <AccordionBody>
                                 {isLoadingDetails[host.id] ? (
-                                    <div className="flex flex-col items-center justify-center py-10 gap-3">
-                                        <Loader2 size={24} className="animate-spin text-custom-purple" />
-                                        <span className="text-xs font-black uppercase tracking-widest text-custom-dark/40">LOADING...</span>
+                                    <div className="flex flex-col items-center justify-center py-16 w-full gap-4">
+                                        <Loader2 size={32} className="animate-spin text-custom-purple" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/30 dark:text-custom-cream/30">{tCommon('loading') || 'LOADING...'}</span>
                                     </div>
                                 ) : hostDetails[host.id] ? (
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -287,7 +302,6 @@ export function HostsClientWrapper({
                                 ) : null}
                             </AccordionBody>
                         </Accordion>
-
                     ))}
 
                     {initialHosts.length === 0 && (

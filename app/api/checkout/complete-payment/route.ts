@@ -3,16 +3,19 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
+import { AuthenticatedUser } from "@/types";
 
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session) {
+        const user = session?.user as AuthenticatedUser | undefined;
+
+        if (!user?.id) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const body = await req.json();
-        const { subscriptionId } = body;
+        const { subscriptionId }: { subscriptionId: string } = body;
 
         if (!subscriptionId) {
             return NextResponse.json({ error: "Subscription ID is required" }, { status: 400 });
@@ -22,20 +25,30 @@ export async function POST(req: Request) {
         const subscription = await stripe.subscriptions.retrieve(subscriptionId);
 
         if (subscription.status !== 'active' && subscription.status !== 'trialing') {
-            return NextResponse.json({ error: `Subscription is not active (status: ${subscription.status})` }, { status: 400 });
+            return NextResponse.json({ 
+                error: `Subscription is not active (status: ${subscription.status})` 
+            }, { status: 400 });
         }
 
-        // 2. Update DB
-        // Determine interval to set endDate
-        const interval = subscription.items.data[0].price.recurring?.interval;
+        // 2. Update DB - Determine interval to set endDate
+        const price = subscription.items.data[0].price;
+        const interval = price.recurring?.interval;
+        const intervalCount = price.recurring?.interval_count;
+        
         const endDate = new Date();
-        if (interval === 'month') endDate.setMonth(endDate.getMonth() + 1);
-        else if (interval === 'year') endDate.setFullYear(endDate.getFullYear() + 1);
-        // Semestral? Usually Stripe API returns interval: month, interval_count: 6
-        const intervalCount = subscription.items.data[0].price.recurring?.interval_count;
-        if (intervalCount === 6) endDate.setMonth(endDate.getMonth() + 6);
 
-        const updatedPlan = await (prisma.subscriptionPlan as any).update({
+        if (interval === 'month') {
+            if (intervalCount === 6) {
+                endDate.setMonth(endDate.getMonth() + 6); // Semestrale
+            } else {
+                endDate.setMonth(endDate.getMonth() + 1); // Mensile
+            }
+        } else if (interval === 'year') {
+            endDate.setFullYear(endDate.getFullYear() + 1); // Annuale
+        }
+
+        // Aggiornamento piano a ACTIVE
+        const updatedPlan = await prisma.subscriptionPlan.update({
             where: { stripeSubscriptionId: subscriptionId },
             data: {
                 status: "ACTIVE",
@@ -43,14 +56,14 @@ export async function POST(req: Request) {
             }
         });
 
-        // 3. Update the legacy subscriptionId on QuizHost and expire older plans
-        const hostProfile = await (prisma.quizHost as any).findFirst({
-            where: { userId: (session.user as any).id }
+        // 3. Update QuizHost profile and expire older plans
+        const hostProfile = await prisma.quizHost.findUnique({
+            where: { userId: user.id }
         });
 
         if (hostProfile) {
-            // Expire all previous ACTIVE plans for this host (excluding the newly activated one)
-            await (prisma.subscriptionPlan as any).updateMany({
+            // Expire all previous ACTIVE plans for this host
+            await prisma.subscriptionPlan.updateMany({
                 where: {
                     hostId: hostProfile.id,
                     status: 'ACTIVE',
@@ -61,8 +74,8 @@ export async function POST(req: Request) {
                 }
             });
 
-            // Update host pointer
-            await (prisma.quizHost as any).update({
+            // Update host current subscription pointer
+            await prisma.quizHost.update({
                 where: { id: hostProfile.id },
                 data: { subscriptionId: updatedPlan.subscriptionId }
             });

@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -8,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || (session.user as any).role !== "QUIZ_HOST") {
+    if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
       return NextResp.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
 
     // Trova l'id del QuizHost associato all'utente con il piano di abbonamento attivo
     const host = await prisma.quizHost.findUnique({
-      where: { userId: (session.user as any).id },
+      where: { userId: (session.user as AuthenticatedUser).id },
       include: {
         _count: {
           select: { quizzes: true }
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
         questions: {
           create: processedQuestions.map((q: any, index: number) => ({
             text: q.text,
-            image: q.image as any,
+            image: q.image,
             type: q.type,
             scoringType: q.scoringType,
             order: index,
@@ -119,7 +120,7 @@ export async function GET(req: Request) {
     }
 
     const host = await prisma.quizHost.findUnique({
-      where: { userId: (session.user as any).id }
+      where: { userId: (session.user as AuthenticatedUser).id }
     });
 
     if (!host) {

@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,12 +8,12 @@ export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || (session.user as any).role !== "QUIZ_HOST") {
+    if (!session || (session.user as AuthenticatedUser).role !== "QUIZ_HOST") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const hostProfile = await (prisma.quizHost as any).findUnique({
-      where: { userId: (session.user as any).id },
+    const hostProfile = await prisma.quizHost.findUnique({
+      where: { userId: ((session.user as AuthenticatedUser)).id },
       include: {
         user: {
           select: {
@@ -45,7 +46,7 @@ export async function PATCH(req: Request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || (session.user as any).role !== "QUIZ_HOST") {
+    if (!session || (session.user as AuthenticatedUser).role !== "QUIZ_HOST") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -98,7 +99,7 @@ export async function PATCH(req: Request) {
     }
 
     const updatedProfile = await prisma.quizHost.update({
-      where: { userId: (session.user as any).id },
+      where: { userId: ((session.user as AuthenticatedUser)).id },
       data: updateData,
       include: {
         user: { select: { name: true } }

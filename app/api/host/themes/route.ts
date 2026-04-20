@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,13 +8,13 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || (session.user as any).role !== "QUIZ_HOST") {
+    if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Finding the host and their active subscription themes
     const host = await prisma.quizHost.findUnique({
-      where: { userId: (session.user as any).id },
+      where: { userId: (session.user as AuthenticatedUser).id },
       include: {
         subscription: {
           include: {
@@ -35,7 +36,7 @@ export async function GET() {
     }
 
     // Attempt 1: Check active subscription plan (for trial/paid periods)
-    const activePlan = await (prisma as any).subscriptionPlan.findFirst({
+    const activePlan = await prisma.subscriptionPlan.findFirst({
       where: {
         hostId: host.id,
         status: "ACTIVE",

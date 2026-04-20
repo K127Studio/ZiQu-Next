@@ -19,14 +19,17 @@ import Navbar from '@/components/layout/Navbar';
 import Icon from '@/components/common/icon';
 import { validateForm, buildLoginSchema } from '@/lib/validator';
 import { countryToLocale } from '@/lib/currencies';
+import { QuizHost, UserRole } from '@/types';
 
+// Tipizzazione esplicita dello stato di loading per i provider supportati
+type LoadingState = 'email' | 'google' | 'apple' | null;
 
 export default function SignInPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState<string | null>(null);
+    const [loading, setLoading] = useState<LoadingState>(null);
     const t = useTranslations('SignIn');
     const c = useTranslations('Common');
     const router = useRouter();
@@ -38,6 +41,7 @@ export default function SignInPage() {
         // 1. Validazione Frontend (Zod/Validator)
         const schema = buildLoginSchema(t);
         const result = validateForm(schema, { email, password }, c);
+        
         if (!result.isValid) {
             setError(result.errors[0]);
             return;
@@ -56,11 +60,11 @@ export default function SignInPage() {
                 }),
             });
 
-            const preCheckData = await preCheckRes.json();
+            // Tipizzazione della risposta del pre-check
+            const preCheckData: { isSuperAdmin: boolean; role?: UserRole } = await preCheckRes.json();
 
             // Se l'utente è un SuperAdmin, blocchiamo con l'errore esplicito
             if (preCheckRes.ok && preCheckData.isSuperAdmin) {
-                // Messaggio esplicito come richiesto
                 setError(t('superAdminError'));
                 setLoading(null);
                 return;
@@ -89,9 +93,13 @@ export default function SignInPage() {
                 try {
                     const profileRes = await fetch('/api/host/profile');
                     if (profileRes.ok) {
-                        const profileData = await profileRes.json();
+                        // Utilizzo dell'interfaccia QuizHost per tipizzare i dati del profilo
+                        const profileData: QuizHost = await profileRes.json();
+                        
                         if (profileData.country) {
-                            const targetLocale = countryToLocale[profileData.country.toUpperCase()];
+                            const countryKey = profileData.country.toUpperCase() as keyof typeof countryToLocale;
+                            const targetLocale = countryToLocale[countryKey];
+                            
                             if (targetLocale) {
                                 document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000`;
                                 router.push('/dashboard', { locale: targetLocale });
@@ -110,7 +118,8 @@ export default function SignInPage() {
             setLoading(null);
         }
     };
-    const handleSocialLogin = async (provider: string) => {
+
+    const handleSocialLogin = async (provider: 'google' | 'apple') => {
         setLoading(provider);
         await signIn(provider, { callbackUrl: '/dashboard' });
     };

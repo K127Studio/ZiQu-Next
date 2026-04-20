@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, readdir, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import path from "path";
+import { AuthenticatedUser, UserRole } from "@/types"; // Importiamo i tipi globali
 
 const FONTS_DIR = path.join(process.cwd(), "public", "fonts");
 
@@ -36,7 +37,11 @@ export async function GET() {
 export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        // Usiamo AuthenticatedUser invece di any
+        const user = session?.user as AuthenticatedUser | undefined;
+
+        // Controllo del ruolo tipizzato con l'Enum UserRole
+        if (!user || user.role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -55,6 +60,8 @@ export async function POST(req: NextRequest) {
 
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
+        
+        // Pulizia del nome file per evitare problemi di path traversal o caratteri strani
         const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
         const filePath = path.join(FONTS_DIR, safeName);
 

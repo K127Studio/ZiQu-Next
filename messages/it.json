@@ -29,7 +29,9 @@
     "invalidFormat": "non è valido",
     "tooShort": "è troppo corto (min {min} caratteri)",
     "tooLong": "è troppo lungo (max {max} caratteri)",
-    "superAdminError": "Utente trovato ma non autorizzato su questo percorso. Accedi tramite il portale dedicato."
+    "superAdminError": "Utente trovato ma non autorizzato su questo percorso. Accedi tramite il portale dedicato.",
+    "prev": "Precedente",
+    "next": "Successivo"
   },
   "Home": {
     "title": "Piattaforma Quiz Innovativa",
@@ -405,6 +407,7 @@
     "errorMfa": "Codice Authenticator errato o scaduto.",
     "buttonContinue": "Continua",
     "buttonAuthorize": "Autorizza Accesso",
+    "verifying": "Verifica in corso",
     "backButton": "Torna alle credenziali"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "Piani Attivi",
       "revenue": "Ricavi Totali",
       "analytics": "Analitiche di Sistema",
+      "errorLoadingStats": "Errore nel caricamento delle statistiche",
       "charts": {
         "activePlans": "Piani Attivi",
         "revenue": "Ricavi",
@@ -567,8 +571,8 @@
     "deleteUser": "Elimina Utente",
     "noHosts": "Nessun host trovato con questi criteri.",
     "showing": "In visualizzazione da {from} a {to} di {total} elementi",
-    "prev": "Prec",
-    "next": "Succ",
+    "prev": "Precedente",
+    "next": "Successivo",
     "unassigned": "Non assegnato",
     "modify": "Modifica",
     "deleteUserTitle": "Elimina Utente",
@@ -743,7 +747,9 @@
     "statusActive": "Attivo",
     "statusInactive": "Inattivo",
     "uploadLogo": "Carica Logo",
-    "changeLogo": "Cambia Logo"
+    "changeLogo": "Cambia Logo",
+    "prev": "Precedente",
+    "next": "Successivo"
   },
   "ThemeForm": {
     "createTitle": "Crea Nuovo Tema",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "Questo codice è riservato ai nuovi clienti.",
       "discountRow": "Sconto ({percent}%)",
       "remove": "Rimuovi"
-    }
+    },
+    "prev": "Precedente",
+    "next": "Successivo"
   },
   "DiscountRules": {
     "title": "Regole di Sconto",
@@ -1031,7 +1039,9 @@
     "statusActive": "Attivo",
     "statusInactive": "Inattivo",
     "monthsPrefix": "Mesi Minimi",
-    "monthsSuffix": "Mesi"
+    "monthsSuffix": "Mesi",
+    "prev": "Precedente",
+    "next": "Successivo"
   },
   "PartnerDiscountForm": {
     "createTitle": "Crea Sconto Partner",

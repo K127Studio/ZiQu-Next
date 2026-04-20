@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +8,7 @@ export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
 
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResp.json({ error: "Unauthorized" }, { status: 401 });
         }
 

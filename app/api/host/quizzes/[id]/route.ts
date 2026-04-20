@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -64,7 +65,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       include: { host: true }
     });
 
-    if (!existingQuiz || existingQuiz.isSample || (existingQuiz.host as any)?.userId !== (session.user as any).id) {
+    if (!existingQuiz || existingQuiz.isSample || existingQuiz.host?.userId !== (session.user as AuthenticatedUser).id) {
       return NextResponse.json({ error: "Unauthorized or Protected Sample" }, { status: 403 });
     }
 
@@ -78,7 +79,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         imageBuffer = Buffer.from(bytes);
       } else if (q.image === 'EXISTING' && q.id) {
         const oldQ = await prisma.question.findUnique({ where: { id: q.id }, select: { image: true } });
-        imageBuffer = oldQ?.image as any;
+        imageBuffer = oldQ?.image || null;
       }
 
       return { ...q, image: imageBuffer };
@@ -99,7 +100,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           questions: {
             create: processedQuestions.map((q: any, index: number) => ({
               text: q.text,
-              image: q.image as any,
+              image: q.image,
               type: q.type,
               scoringType: q.scoringType,
               order: index,
@@ -136,7 +137,7 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
       include: { host: true }
     });
 
-    if (!quiz || quiz.isSample || (quiz.host as any)?.userId !== (session.user as any).id) {
+    if (!quiz || quiz.isSample || quiz.host?.userId !== (session.user as AuthenticatedUser).id) {
       return NextResponse.json({ error: "Unauthorized or Protected Sample" }, { status: 403 });
     }
 

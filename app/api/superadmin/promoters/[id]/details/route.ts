@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { convertToUsd, cleanAmount } from "@/lib/currencies";
@@ -11,12 +12,12 @@ export async function GET(
     try {
         const { id } = await params;
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         // 1. Get Promoter and their PromoCodes
-        const promoter = await (prisma.promoter as any).findUnique({
+        const promoter = await prisma.promoter.findUnique({
             where: { id },
             include: {
                 promoCodes: {
@@ -34,7 +35,7 @@ export async function GET(
         // 2. Get SubscriptionPlans that used any of this promoter's codes
         const promoCodeStrings = promoter.promoCodes.map((pc: any) => pc.code);
 
-        const plans = await (prisma.subscriptionPlan as any).findMany({
+        const plans = await prisma.subscriptionPlan.findMany({
             where: {
                 discountCode: { in: promoCodeStrings },
                 status: { in: ["ACTIVE", "PAID"] } // Only consider successful transactions

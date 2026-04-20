@@ -65,7 +65,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
 
         try {
             const method = promoter?.id ? 'PUT' : 'POST';
-            const res = await fetch('/api/superuser/promoters', {
+            const res = await fetch('/api/superadmin/promoters', {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

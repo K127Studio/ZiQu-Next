@@ -79,7 +79,7 @@ export function PromotionForm({ locale }: { locale: string }) {
 
     const fetchRules = async () => {
         try {
-            const res = await fetch('/api/superuser/discount-rules');
+            const res = await fetch('/api/superadmin/discount-rules');
             if (res.ok) setRules(await res.json());
         } catch (e) {
             console.error(e);
@@ -89,7 +89,7 @@ export function PromotionForm({ locale }: { locale: string }) {
     const fetchPromoters = async () => {
         try {
             // Aumentiamo il limite per permettere la selezione tra più promoter in fase di creazione promo
-            const res = await fetch('/api/superuser/promoters?limit=100');
+            const res = await fetch('/api/superadmin/promoters?limit=100');
             if (res.ok) {
                 const data = await res.json();
                 setPromoters(Array.isArray(data) ? data : (data.promoters || []));
@@ -129,7 +129,7 @@ export function PromotionForm({ locale }: { locale: string }) {
 
         setIsSaving(true);
         try {
-            const res = await fetch('/api/superuser/discount-rules', {
+            const res = await fetch('/api/superadmin/discount-rules', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(ruleForm)
@@ -157,7 +157,7 @@ export function PromotionForm({ locale }: { locale: string }) {
         setIsSaving(true);
         setError('');
         try {
-            const res = await fetch('/api/superuser/promo-codes', {
+            const res = await fetch('/api/superadmin/promo-codes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

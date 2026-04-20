@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -7,14 +8,14 @@ import { authOptions } from "@/lib/auth";
 export async function GET(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const { searchParams } = new URL(req.url);
         const q = searchParams.get("q") || "";
 
-        const codes = await (prisma as any).promoCode.findMany({
+        const codes = await prisma.promoCode.findMany({
             where: q ? {
                 OR: [
                     { code: { contains: q, mode: 'insensitive' } },
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 1. Get the Stripe Coupon ID from the DiscountRule
-        const rule = await (prisma as any).discountRule.findUnique({
+        const rule = await prisma.discountRule.findUnique({
             where: { id: discountRuleId }
         });
 
@@ -63,8 +64,11 @@ export async function POST(req: NextRequest) {
         const restrictions: any = {};
         if (firstTimeTransaction) restrictions.first_time_transaction = true;
 
-        const stripePromoCode = await (stripe.promotionCodes as any).create({
-            coupon: rule.stripeCouponId,
+        const stripePromoCode = await stripe.promotionCodes.create({
+            promotion: {
+                type: 'coupon',
+                coupon: rule.stripeCouponId,
+            },
             code: code,
             expires_at: expiresAt ? Math.floor(new Date(expiresAt).getTime() / 1000) : undefined,
             max_redemptions: maxRedemptions ? parseInt(maxRedemptions) : undefined,
@@ -76,7 +80,7 @@ export async function POST(req: NextRequest) {
         });
 
         // 3. Save to DB
-        const promoCode = await (prisma as any).promoCode.create({
+        const promoCode = await prisma.promoCode.create({
             data: {
                 stripePromotionCodeId: stripePromoCode.id,
                 code,
@@ -99,7 +103,7 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -111,7 +115,7 @@ export async function PUT(req: NextRequest) {
         }
 
         // 1. Fetch current promo code
-        const currentPromo = await (prisma as any).promoCode.findUnique({
+        const currentPromo = await prisma.promoCode.findUnique({
             where: { id },
             include: { discountRule: true }
         });
@@ -141,8 +145,11 @@ export async function PUT(req: NextRequest) {
             const restrictions: any = {};
             if (firstTimeTransaction) restrictions.first_time_transaction = true;
 
-            const stripePromoCode = await (stripe.promotionCodes as any).create({
-                coupon: currentPromo.discountRule.stripeCouponId,
+            const stripePromoCode = await stripe.promotionCodes.create({
+                promotion: {
+                    type: 'coupon',
+                    coupon: currentPromo.discountRule.stripeCouponId,
+                },
                 code: code,
                 expires_at: expiresAt ? Math.floor(new Date(expiresAt).getTime() / 1000) : undefined,
                 max_redemptions: maxRedemptions ? parseInt(maxRedemptions) : undefined,
@@ -160,7 +167,7 @@ export async function PUT(req: NextRequest) {
         }
 
         // 3. Update DB
-        const updatedPromo = await (prisma as any).promoCode.update({
+        const updatedPromo = await prisma.promoCode.update({
             where: { id },
             data: {
                 stripePromotionCodeId: newStripeId,
@@ -182,7 +189,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -208,7 +215,7 @@ export async function DELETE(req: NextRequest) {
             }
 
             // Delete from DB
-            await (prisma as any).promoCode.delete({
+            await prisma.promoCode.delete({
                 where: { id }
             });
         }

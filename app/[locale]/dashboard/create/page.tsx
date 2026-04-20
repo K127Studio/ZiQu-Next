@@ -1,48 +1,46 @@
-'use client';
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { fetchInternal } from "@/lib/api-utils";
+import { AuthenticatedUser, UserRole } from "@/types";
+import { HostProfileWithRelations, ThemeSummary } from "@/types/templates/dashboard";
+import { QuizForm } from "@/components/QuizForm";
+import { QuizLimitModalWrapper } from "@/components/host/quizzes/QuizLimitModalWrapper";
 
-import { useEffect, useState } from 'react';
-import { QuizForm } from '@/components/QuizForm';
-import { QuizLimitModal } from '@/components/QuizLimitModal';
-import { useRouter } from '@/lib/navigation';
+export const dynamic = "force-dynamic";
 
-export default function CreateQuizPage() {
-    const [themes, setThemes] = useState<any[]>([]);
-    const [quota, setQuota] = useState<{ current: number, max: number | null }>({ current: 0, max: null });
-    const [isLimitReached, setIsLimitReached] = useState(false);
-    const router = useRouter();
+export default async function CreateQuizPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
+    const session = await getServerSession(authOptions);
 
-    useEffect(() => {
-        fetch('/api/host/themes')
-            .then(res => res.json())
-            .then(data => setThemes(Array.isArray(data) ? data : []))
-            .catch(err => console.error('Fetch themes error:', err));
+    if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
+        redirect(`/${locale}/sign-in`);
+    }
 
-        // Fetch current quiz count and limit from host profile
-        fetch('/api/host/profile')
-            .then(res => res.json())
-            .then(data => {
-                if (data) {
-                    const activePlan = data.subscriptionPlans?.[0];
-                    const current = data._count?.quizzes || 0;
-                    const max = activePlan?.subscription?.maxQuizzes ?? 0;
-                    setQuota({ current, max });
-                    
-                    if (!activePlan || (max !== null && current >= max)) {
-                        setIsLimitReached(true);
-                    }
-                }
-            })
-            .catch(err => console.error('Fetch profile error:', err));
-    }, []);
+    // Fetch data using fetchInternal
+    const [themes, profile] = await Promise.all([
+        fetchInternal<ThemeSummary[]>('/api/host/themes'),
+        fetchInternal<HostProfileWithRelations>('/api/host/profile')
+    ]);
+
+    const activePlan = profile?.subscriptionPlans?.[0];
+    const current = profile?._count?.quizzes || 0;
+    const max = activePlan?.subscription?.maxQuizzes ?? 0;
+    
+    // Check if limit is reached
+    const isLimitReached = !activePlan || (max !== null && current >= max);
 
     return (
         <>
-            <QuizForm mode="CREATE" availableThemes={themes} />
-            <QuizLimitModal 
+            <QuizForm 
+                mode="CREATE" 
+                availableThemes={themes || []} 
+                currentPlanName={activePlan?.subscription?.name}
+            />
+            <QuizLimitModalWrapper 
                 isOpen={isLimitReached} 
-                onClose={() => router.push('/dashboard')} 
-                currentCount={quota.current} 
-                maxCount={quota.max || 0} 
+                currentCount={current} 
+                maxCount={max || 0} 
             />
         </>
     );

@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -9,7 +10,7 @@ export async function PATCH(
 ) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -46,8 +47,8 @@ export async function PATCH(
             updateData.logo = null;
         }
 
-        const p = prisma as any;
-        const updatedDiscount = await p.partnerDiscount.update({
+        
+        const updatedDiscount = await prisma.partnerDiscount.update({
             where: { id },
             data: updateData
         });
@@ -65,14 +66,14 @@ export async function DELETE(
 ) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const { id } = await params;
 
-        const p = prisma as any;
-        await p.partnerDiscount.delete({
+        
+        await prisma.partnerDiscount.delete({
             where: { id }
         });
 

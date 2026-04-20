@@ -4,13 +4,16 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import { getCurrencyForHost, normalizeStripeAmount } from "@/lib/currencies";
-
+import Stripe from "stripe";
+import { AuthenticatedUser } from "@/types";
 
 
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session) {
+        const user = session?.user as AuthenticatedUser | undefined;
+
+        if (!user?.id) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -22,8 +25,8 @@ export async function POST(req: Request) {
         }
 
         // 1. Get host profile
-        const hostProfile = await (prisma.quizHost as any).findUnique({
-            where: { userId: (session.user as any).id },
+        const hostProfile = await prisma.quizHost.findUnique({
+            where: { userId: user.id },
             include: {
                 user: {
                     select: {
@@ -41,39 +44,40 @@ export async function POST(req: Request) {
         const currency = getCurrencyForHost(hostProfile.country, locale || "en");
 
         // 2. Get or create Stripe Customer
-        let customerId;
-        const lastPlan = await (prisma as any).subscriptionPlan.findFirst({
+        let customerId: string;
+        const lastPlan = await prisma.subscriptionPlan.findFirst({
             where: { hostId: hostProfile.id },
             orderBy: { createdAt: 'desc' }
         });
 
-        customerId = lastPlan?.stripeCustomerId;
-        const customerAddress = {
-            line1: hostProfile.street || "",
-            city: hostProfile.city || "",
-            postal_code: hostProfile.zipCode || "",
-            country: hostProfile.country,
+        // FIX: Stripe non accetta null, trasformiamo i valori mancanti in undefined
+        const customerAddress: Stripe.AddressParam = {
+            line1: hostProfile.street ?? undefined,
+            city: hostProfile.city ?? undefined,
+            postal_code: hostProfile.zipCode ?? undefined,
+            country: hostProfile.country ?? undefined,
         };
 
-        if (!customerId) {
+        if (!lastPlan?.stripeCustomerId) {
             const customer = await stripe.customers.create({
-                email: hostProfile.user.email,
-                name: hostProfile.user.name,
+                email: hostProfile.user.email ?? undefined,
+                name: hostProfile.user.name ?? undefined,
                 address: customerAddress,
                 metadata: {
-                    userId: (session.user as any).id,
+                    userId: user.id,
                     hostId: hostProfile.id,
                 }
             });
             customerId = customer.id;
-        }else {
+        } else {
+            customerId = lastPlan.stripeCustomerId;
             await stripe.customers.update(customerId, {
                 address: customerAddress,
             });
         }
 
         // 3. Create Subscription in Stripe
-        const subscriptionOptions: any = {
+        const subscriptionOptions: Stripe.SubscriptionCreateParams = {
             customer: customerId,
             items: [{ price: priceId }],
             currency: currency,
@@ -81,65 +85,66 @@ export async function POST(req: Request) {
             payment_settings: { save_default_payment_method: 'on_subscription' },
             expand: ['latest_invoice.payment_intent'],
             metadata: {
-                userId: (session.user as any).id,
+                userId: user.id,
                 hostId: hostProfile.id,
-            }
+            },
+            discounts: promoCodeId ? [{ promotion_code: promoCodeId }] : undefined,
         };
-
-        if (promoCodeId) {
-            subscriptionOptions.promotion_code = promoCodeId;
-        }
 
         const subscription = await stripe.subscriptions.create(subscriptionOptions);
 
-        const invoice = subscription.latest_invoice as any;
-        const paymentIntent = invoice.payment_intent;
+        // FIX: Cast esplicito dell'Invoice e del PaymentIntent espanso
+        const invoice = subscription.latest_invoice as Stripe.Invoice & {
+            payment_intent: Stripe.PaymentIntent
+        };
+        const paymentIntent = invoice.payment_intent as Stripe.PaymentIntent;
 
-        if (!paymentIntent) {
+        if (!paymentIntent || !paymentIntent.client_secret) {
             throw new Error("Failed to create payment intent for subscription");
         }
 
         // 4. Create PENDING plan in DB
-        // Fetch subscription details to know max sessions etc.
-        const subDetails = await (prisma as any).subscription.findUnique({
-            where: { id: (await (prisma as any).subscription.findFirst({ where: { OR: [{ stripePriceIdMonthly: priceId }, { stripePriceIdSemestral: priceId }, { stripePriceIdAnnual: priceId }] } }))?.id }
+        const subTemplate = await prisma.subscription.findFirst({
+            where: {
+                OR: [
+                    { stripePriceIdMonthly: priceId },
+                    { stripePriceIdSemestral: priceId },
+                    { stripePriceIdAnnual: priceId }
+                ]
+            }
         });
 
-        if (!subDetails) throw new Error("Subscription template not found");
+        if (!subTemplate) throw new Error("Subscription template not found");
 
-        // CLEANUP: Delete any existing PENDING plans for this host from previous failed attempts
-        await (prisma as any).subscriptionPlan.deleteMany({
+        await prisma.subscriptionPlan.deleteMany({
             where: {
                 hostId: hostProfile.id,
                 status: "PENDING"
             }
         });
 
-        // Fetch code string for DB record if promoCodeId was used
-        let usedPromoCode = null;
+        let usedPromoCode: string | null = null;
         if (promoCodeId) {
-            const pc = await (prisma as any).promoCode.findUnique({
+            // Casting a any solo qui per Prisma se il modello non è perfettamente generato
+            const pc = await prisma.promoCode.findUnique({
                 where: { stripePromotionCodeId: promoCodeId }
             });
-            usedPromoCode = pc?.code;
+            usedPromoCode = pc?.code || null;
         }
 
-
-
-        // Sostituisci la riga incriminata con questa:
         const cleanPaidAmount = normalizeStripeAmount(paymentIntent.amount, paymentIntent.currency);
 
-        await (prisma.subscriptionPlan as any).create({
+        await prisma.subscriptionPlan.create({
             data: {
                 hostId: hostProfile.id,
-                subscriptionId: subDetails.id,
+                subscriptionId: subTemplate.id,
                 stripeSubscriptionId: subscription.id,
                 stripeCustomerId: customerId,
-                stripeCheckoutSessionId: paymentIntent.id, // Linking with PaymentIntent ID for now
+                stripeCheckoutSessionId: paymentIntent.id,
                 startDate: new Date(),
-                endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)), // Default to 1 month, will be refined in 'complete'
+                endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
                 status: "PENDING",
-                sessionsLeft: subDetails.maxSessionsPerMonth || 0,
+                sessionsLeft: subTemplate.maxSessionsPerMonth || 0,
                 currency: paymentIntent.currency.toUpperCase(),
                 paidAmount: cleanPaidAmount,
                 discountCode: usedPromoCode,

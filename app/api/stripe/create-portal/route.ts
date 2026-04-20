@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -12,10 +13,10 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const user = session.user as any;
+        const user = (session.user as AuthenticatedUser);
 
         // Recuperiamo l'hostProfile usando la tua logica specifica
-        const hostProfile = await (prisma.quizHost as any).findUnique({
+        const hostProfile = await prisma.quizHost.findUnique({
             where: { userId: user.id },
             include: {
                 subscriptionPlans: {

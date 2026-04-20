@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Search, Plus, Edit2, Trash2, Loader2, ExternalLink, Calendar, Lock } from 'lucide-react';
 import { ControlBar } from '@/components/common/control-bar';
@@ -9,33 +10,34 @@ import { Button } from '@/components/common/button';
 import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { PartnerDiscountFormModal } from '@/components/superadmin/partner-discounts/PartnerDiscountFormModal';
+import { Pagination } from '@/components/common/pagination';
 
-// IDE Fallback type
-interface PartnerDiscount {
-    id: string;
-    title: string;
-    description: string | null;
-    discountCode: string | null;
-    affiliateUrl: string;
-    logo: any;
-    requiredMonths: number;
-    isActive: boolean;
-    createdAt: any;
+export interface PartnerDiscountsClientWrapperProps {
+    initialDiscounts: any[];
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    currentLimit: number;
+    currentSearch: string;
 }
 
-export interface PartnerDiscountExtended extends PartnerDiscount {
-    // In current code, logo is sometimes a boolean or string after processing
-    // But coming from API it corresponds to the model
-}
-
-export function PartnerDiscountsClientWrapper() {
-    const t = useTranslations('PartnerDiscounts');
-    const tCommon = useTranslations('Common');
+export function PartnerDiscountsClientWrapper({
+    initialDiscounts,
+    currentPage,
+    totalPages,
+    totalItems,
+    currentLimit,
+    currentSearch
+}: PartnerDiscountsClientWrapperProps) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
 
-    const [discounts, setDiscounts] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
+    const t = useTranslations('PartnerDiscounts');
+    const tCommon = useTranslations('Common');
+
+    const [searchTerm, setSearchTerm] = useState(currentSearch);
     const [expandedId, setExpandedId] = useState<string | null>(null);
 
     // Modal States
@@ -44,25 +46,31 @@ export function PartnerDiscountsClientWrapper() {
     const [discountToDelete, setDiscountToDelete] = useState<any | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const fetchDiscounts = async () => {
-        setIsLoading(true);
-        try {
-            const res = await fetch(`/api/partner-discounts?q=${encodeURIComponent(searchTerm)}`);
-            if (res.ok) {
-                const data = await res.json();
-                setDiscounts(data);
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
+    // Debounce search input to avoid hitting the server on every keystroke
     useEffect(() => {
-        const timer = setTimeout(fetchDiscounts, 300);
+        const timer = setTimeout(() => {
+            if (searchTerm !== currentSearch) {
+                updateUrl(1, currentLimit, searchTerm);
+            }
+        }, 500);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, currentSearch, currentLimit]);
+
+    const updateUrl = (page: number, limit: number, search: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('page', page.toString());
+        params.set('limit', limit.toString());
+
+        if (search) {
+            params.set('q', search);
+        } else {
+            params.delete('q');
+        }
+
+        startTransition(() => {
+            router.replace(`${pathname}?${params.toString()}`);
+        });
+    };
 
     const handleDelete = async () => {
         if (!discountToDelete) return;
@@ -72,8 +80,10 @@ export function PartnerDiscountsClientWrapper() {
                 method: 'DELETE'
             });
             if (res.ok) {
-                fetchDiscounts();
                 setDiscountToDelete(null);
+                startTransition(() => {
+                    router.refresh();
+                });
             }
         } catch (error) {
             console.error(error);
@@ -106,19 +116,14 @@ export function PartnerDiscountsClientWrapper() {
                 onSearchChange={setSearchTerm}
                 searchPlaceholder={tCommon('searchPlaceholder') || tCommon('search')}
                 showLabel={tCommon('show') || 'Show'}
-                currentLimit={20}
-                onLimitChange={() => { }}
-                isPending={isLoading}
+                currentLimit={currentLimit}
+                onLimitChange={(limit) => updateUrl(1, limit, searchTerm)}
+                isPending={isPending}
             />
 
             {/* List */}
             <div className="bg-white dark:bg-custom-dark p-2 md:p-6 rounded-4xl shadow-sm border border-custom-dark/10 dark:border-custom-cream/10 transition-colors">
-                {isLoading ? (
-                    <div className="py-20 flex flex-col items-center justify-center gap-4">
-                        <Loader2 className="w-10 h-10 text-custom-purple animate-spin" />
-                        <span className="text-xs font-black uppercase tracking-widest text-custom-dark/40">{tCommon('loading')}</span>
-                    </div>
-                ) : discounts.length === 0 ? (
+                {initialDiscounts.length === 0 ? (
                     <div className="py-20 text-center space-y-4">
                         <div className="w-20 h-20 bg-custom-dark/5 dark:bg-white/5 rounded-3xl flex items-center justify-center mx-auto">
                             <Search className="w-10 h-10 text-custom-dark/20 dark:text-custom-cream/20" />
@@ -128,8 +133,8 @@ export function PartnerDiscountsClientWrapper() {
                         </p>
                     </div>
                 ) : (
-                    <div className="space-y-3">
-                        {discounts.map((discount) => (
+                    <div className="space-y-3 mb-6">
+                        {initialDiscounts.map((discount) => (
                             <Accordion
                                 key={discount.id}
                                 isOpen={expandedId === discount.id}
@@ -236,6 +241,20 @@ export function PartnerDiscountsClientWrapper() {
                         ))}
                     </div>
                 )}
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    isPending={isPending}
+                    showingText={t('showing', {
+                        from: Math.min((currentPage - 1) * currentLimit + 1, totalItems),
+                        to: Math.min(currentPage * currentLimit, totalItems),
+                        total: totalItems
+                    })}
+                    prevText={t('prev') || tCommon('prev')}
+                    nextText={t('next') || tCommon('next')}
+                    onPageChange={(page) => updateUrl(page, currentLimit, searchTerm)}
+                />
             </div>
 
             {/* Multi-purpose Form View */}
@@ -245,7 +264,9 @@ export function PartnerDiscountsClientWrapper() {
                 onClose={() => setIsFormOpen(false)}
                 onSave={() => {
                     setIsFormOpen(false);
-                    fetchDiscounts();
+                    startTransition(() => {
+                        router.refresh();
+                    });
                 }}
             />
 

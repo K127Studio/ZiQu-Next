@@ -1,13 +1,27 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { UserRole } from '@/types'; // Importiamo l'enum centralizzato
 
-// Risposta generica per non rivelare se l'email esiste o meno
-const DENIED = { isSuperAdmin: false, message: 'Invalid credentials' };
+/**
+ * Definiamo l'interfaccia della risposta per coerenza con il frontend
+ * Questo assicura che il frontend riceva esattamente ciò che si aspetta.
+ */
+interface PrecheckResponse {
+    isSuperAdmin: boolean;
+    role?: UserRole;
+    message?: string;
+}
+
+const DENIED: PrecheckResponse = { 
+    isSuperAdmin: false, 
+    message: 'Invalid credentials' 
+};
 
 export async function POST(req: Request) {
     try {
-        const { email, password } = await req.json();
+        const body = await req.json();
+        const { email, password } = body;
 
         // 1. Validazione base degli input
         if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
@@ -18,6 +32,7 @@ export async function POST(req: Request) {
         }
 
         // 2. Cerca l'utente nel database
+        // Nota: Prisma genera già i tipi per i modelli, quindi 'user' sarà tipizzato automaticamente
         const user = await prisma.user.findUnique({
             where: { email: email.trim().toLowerCase() },
             select: { password: true, role: true },
@@ -25,7 +40,7 @@ export async function POST(req: Request) {
 
         // Se l'utente non esiste o non ha password (OAuth-only)
         if (!user || !user.password) {
-            // Eseguiamo un hash fittizio per evitare timing attacks
+            // Timing attack protection
             await bcrypt.compare(password, '$2a$10$xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
             return NextResponse.json(DENIED, { status: 401 });
         }
@@ -37,15 +52,19 @@ export async function POST(req: Request) {
             return NextResponse.json(DENIED, { status: 401 });
         }
 
-        // 4. Verifica se ha il ruolo SUPERUSER
-        if (user.role !== 'SUPERUSER') {
-            // Stesso messaggio generico — non rivela che l'utente esiste ma non è admin
+        // 4. Verifica se ha il ruolo SUPERUSER usando l'ENUM
+        // Usando UserRole.SUPERUSER evitiamo errori di battitura come 'SUPER_USER' o 'superuser'
+        if (user.role !== UserRole.SUPERUSER) {
             return NextResponse.json(DENIED, { status: 401 });
         }
 
-        // 5. Successo: l'utente è chi dice di essere ed è un superadmin
-        // Non restituiamo dati sensibili, solo la conferma per attivare il 2FA sul front-end
-        return NextResponse.json({ isSuperAdmin: true }, { status: 200 });
+        // 5. Successo
+        // Restituiamo anche il role per permettere al frontend (SuperSignInForm) 
+        // di fare il check extra che abbiamo aggiunto prima.
+        return NextResponse.json(
+            { isSuperAdmin: true, role: user.role }, 
+            { status: 200 }
+        );
 
     } catch (error) {
         console.error('Admin Precheck Error:', error);

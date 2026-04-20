@@ -29,7 +29,9 @@
     "invalidFormat": "は無効です",
     "tooShort": "は短すぎます（最小 {min} 文字）",
     "tooLong": "は長すぎます（最大 {max} 文字）",
-    "superAdminError": "ユーザーが見つかりましたが、このルートへのアクセス権限がありません。専用ポータルからログインしてください。"
+    "superAdminError": "ユーザーが見つかりましたが、このルートへのアクセス権限がありません。専用ポータルからログインしてください。",
+    "prev": "前へ",
+    "next": "次へ"
   },
   "Home": {
     "title": "革新的なクイズプラットフォーム",
@@ -405,6 +407,7 @@
     "errorMfa": "認証コードが間違っているか、有効期限が切れています。",
     "buttonContinue": "次へ",
     "buttonAuthorize": "アクセスを許可する",
+    "verifying": "検証中",
     "backButton": "認証情報に戻る"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "アクティブなプラン",
       "revenue": "総収益",
       "analytics": "システム分析",
+      "errorLoadingStats": "統計の読み込み中にエラーが発生しました",
       "charts": {
         "activePlans": "アクティブプラン",
         "revenue": "収益",
@@ -743,7 +747,9 @@
     "statusActive": "有効",
     "statusInactive": "無効",
     "uploadLogo": "ロゴをアップロード",
-    "changeLogo": "ロゴを変更"
+    "changeLogo": "ロゴを変更",
+    "prev": "前へ",
+    "next": "次へ"
   },
   "ThemeForm": {
     "createTitle": "新しいテーマを作成",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "このコードは初回のお客様専用です。",
       "discountRow": "割引 ({percent}%)",
       "remove": "削除"
-    }
+    },
+    "prev": "前へ",
+    "next": "次へ"
   },
   "DiscountRules": {
     "title": "割引ルール",
@@ -1031,7 +1039,9 @@
     "statusActive": "有効",
     "statusInactive": "無効",
     "monthsPrefix": "最低期間",
-    "monthsSuffix": "ヶ月"
+    "monthsSuffix": "ヶ月",
+    "prev": "前へ",
+    "next": "次へ"
   },
   "PartnerDiscountForm": {
     "createTitle": "パートナー割引を作成",

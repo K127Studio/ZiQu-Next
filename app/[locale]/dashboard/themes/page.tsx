@@ -3,17 +3,19 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
-import { Plus, Edit2 } from "lucide-react";
-import { Link } from '@/lib/navigation';
-import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
-import DeleteThemeButton from "@/components/superadmin/themes/DeleteThemeButton";
-import { Card, CardBody, CardFooter } from "@/components/common/card";
-import { Button } from "@/components/common/button";
+import { ThemesClientWrapper } from "@/components/superadmin/themes/ThemesClientWrapper";
 
 export const dynamic = "force-dynamic";
 
-export default async function ThemesPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ThemesPage({ 
+    params, 
+    searchParams 
+}: { 
+    params: Promise<{ locale: string }>;
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
     const { locale } = await params;
+    const resolvedSearchParams = await searchParams;
     const session = await getServerSession(authOptions);
     const t = await getTranslations('SuperAdmin');
 
@@ -21,119 +23,51 @@ export default async function ThemesPage({ params }: { params: Promise<{ locale:
         redirect(`/${locale}/dashboard`);
     }
 
-    const themesRaw = await prisma.theme.findMany({
-        orderBy: {
-            createdAt: 'desc'
-        },
-        select: {
-            id: true,
-            name: true,
-            primaryColor: true,
-            secondaryColor: true,
-            createdAt: true,
-            bgImage: true,
-            bgMediaType: true,
-        }
-    });
+    const page = Number(resolvedSearchParams.page) || 1;
+    const limit = Number(resolvedSearchParams.limit) || 12;
+    const q = typeof resolvedSearchParams.q === 'string' ? resolvedSearchParams.q.trim() : '';
+    const skip = (page - 1) * limit;
+
+    const where = q ? {
+        name: { contains: q, mode: 'insensitive' as const }
+    } : {};
+
+    const [themesRaw, totalItems] = await Promise.all([
+        prisma.theme.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true,
+                name: true,
+                primaryColor: true,
+                secondaryColor: true,
+                createdAt: true,
+                bgImage: true,
+                bgMediaType: true,
+            },
+            skip,
+            take: limit
+        }),
+        prisma.theme.count({ where })
+    ]);
 
     const themes = themesRaw.map(t => ({
         ...t,
         hasBgImage: !!t.bgImage,
         isVideo: t.bgMediaType?.startsWith('video/') || false,
-        // Remove the actual buffers from the data passed to Client Components / UI
         bgImage: undefined,
     }));
 
     return (
-        <div className="space-y-8">
-            <DashboardTabHeading
-                title={t('themesTitle')}
-                subtitle={t('themesSubtitle')}
-                sticky={false}
-            >
-                <Button
-                    href={`/dashboard/themes/create`}
-                    icon={<Plus size={16} />}
-                    variant="primary"
-                    size="md"
-                >
-                    {t('createTheme')}
-                </Button>
-            </DashboardTabHeading>
-    
-
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {themes.map((theme) => (
-                    <Card key={theme.id}>
-
-                        <CardBody className="p-0">
-                            <div
-                                className="h-32 w-full relative overflow-hidden"
-                                style={{
-                                    backgroundColor: theme.primaryColor || '#c27aff',
-                                    backgroundImage: (theme.hasBgImage && !theme.isVideo) ? `url(/api/theme/media?type=bgImage&themeId=${theme.id})` : 'none',
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center'
-                                }}
-                            >
-                                {theme.hasBgImage && theme.isVideo && (
-                                    <video
-                                        src={`/api/theme/media?type=bgImage&themeId=${theme.id}`}
-                                        muted
-                                        playsInline
-                                        preload="metadata"
-                                        className="absolute inset-0 w-full h-full object-cover"
-                                    />
-                                )}
-                                <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-                                <div className="absolute bottom-4 left-6">
-                                    <h3 className="text-white text-2xl font-black uppercase tracking-tight">
-                                        {theme.name}
-                                    </h3>
-                                </div>
-                            </div>
-                            <div className="px-6 py-4 space-y-4">
-
-                                <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                    <span>{t('primary')}</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.primaryColor || '#ccc' }}></span>
-                                        {theme.primaryColor}
-                                    </div>
-                                </div>
-                                <div className="flex justify-between items-center text-xs uppercase font-black tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
-                                    <span>{t('secondary')}</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="w-4 h-4 rounded-full border border-custom-dark/10 shadow-inner" style={{ backgroundColor: theme.secondaryColor || '#ccc' }}></span>
-                                        {theme.secondaryColor}
-                                    </div>
-                                </div>
-                            </div>
-                        </CardBody>
-                        <CardFooter>
-                            <div className="flex justify-end items-center">
-
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        href={`/dashboard/themes/edit/${theme.id}`}
-                                        icon={<Edit2 size={16} />}
-                                        variant="outline"
-                                        size="xs"
-                                    ></Button>
-                                    <DeleteThemeButton id={theme.id} />
-                                </div>
-                            </div>
-                        </CardFooter>
-                    </Card>
-                ))}
-            </div>
-
-            {themes.length === 0 && (
-                <div className="text-center py-20 bg-white/50 dark:bg-custom-dark/50 rounded-4xl border border-dashed border-custom-dark/20 dark:border-custom-cream/20 font-medium">
-                    {t('noThemes')}
-                </div>
-            )}
+        <div className="animate-in fade-in duration-700">
+            <ThemesClientWrapper 
+                initialThemes={themes}
+                totalItems={totalItems}
+                totalPages={Math.ceil(totalItems / limit)}
+                currentPage={page}
+                currentLimit={limit}
+                currentSearch={q}
+            />
         </div>
     );
 }

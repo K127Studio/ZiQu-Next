@@ -4,43 +4,74 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getHostPartnerDiscounts } from "@/lib/partner-discounts";
 
+// 1. IL NOSTRO TIPO FRONTEND (Rimane così)
+import { AuthenticatedUser, UserRole } from "@/types";
+import { PartnerDiscount } from "@/types/templates/dashboard/partner-discounts";
+
+// 2. IL TIPO DEL DATABASE (Lo importiamo assegnandogli un Alias!)
+import { Prisma, PartnerDiscount as PrismaPartnerDiscount } from "@prisma/client";
+
 export async function GET(req: Request) {
     try {
         const session = await getServerSession(authOptions);
+        const user = session?.user as AuthenticatedUser | undefined;
 
-        if (!session?.user || !(session.user as any).id) {
+        if (!user?.id) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
-
-        // 1. SuperAdmin: Get all discounts with search support
-        if (userRole === "SUPERUSER") {
+        if (user.role === UserRole.SUPERUSER) {
             const { searchParams } = new URL(req.url);
-            const query = searchParams.get("q") || "";
+            const query = searchParams.get("q")?.trim() || "";
 
-            const p = prisma as any;
-            const discounts = await p.partnerDiscount.findMany({
-                where: query ? {
+            // 1. Leggiamo pagina e limite dall'URL (default: pagina 1, limite 20)
+            const page = Number(searchParams.get("page")) || 1;
+            const limit = Number(searchParams.get("limit")) || 12;
+            const skip = (page - 1) * limit;
+
+            let whereClause: Prisma.PartnerDiscountWhereInput = {};
+            if (query) {
+                whereClause = {
                     OR: [
                         { title: { contains: query, mode: 'insensitive' } },
                         { description: { contains: query, mode: 'insensitive' } }
                     ]
-                } : {},
-                orderBy: { createdAt: 'desc' }
-            });
+                };
+            }
 
-            // Map logo to URL if it exists (returning bool for list optimization)
-            const data = discounts.map((d: any) => ({
-                ...d,
+            // 2. Chiediamo a Prisma di fare sia il conteggio che l'estrazione paginata
+            const [discounts, totalItems] = await Promise.all([
+                prisma.partnerDiscount.findMany({
+                    where: whereClause,
+                    orderBy: { createdAt: 'desc' },
+                    skip, // <-- Salta i record precedenti
+                    take: limit // <-- Prende solo i 20 richiesti
+                }),
+                prisma.partnerDiscount.count({ where: whereClause })
+            ]);
+
+            const data: PartnerDiscount[] = discounts.map((d: PrismaPartnerDiscount) => ({
+                id: d.id,
+                title: d.title,
+                description: d.description,
+                discountCode: d.discountCode,
+                affiliateUrl: d.affiliateUrl,
+                requiredMonths: d.requiredMonths,
+                isActive: d.isActive,
+                createdAt: d.createdAt,
+                updatedAt: d.updatedAt,
                 logo: !!d.logo
             }));
 
-            return NextResponse.json(data);
+            // 3. Restituiamo un oggetto strutturato (non più un array piatto)
+            return NextResponse.json({
+                discounts: data,
+                totalItems,
+                totalPages: Math.ceil(totalItems / limit)
+            });
         }
 
-        // 2. Quiz Host: Get filtered discounts based on seniority
-        const discountsResult = await getHostPartnerDiscounts((session.user as any).id);
+        const discountsResult = await getHostPartnerDiscounts(user.id);
         return NextResponse.json(discountsResult);
 
     } catch (error: any) {
@@ -50,11 +81,12 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+    // ... il codice della POST rimane identico a prima ...
     try {
         const session = await getServerSession(authOptions);
+        const user = session?.user as AuthenticatedUser | undefined;
 
-        // Only SuperAdmins can create discounts
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!user || user.role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Forbidden: SuperAdmin only" }, { status: 403 });
         }
 
@@ -63,7 +95,7 @@ export async function POST(req: Request) {
         const description = formData.get("description") as string;
         const discountCode = formData.get("discountCode") as string;
         const affiliateUrl = formData.get("affiliateUrl") as string;
-        const requiredMonths = parseInt(formData.get("requiredMonths") as string || "0");
+        const requiredMonths = parseInt(formData.get("requiredMonths") as string || "0", 10);
         const isActive = formData.get("isActive") === "true";
         const logoFile = formData.get("logo") as File | null;
 
@@ -71,14 +103,13 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Title, Affiliate URL and Description are required" }, { status: 400 });
         }
 
-        let logoBuffer: Uint8Array | null = null;
+        let logoBuffer: Buffer | null = null;
         if (logoFile && logoFile.size > 0) {
             const bytes = await logoFile.arrayBuffer();
-            logoBuffer = new Uint8Array(bytes);
+            logoBuffer = Buffer.from(bytes);
         }
 
-        const p = prisma as any;
-        const newDiscount = await p.partnerDiscount.create({
+        const newDiscount = await prisma.partnerDiscount.create({
             data: {
                 title,
                 description,
@@ -90,7 +121,21 @@ export async function POST(req: Request) {
             }
         });
 
-        return NextResponse.json(newDiscount);
+        const responseData: PartnerDiscount = {
+            id: newDiscount.id,
+            title: newDiscount.title,
+            description: newDiscount.description,
+            discountCode: newDiscount.discountCode,
+            affiliateUrl: newDiscount.affiliateUrl,
+            requiredMonths: newDiscount.requiredMonths,
+            isActive: newDiscount.isActive,
+            createdAt: newDiscount.createdAt,
+            updatedAt: newDiscount.updatedAt,
+            logo: !!newDiscount.logo
+        };
+
+        return NextResponse.json(responseData);
+
     } catch (error: any) {
         console.error("[PartnerDiscounts POST Error]:", error);
         return NextResponse.json({ error: error.message }, { status: 500 });

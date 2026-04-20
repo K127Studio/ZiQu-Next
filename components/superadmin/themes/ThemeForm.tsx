@@ -19,6 +19,7 @@ import { Inter, Roboto, Outfit, Playfair_Display, Montserrat, Fira_Code, Comic_N
 import { Button } from '@/components/common/button';
 import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { validateForm } from '@/lib/validator'; // IMPORT DELLA VALIDAZIONE
+import { Theme } from '@/types';
 
 const inter = Inter({ subsets: ['latin'] });
 const roboto = Roboto({ weight: ['400', '700', '900'], subsets: ['latin'] });
@@ -44,19 +45,17 @@ interface CustomFont {
     url: string;
 }
 
+type ThemeFormData = Omit<Theme, 'bgImage' | 'soundtrack' | 'createdAt' | 'updatedAt'> & {
+    bgImage?: string | File | null;
+    soundtrack?: string | File | null;
+    // Helper già presenti
+    hasSoundtrack?: boolean;
+    soundtrackUrl?: string;
+    soundtrackName?: string;
+};
+
 interface ThemeFormProps {
-    initialData?: {
-        id?: string;
-        name: string;
-        primaryColor: string;
-        secondaryColor: string;
-        fontFamily: string;
-        bgImage: string;
-        bgMediaType?: string;
-        soundtrackUrl: string;
-        hasSoundtrack?: boolean;
-        soundtrackName?: string;
-    };
+    initialData?: Partial<ThemeFormData>; // Usiamo il nostro tipo modificato
     mode?: 'CREATE' | 'EDIT';
 }
 
@@ -75,6 +74,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
     const fontInputRef = useRef<HTMLInputElement>(null);
 
     const [bgImage, setBgImage] = useState<File | string | null>(initialData?.bgImage || null);
+    const [bgPreview, setBgPreview] = useState<string | null>(typeof initialData?.bgImage === 'string' ? initialData.bgImage : null);
     const [bgMediaType, setBgMediaType] = useState<string | null>(initialData?.bgMediaType || null);
     const [soundtrack, setSoundtrack] = useState<File | string | null>(initialData?.soundtrackUrl || null);
     const [hasExistingSoundtrack, setHasExistingSoundtrack] = useState(initialData?.hasSoundtrack || false);
@@ -90,6 +90,18 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
             .then(data => setCustomFonts(data.fonts || []))
             .catch(() => { });
     }, []);
+
+    useEffect(() => {
+        if (bgImage instanceof File) {
+            const objectUrl = URL.createObjectURL(bgImage);
+            setBgPreview(objectUrl);
+            return () => URL.revokeObjectURL(objectUrl); // Cleanup fondamentale
+        } else if (typeof bgImage === 'string') {
+            setBgPreview(bgImage);
+        } else {
+            setBgPreview(null);
+        }
+    }, [bgImage]);
 
     const handleFontUpload = async (file: File) => {
         if (!file.name.toLowerCase().endsWith('.otf')) {
@@ -123,10 +135,12 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
             fontFamily: { label: t('fontFamily'), required: true },
             bgImage: {
                 label: t('bgMedia'),
-                required: true,
+                // In EDIT è obbligatorio solo se non c'era già un'immagine
+                required: mode === 'CREATE',
                 allowedMimeTypes: ['image/*', 'video/*'],
                 allowedExtensions: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm']
             },
+            // Soundtrack rimane opzionale
             soundtrack: {
                 label: t('soundtrack'),
                 allowedMimeTypes: ['audio/*'],
@@ -236,7 +250,7 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                 </Button>
             </DashboardTabHeading>
 
-    
+
 
             {/* ERROR BANNER */}
             {error && (
@@ -464,18 +478,32 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                             <label className="text-xs font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-1">
                                 {t('bgMedia')} <span className="text-red-500 ml-1">*</span>
                             </label>
-                            {bgImage ? (
+                            {bgPreview ? (
                                 <div className="relative w-full h-40 rounded-2xl overflow-hidden border border-custom-dark/10 dark:border-custom-cream/10 group shadow-sm">
-                                    {bgImage instanceof File && bgImage.type.startsWith('video/') ? (
-                                        <video src={URL.createObjectURL(bgImage)} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-                                    ) : (typeof bgImage === 'string' && bgMediaType?.startsWith('video/')) ? (
-                                        <video src={bgImage} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                                    {bgMediaType?.startsWith('video/') ? (
+                                        <video
+                                            src={bgPreview}
+                                            autoPlay
+                                            loop
+                                            muted
+                                            playsInline
+                                            className="w-full h-full object-cover"
+                                        />
                                     ) : (
-                                        <img src={bgImage instanceof File ? URL.createObjectURL(bgImage) : bgImage} alt="Bg Preview" className="w-full h-full object-cover" />
+                                        <img
+                                            src={bgPreview}
+                                            alt="Bg Preview"
+                                            className="w-full h-full object-cover"
+                                        />
                                     )}
                                     <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-all" />
                                     <button
-                                        onClick={() => { setBgImage(null); setBgMediaType(null); }}
+                                        type="button"
+                                        onClick={() => {
+                                            setBgImage(null);
+                                            setBgMediaType(null);
+                                            setBgPreview(null);
+                                        }}
                                         className="absolute top-3 right-3 bg-red-500/90 backdrop-blur-sm text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 shadow-lg"
                                     >
                                         <X size={14} />
@@ -497,10 +525,18 @@ export function ThemeForm({ initialData, mode = 'CREATE' }: ThemeFormProps) {
                                         </p>
                                         <p className="text-[10px] text-custom-dark/30 dark:text-custom-cream/30 mt-1">JPG, PNG, GIF, MP4, WEBM</p>
                                     </div>
-                                    <input type="file" accept="image/*,video/*" className="hidden" onChange={(e) => {
-                                        const file = e.target.files?.[0];
-                                        if (file) { setBgImage(file); setBgMediaType(file.type); }
-                                    }} />
+                                    <input
+                                        type="file"
+                                        accept="image/*,video/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                setBgImage(file);
+                                                setBgMediaType(file.type);
+                                            }
+                                        }}
+                                    />
                                 </label>
                             )}
                         </div>

@@ -65,7 +65,7 @@ export function PromotionEditModal({ isOpen, onClose, onSave, promo }: Promotion
         setError('');
 
         try {
-            const res = await fetch('/api/superuser/promo-codes', {
+            const res = await fetch('/api/superadmin/promo-codes', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

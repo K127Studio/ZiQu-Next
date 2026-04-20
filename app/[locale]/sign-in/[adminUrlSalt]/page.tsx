@@ -1,4 +1,4 @@
-// app/[locale]/superadmin/[salt]/page.tsx
+// app/[locale]/sign-in/[adminUrlSalt]/page.tsx
 import { notFound } from 'next/navigation';
 import LoginForm from '@/components/superadmin/sign-in/SignInForm';
 

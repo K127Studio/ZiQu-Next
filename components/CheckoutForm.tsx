@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import {
     CreditCard,
-    User,
+    User as UserIcon,
     MapPin,
     Phone,
     Loader2,
@@ -18,29 +18,13 @@ import {
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/navigation';
 import { getCurrencySymbol } from '@/lib/currencies';
+import {
+    UserProfile,
+    PromoVerifyResponse,
+    SubscriptionResponse,
+    CheckoutFormProps
+} from '@/types/templates/checkout';
 
-interface UserProfile {
-    name: string;
-    email: string;
-    phone: string;
-    country: string;
-    city: string;
-    street: string;
-    zipCode: string;
-}
-
-interface PlanDetails {
-    id: string;
-    amount: number;
-    currency: string;
-    interval: string;
-    productName: string;
-}
-
-interface CheckoutFormProps {
-    initialProfile: UserProfile;
-    plan: PlanDetails;
-}
 
 export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
     const t = useTranslations('Checkout');
@@ -94,9 +78,8 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: coupon }),
             });
-            const data = await res.json();
+            const data: PromoVerifyResponse = await res.json();
             if (!res.ok) {
-                // Check if the error is a translation key
                 throw new Error(data.error || 'invalidCoupon');
             }
             setAppliedPromo({
@@ -126,10 +109,8 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
         setError(null);
 
         try {
-            // 1. If profile was edited but not saved, save it first
             if (isProfileEditing) await handleUpdateProfile();
 
-            // 2. Create subscription on server
             const res = await fetch('/api/checkout/create-subscription', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -140,10 +121,9 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                 }),
             });
 
-            const resData = await res.json();
+            const resData: SubscriptionResponse = await res.json();
             if (resData.error) throw new Error(resData.error);
 
-            // 3. Confirm payment with Stripe
             const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(resData.clientSecret, {
                 payment_method: {
                     card: elements.getElement(CardElement)!,
@@ -154,7 +134,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                             line1: profile.street,
                             city: profile.city,
                             postal_code: profile.zipCode,
-                            country: profile.country, // Default to Italy if not ISO
+                            country: profile.country,
                         }
                     }
                 }
@@ -162,8 +142,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
 
             if (stripeError) throw new Error(stripeError.message);
 
-            if (paymentIntent.status === 'succeeded') {
-                // 4. Complete subscription in DB
+            if (paymentIntent && paymentIntent.status === 'succeeded') {
                 await fetch('/api/checkout/complete-payment', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -187,7 +166,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-custom-purple/10 flex items-center justify-center">
-                                <User className="text-custom-purple" size={20} />
+                                <UserIcon className="text-custom-purple" size={20} />
                             </div>
                             <h2 className="text-xl font-black uppercase tracking-tight text-custom-dark dark:text-custom-cream">{t('billingDetails')}</h2>
                         </div>
@@ -203,12 +182,47 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <InputGroup label={t('fullName')} name="name" value={profile.name} onChange={handleProfileChange} icon={<User size={16} />} />
-                        <InputGroup label={t('email')} name="email" value={profile.email} disabled />
-                        <InputGroup label={t('phone')} name="phone" value={profile.phone} onChange={handleProfileChange} icon={<Phone size={16} />} />
-                        <InputGroup label={t('street')} name="street" value={profile.street} onChange={handleProfileChange} icon={<MapPin size={16} />} />
-                        <InputGroup label={t('city')} name="city" value={profile.city} onChange={handleProfileChange} icon={<MapPin size={16} />} />
-                        <InputGroup label={t('zipCode')} name="zipCode" value={profile.zipCode} onChange={handleProfileChange} icon={<MapPin size={16} />} />
+                        <InputGroup
+                            label={t('fullName')}
+                            name="name"
+                            value={profile.name ?? ""} // Fallback qui
+                            onChange={handleProfileChange}
+                            icon={<UserIcon size={16} />}
+                        />
+                        <InputGroup
+                            label={t('email')}
+                            name="email"
+                            value={profile.email ?? ""} // Fallback qui
+                            disabled
+                        />
+                        <InputGroup
+                            label={t('phone')}
+                            name="phone"
+                            value={profile.phone ?? ""} // Fallback qui
+                            onChange={handleProfileChange}
+                            icon={<Phone size={16} />}
+                        />
+                        <InputGroup
+                            label={t('street')}
+                            name="street"
+                            value={profile.street ?? ""} // Fallback qui
+                            onChange={handleProfileChange}
+                            icon={<MapPin size={16} />}
+                        />
+                        <InputGroup
+                            label={t('city')}
+                            name="city"
+                            value={profile.city ?? ""} // Fallback qui
+                            onChange={handleProfileChange}
+                            icon={<MapPin size={16} />}
+                        />
+                        <InputGroup
+                            label={t('zipCode')}
+                            name="zipCode"
+                            value={profile.zipCode ?? ""} // Fallback qui
+                            onChange={handleProfileChange}
+                            icon={<MapPin size={16} />}
+                        />
                     </div>
                 </section>
 
@@ -228,7 +242,7 @@ export function CheckoutForm({ initialProfile, plan }: CheckoutFormProps) {
                                 style: {
                                     base: {
                                         fontSize: '16px',
-                                        color: '#ffffff', // This should be dynamic but hardcoded for dark theme
+                                        color: '#ffffff',
                                         '::placeholder': { color: '#ffffff66' },
                                     },
                                     invalid: { color: '#ef4444' },

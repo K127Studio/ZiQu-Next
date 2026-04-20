@@ -87,12 +87,12 @@ export async function POST(req: Request) {
 
                 // IMPORTANT: Check for any PENDING plans before creating a default fallback
                 // If a user is in the middle of checkout, there will be a PENDING plan.
-                const pendingPlan = await (prisma as any).subscriptionPlan.findFirst({
+                const pendingPlan = await prisma.subscriptionPlan.findFirst({
                     where: { hostId, status: 'PENDING' }
                 });
 
                 if (subId && !pendingPlan) {
-                    activePlan = await (prisma as any).subscriptionPlan.create({
+                    activePlan = await prisma.subscriptionPlan.create({
                         data: {
                             hostId,
                             subscriptionId: subId,

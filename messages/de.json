@@ -29,7 +29,9 @@
     "invalidFormat": "ist ungültig",
     "tooShort": "ist zu kurz (min {min} Zeichen)",
     "tooLong": "ist zu lang (max {max} Zeichen)",
-    "superAdminError": "Benutzer gefunden, aber für diese Route nicht autorisiert. Bitte loggen Sie sich über das dafür vorgesehene Portal ein."
+    "superAdminError": "Benutzer gefunden, aber für diese Route nicht autorisiert. Bitte loggen Sie sich über das dafür vorgesehene Portal ein.",
+    "prev": "Zurück",
+    "next": "Weiter"
   },
   "Home": {
     "title": "Innovative Quiz-Plattform",
@@ -405,6 +407,7 @@
     "errorMfa": "Authenticator-Code falsch oder abgelaufen.",
     "buttonContinue": "Weiter",
     "buttonAuthorize": "Zugang autorisieren",
+    "verifying": "Überprüfen",
     "backButton": "Zurück zu den Anmeldedaten"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "Aktive Pläne",
       "revenue": "Gesamtumsatz",
       "analytics": "Systemanalysen",
+      "errorLoadingStats": "Fehler beim Laden der Statistiken",
       "charts": {
         "activePlans": "Aktive Pläne",
         "revenue": "Umsatz",
@@ -743,7 +747,9 @@
     "statusActive": "Aktiv",
     "statusInactive": "Inaktiv",
     "uploadLogo": "Logo hochladen",
-    "changeLogo": "Logo ändern"
+    "changeLogo": "Logo ändern",
+    "prev": "Zurück",
+    "next": "Weiter"
   },
   "ThemeForm": {
     "createTitle": "Neues Theme erstellen",
@@ -886,8 +892,8 @@
     "noEmail": "Keine E-Mail angegeben",
     "subscriptionCount": "{count, plural, one {# ABONNEMENT} other {# ABONNEMENTS}}",
     "show": "Anzeigen",
-    "prev": "Vorherige",
-    "next": "Nächste",
+    "prev": "Zurück",
+    "next": "Weiter",
     "showing": "Zeige {from} - {to} von {total}",
     "promoCodes": "Promo-Codes",
     "collaboratesSince": "Zusammenarbeit seit",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "Dieser Code gilt nur für Neukunden.",
       "discountRow": "Rabatt ({percent}%)",
       "remove": "Entfernen"
-    }
+    },
+    "prev": "Zurück",
+    "next": "Weiter"
   },
   "DiscountRules": {
     "title": "Rabattregeln",
@@ -1031,7 +1039,9 @@
     "statusActive": "Aktiv",
     "statusInactive": "Inaktiv",
     "monthsPrefix": "Mindestmonate",
-    "monthsSuffix": "Monate"
+    "monthsSuffix": "Monate",
+    "prev": "Zurück",
+    "next": "Weiter"
   },
   "PartnerDiscountForm": {
     "createTitle": "Partner-Rabatt erstellen",

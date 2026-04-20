@@ -29,7 +29,9 @@
     "invalidFormat": "n'est pas valide",
     "tooShort": "est trop court (min {min} caractères)",
     "tooLong": "est trop long (max {max} caractères)",
-    "superAdminError": "Utilisateur trouvé mais non autorisé sur cette page. Veuillez vous connecter via le portail dédié."
+    "superAdminError": "Utilisateur trouvé mais non autorisé sur cette page. Veuillez vous connecter via le portail dédié.",
+    "prev": "Précédent",
+    "next": "Suivant"
   },
   "Home": {
     "title": "Plateforme de Quiz Innovante",
@@ -405,6 +407,7 @@
     "errorMfa": "Code Authenticator incorrect ou expiré.",
     "buttonContinue": "Continuer",
     "buttonAuthorize": "Autoriser l'Accès",
+    "verifying": "Vérification",
     "backButton": "Retour aux identifiants"
   },
   "SignUp": {
@@ -522,6 +525,7 @@
     "renewal": "Renouvellement",
     "sessionsLeft": "Sessions Restantes",
     "activeQuiz": "Quiz Actifs",
+    "errorLoadingStats": "Erreur lors du chargement des statistiques",
     "superuser": {
       "title": "Tableau de Bord Superutilisateur",
       "subtitle": "Gestion globale du système",
@@ -567,8 +571,8 @@
     "deleteUser": "Supprimer l'Utilisateur",
     "noHosts": "Aucun hôte trouvé correspondant à vos critères.",
     "showing": "Affichage de {from} à {to} sur {total} entrées",
-    "prev": "Préc.",
-    "next": "Suiv.",
+    "prev": "Précédent",
+    "next": "Suivant",
     "unassigned": "Non assigné",
     "modify": "Modifier",
     "deleteUserTitle": "Supprimer l'Utilisateur",
@@ -743,7 +747,9 @@
     "statusActive": "Actif",
     "statusInactive": "Inactif",
     "uploadLogo": "Télécharger un Logo",
-    "changeLogo": "Changer le Logo"
+    "changeLogo": "Changer le Logo",
+    "prev": "Précédent",
+    "next": "Suivant"
   },
   "ThemeForm": {
     "createTitle": "Créer un Nouveau Thème",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "Ce code est réservé aux nouveaux clients.",
       "discountRow": "Réduction ({percent}%)",
       "remove": "Retirer"
-    }
+    },
+    "prev": "Précédent",
+    "next": "Suivant"
   },
   "DiscountRules": {
     "title": "Règles de Réduction",
@@ -1031,7 +1039,9 @@
     "statusActive": "Actif",
     "statusInactive": "Inactif",
     "monthsPrefix": "Mois Minimum",
-    "monthsSuffix": "Mois"
+    "monthsSuffix": "Mois",
+    "prev": "Précédent",
+    "next": "Suivant"
   },
   "PartnerDiscountForm": {
     "createTitle": "Créer une Réduction Partenaire",

@@ -123,7 +123,7 @@ export function PromotersClientWrapper({
         if (!promoterDetails[promoterId]) {
             setIsLoadingDetails(prev => ({ ...prev, [promoterId]: true }));
             try {
-                const res = await fetch(`/api/superuser/promoters/${promoterId}/details`);
+                const res = await fetch(`/api/superadmin/promoters/${promoterId}/details`);
                 if (res.ok) {
                     const data = await res.json();
                     setPromoterDetails(prev => ({ ...prev, [promoterId]: data }));
@@ -140,7 +140,7 @@ export function PromotersClientWrapper({
         if (!promoterToDelete) return;
         setIsDeleting(true);
         try {
-            const res = await fetch(`/api/superuser/promoters?id=${promoterToDelete.id}`, {
+            const res = await fetch(`/api/superadmin/promoters?id=${promoterToDelete.id}`, {
                 method: 'DELETE'
             });
             if (res.ok) {
@@ -236,9 +236,9 @@ export function PromotersClientWrapper({
 
                             <AccordionBody>
                                 {isLoadingDetails[promoter.id] ? (
-                                    <div className="flex items-center justify-center py-10 gap-3">
-                                        <Loader2 size={24} className="animate-spin text-custom-purple" />
-                                        <span className="text-xs font-black uppercase tracking-widest text-custom-dark/40">{tCommon('loading')}</span>
+                                    <div className="flex flex-col items-center justify-center py-16 w-full gap-4">
+                                        <Loader2 size={32} className="animate-spin text-custom-purple" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-custom-dark/30 dark:text-custom-cream/30">{tCommon('loading')}</span>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

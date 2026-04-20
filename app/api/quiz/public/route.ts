@@ -88,7 +88,7 @@ export async function GET(req: Request) {
 
     const sanitizedQuiz = {
       ...quiz,
-      isSample: !!(quiz as any).isSample,
+      isSample: !!quiz.isSample,
       host: quiz.host || {
         id: "sample-system",
         userId: "sample-system",
@@ -104,7 +104,7 @@ export async function GET(req: Request) {
         bgMediaType: quiz.theme.bgMediaType,
         hasSoundtrack: !!quiz.theme.soundtrack,
       } : null,
-      questions: (quiz as any).questions.map((q: any) => ({
+      questions: quiz.questions.map((q) => ({
         ...q,
         image: q.image ? true : false
       }))

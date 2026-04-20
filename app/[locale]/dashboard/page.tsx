@@ -1,7 +1,6 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { Link } from '@/lib/navigation';
 import {
     Users,
@@ -20,15 +19,22 @@ import StatsCharts from "@/components/superadmin/dashboard/StatsCharts";
 import { Button } from "@/components/common/button";
 import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { getTranslations } from "next-intl/server";
-import { getCurrencyForHost, formatPrice, convertToUsd, cleanAmount } from "@/lib/currencies";
+import { getCurrencyForHost, formatPrice } from "@/lib/currencies";
 import countryPricesData from "@/lib/country_prices.json";
+
+// NUOVI IMPORT PER API E TIPI GLOBALI
+import { fetchInternal } from "@/lib/api-utils";
+import { AuthenticatedUser } from "@/types";
+
+
+import { SubscriptionPlanWithDetails, HostProfileWithRelations, SuperadminDashboardStats } from "@/types/templates/dashboard";
 export const dynamic = "force-dynamic";
 
 /**
  * Calcola il potenziale guadagno extra generato dall'app per l'host.
+ * @param {string | null | undefined} countryCode - Il codice del paese dell'host.
  * @param {number} totalPlayers - Numero totale di utenti unici collegati.
  * @param {number} sessions - Numero di serate/sessioni di quiz effettuate.
- * @param {number} avgTicket - Scontrino medio standard (default 18€).
  * @param {number} attractionRate - % di nuovi clienti portati dal quiz (default 30%).
  * @param {number} upsellRate - % di incremento spesa per la permanenza (default 25%).
  * @returns {Object} Un oggetto contenente il breakdown del guadagno.
@@ -43,7 +49,8 @@ function getExtraRevenue(
     let avgTicket = 18; // Default fallback
     if (countryCode) {
         const code = countryCode.toLowerCase();
-        const countryData = (countryPricesData as any)[code];
+        // Tipizzazione sicura per il JSON dei prezzi
+        const countryData = (countryPricesData as Record<string, { beer_price: number, dinner_price: number }>)[code];
         if (countryData) {
             avgTicket = countryData.beer_price + countryData.dinner_price;
         }
@@ -83,164 +90,44 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         redirect(`/${locale}/sign-in`);
     }
 
-    const user = session.user as any;
+    // Utilizzo del tipo globale per l'utente della sessione
+    const user = session.user as AuthenticatedUser;
 
-    // Se è un QUIZ_HOST, recuperiamo il suo profilo completo
-    let hostProfile = null;
+    let hostProfile: HostProfileWithRelations | null = null;
     let quizCount = 0;
+
     if (user.role === "QUIZ_HOST") {
-        hostProfile = (await (prisma.quizHost as any).findUnique({
-            where: { userId: user.id },
-            include: {
-                user: { select: { name: true } },
-                _count: {
-                    select: { quizzes: true }
-                },
-                subscriptionPlans: {
-                    where: { status: "ACTIVE" },
-                    orderBy: { createdAt: "desc" },
-                    take: 1,
-                    include: {
-                        subscription: true
-                    }
-                },
-                subscription: true
-            }
-        } as any)) as any;
-        quizCount = hostProfile?._count?.quizzes || 0;
+        // 1. Recuperiamo solo i dati base dell'Host e i conteggi
+        hostProfile = await fetchInternal<HostProfileWithRelations>(`/api/host/${user.id}`);
+        if (hostProfile) {
+            // Estraiamo il conteggio dei quiz in modo sicuro
+            quizCount = hostProfile._count?.quizzes ?? hostProfile.quizzes?.length ?? 0;
+
+            // 2. Chiamata separata alla NUOVA API per ottenere solo i piani ATTIVI di questo specifico host
+            const activePlans = await fetchInternal<SubscriptionPlanWithDetails[]>(
+                `/api/subscription-plans?hostId=${hostProfile.id}&status=ACTIVE`
+            );
+
+            // 3. Assegniamo i piani recuperati all'oggetto hostProfile affinché il resto della pagina (UI)
+            // continui a funzionare esattamente come prima leggendo hostProfile.subscriptionPlans[0]
+            hostProfile.subscriptionPlans = activePlans || [];
+        }
     }
 
     if (user.role === "SUPERUSER") {
-        const totalHosts = await prisma.quizHost.count();
-        const totalQuizzes = await prisma.quiz.count();
-        const activeSubscribers = await prisma.subscriptionPlan.count({
-            where: { status: "ACTIVE" }
-        });
-        const revenuePlans = await prisma.subscriptionPlan.findMany({
-            select: { paidAmount: true, currency: true }
-        });
-
-
-        const totalRevenue = revenuePlans.reduce((sum, plan) =>
-            sum + convertToUsd(plan.paidAmount, plan.currency || 'USD'),
-            0);
-
-        // Per sicurezza estrema sui residui del reduce (floating point error)
-        // puoi fare un'ultima passata, ma usa una logica coerente
-        const finalTotalRevenue = cleanAmount(totalRevenue, 'usd');;
-
-
-
-        // Fetch distribution and timelines for charts
-        const subDistributionRaw = await prisma.subscriptionPlan.groupBy({
-            by: ['subscriptionId'],
-            where: { status: "ACTIVE" },
-            _count: { _all: true }
-        });
-        const subscriptions = await prisma.subscription.findMany({
-            select: { id: true, name: true }
-        });
-        const subDistribution = subDistributionRaw.map(item => ({
-            name: subscriptions.find(s => s.id === item.subscriptionId)?.name || 'Unknown',
-            count: item._count._all
-        }));
-
-        // Calculate unassigned hosts (hosts with no active plan)
-        const unassignedCount = await prisma.quizHost.count({
-            where: {
-                subscriptionPlans: {
-                    none: {
-                        status: "ACTIVE"
-                    }
-                }
-            }
-        });
-
-        if (unassignedCount > 0) {
-            subDistribution.push({
-                name: 'unassigned', // Key for translation
-                count: unassignedCount
-            });
+        // Facciamo un'unica chiamata API centralizzata per tutte le statistiche!
+        const adminStats = await fetchInternal<SuperadminDashboardStats>(
+            '/api/superadmin/stats',
+            86400
+        );
+        // Fallback di sicurezza in caso l'API fallisca
+        if (!adminStats) {
+            return (
+                <div className="p-8 text-center text-red-500">
+                   {t('superuser.errorLoadingStats')}
+                </div>
+            );
         }
-
-        const sixMonthsAgo = new Date();
-        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-        sixMonthsAgo.setDate(1);
-
-        const monthlyRevenueRaw = await prisma.subscriptionPlan.findMany({
-            where: { createdAt: { gte: sixMonthsAgo } },
-            select: { paidAmount: true, createdAt: true, currency: true }
-        });
-
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const revenueByMonth: Record<string, number> = {};
-        const hostsByMonth: Record<string, number> = {};
-
-        for (let i = 0; i < 6; i++) {
-            const d = new Date();
-            d.setMonth(d.getMonth() - i);
-            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
-            revenueByMonth[key] = 0;
-            hostsByMonth[key] = 0;
-        }
-
-        monthlyRevenueRaw.forEach(item => {
-            const d = new Date(item.createdAt);
-            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
-            if (revenueByMonth[key] !== undefined) {
-                revenueByMonth[key] += convertToUsd(item.paidAmount, item.currency || 'USD');
-            }
-        });
-
-        const monthlyHostsRaw = await prisma.quizHost.findMany({
-            where: { createdAt: { gte: sixMonthsAgo } },
-            select: { createdAt: true }
-        });
-
-        monthlyHostsRaw.forEach(item => {
-            const d = new Date(item.createdAt);
-            const key = `${months[d.getMonth()]} ${d.getFullYear()}`;
-            if (hostsByMonth[key] !== undefined) hostsByMonth[key] += 1;
-        });
-
-        // 3. Host Revenue Ranking
-        const hostRankingPlans = await prisma.subscriptionPlan.findMany({
-            select: {
-                hostId: true,
-                paidAmount: true,
-                currency: true
-            }
-        });
-
-        const rankingMap: Record<string, number> = {};
-        hostRankingPlans.forEach(plan => {
-            const usdAmount = convertToUsd(plan.paidAmount, plan.currency || 'USD');
-            rankingMap[plan.hostId] = (rankingMap[plan.hostId] || 0) + usdAmount;
-        });
-
-        const sortedHosts = Object.entries(rankingMap)
-            .sort(([, a], [, b]) => b - a)
-            .slice(0, 5);
-
-        const hostIds = sortedHosts.map(([id]) => id);
-        const hostsInfo = await prisma.quizHost.findMany({
-            where: { id: { in: hostIds } },
-            include: { user: { select: { name: true } } }
-        });
-
-        const hostRanking = sortedHosts.map(([hostId, revenue]) => ({
-            name: hostsInfo.find(h => h.id === hostId)?.user?.name || 'Unknown Host',
-            revenue: revenue
-        }));
-
-        const chartData = {
-            distributions: { subscriptions: subDistribution },
-            timelines: {
-                revenue: Object.entries(revenueByMonth).map(([month, amount]) => ({ month, amount })).reverse(),
-                hosts: Object.entries(hostsByMonth).map(([month, count]) => ({ month, count })).reverse()
-            },
-            ranking: hostRanking
-        };
 
         return (
             <div className="space-y-12">
@@ -249,19 +136,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     subtitle={t('superuser.subtitle')}
                 />
 
-
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                    <StatCard icon={Users} label={t('superuser.hosts')} value={totalHosts.toString()} color="indigo" />
-                    <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value={totalQuizzes.toString()} color="pink" />
-                    <StatCard icon={Trophy} label={t('superuser.activePlans')} value={activeSubscribers.toString()} color="emerald" />
-                    <StatCard icon={Palette} label={t('superuser.revenue')} value={formatPrice(finalTotalRevenue, 'usd')} color="indigo" />
+                    <StatCard icon={Users} label={t('superuser.hosts')} value={adminStats.totalHosts.toString()} color="indigo" />
+                    <StatCard icon={Gamepad2} label={t('superuser.quizzes')} value={adminStats.totalQuizzes.toString()} color="pink" />
+                    <StatCard icon={Trophy} label={t('superuser.activePlans')} value={adminStats.activeSubscribers.toString()} color="emerald" />
+                    <StatCard icon={Palette} label={t('superuser.revenue')} value={formatPrice(adminStats.finalTotalRevenue, 'usd')} color="indigo" />
                 </div>
 
                 <div className="space-y-6">
                     <h2 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase tracking-tight">
                         {t('superuser.analytics')}
                     </h2>
-                    <StatsCharts data={chartData} />
+                    <StatsCharts data={adminStats.chartData} />
                 </div>
             </div>
         );
@@ -288,7 +174,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 <div className="relative z-10 space-y-10">
                     {/* Welcome Header */}
                     <DashboardTabHeading
-                        title={t('welcome', { name: hostProfile?.user?.name || user.name })}
+                        title={t('welcome', { name: hostProfile?.user?.name || user.name || "" })}
                         subtitle={t('subtitle')}
                         invertColors={!!bannerUrl} // Diventa true se bannerUrl esiste
                         sticky={!bannerUrl} // Magari se c'è il banner non vuoi che sia sticky
@@ -419,7 +305,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                             </p>
 
                             {(() => {
-                                const plan = hostProfile.subscriptionPlans[0];
+                                const plan = hostProfile.subscriptionPlans![0];
                                 const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
                                 // For simplicity, sessions played = maxSessions - sessionsLeft
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
@@ -457,7 +343,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
                         <div className="lg:w-2/3 lg:pl-12 mt-8 lg:mt-0 lg:border-l border-white/10 dark:border-custom-dark/10">
                             {(() => {
-                                const plan = hostProfile.subscriptionPlans[0];
+                                const plan = hostProfile.subscriptionPlans![0];
                                 const maxSessions = plan.subscription?.maxSessionsPerMonth || 4;
                                 const sessionsPlayed = Math.max(0, maxSessions - plan.sessionsLeft);
                                 const players = sessionsPlayed === 0 ? 0 : (hostProfile.totalPlayers || 0);
@@ -507,8 +393,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
 }
 
-function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: any, label: string, value: string, color: string, isGlass?: boolean }) {
-    const colorClasses: any = {
+function StatCard({ icon: Icon, label, value, color, isGlass }: { icon: React.ElementType, label: string, value: string, color: string, isGlass?: boolean }) {
+    const colorClasses: Record<string, string> = {
         indigo: "bg-custom-purple/10 dark:bg-custom-purple/30 text-custom-purple dark:text-custom-cyan border-custom-purple/10 dark:border-custom-purple/20",
         pink: "bg-custom-pink/10 dark:bg-custom-pink/30 text-custom-pink border-custom-pink/10 dark:border-custom-pink/20",
         emerald: "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800",

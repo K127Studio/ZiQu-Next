@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import bcrypt from "bcryptjs";
+import { UserRole, AuthenticatedUser } from "@/types";
 
 export async function GET(
     req: NextRequest,
@@ -10,19 +11,41 @@ export async function GET(
 ) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        const user = session?.user as AuthenticatedUser | undefined;
+
+        if (!user) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const { id: hostId } = await params;
-        const host = await prisma.quizHost.findUnique({
-            where: { id: hostId },
+        const { id: paramId } = await params;
+
+        // CONTROLLO DI SICUREZZA FLESSIBILE:
+        // - I SUPERUSER possono accedere a qualsiasi ID.
+        // - I QUIZ_HOST possono accedere SOLO se l'ID richiesto è il loro user.id.
+        if (user.role !== UserRole.SUPERUSER && user.id !== paramId) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
+        // RICERCA IBRIDA:
+        // Siccome il SUPERUSER passa un QuizHost.id ma il QUIZ_HOST passa un User.id,
+        // diciamo a Prisma di cercare in entrambi i campi.
+        const host = await prisma.quizHost.findFirst({
+            where: {
+                OR: [
+                    { id: paramId },
+                    { userId: paramId }
+                ]
+            },
             include: {
                 user: {
                     select: {
                         name: true,
                         email: true
                     }
+                },
+                // Aggiunto perché la Dashboard ha bisogno di sapere quanti quiz ci sono
+                _count: {
+                    select: { quizzes: true }
                 }
             }
         });
@@ -31,7 +54,7 @@ export async function GET(
             return NextResponse.json({ error: "Host not found" }, { status: 404 });
         }
 
-        // Return everything except the actual image buffers to avoid JSON issues and keep response small
+        // Rimuoviamo i buffer delle immagini per non far crashare il JSON
         const { logo, banner, ...rest } = host;
 
         return NextResponse.json({
@@ -50,7 +73,7 @@ export async function PATCH(
 ) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -133,7 +156,7 @@ export async function DELETE(
 ) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== 'SUPERUSER') {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 

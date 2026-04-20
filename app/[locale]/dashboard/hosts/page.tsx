@@ -1,14 +1,21 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
 import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { HostsClientWrapper } from "@/components/superadmin/hosts/HostsClientWrapper";
-import { Prisma } from "@prisma/client";
-import { convertToUsd } from "@/lib/currencies";
+import { fetchInternal } from "@/lib/api-utils";
+import { AuthenticatedUser, UserRole } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+// Interfaccia per la risposta dell'API
+interface AdminHostsResponse {
+    hosts: any[];
+    totalItems: number;
+    totalPages: number;
+    subscriptions: any[];
+}
 
 export default async function HostsPage({
     params,
@@ -22,7 +29,9 @@ export default async function HostsPage({
     const session = await getServerSession(authOptions);
     const t = await getTranslations('SuperAdmin');
 
-    if (!session || (session.user as any).role !== "SUPERUSER") {
+    const user = session?.user as AuthenticatedUser | undefined;
+
+    if (!user || user.role !== UserRole.SUPERUSER) {
         redirect(`/${locale}/dashboard`);
     }
 
@@ -30,109 +39,35 @@ export default async function HostsPage({
     const limit = Number(resolvedSearchParams.limit) || 12;
     const searchString = typeof resolvedSearchParams.q === 'string' ? resolvedSearchParams.q.trim() : '';
 
-    const skip = (page - 1) * limit;
-
-    let whereClause: Prisma.QuizHostWhereInput = {};
-
-    if (searchString) {
-        const normalizedSearch = searchString.replace(/\s+/g, '');
-        const isEmail = searchString.includes('@');
-
-        if (isEmail) {
-            whereClause = { user: { email: { contains: searchString, mode: 'insensitive' } } };
-        } else if (/^\+?[\d\-\(\)]+$/.test(normalizedSearch)) {
-            whereClause = { phone: { contains: normalizedSearch, mode: 'insensitive' } };
-        } else {
-            whereClause = {
-                OR: [
-                    { user: { name: { contains: searchString, mode: 'insensitive' } } },
-                    { user: { email: { contains: searchString, mode: 'insensitive' } } }
-                ]
-            };
-        }
-    }
-
-    // LOAD LEGGERO: Prendiamo solo logo, email, nome, sub e per la revenue. Niente date o conteggi.
-    const [hosts, totalItems, subscriptions, revenueGroups] = await Promise.all([
-        prisma.quizHost.findMany({
-            where: whereClause,
-            select: {
-                id: true,
-                userId: true,
-                logo: true,
-                user: { select: { name: true, email: true } },
-                subscription: { select: { name: true } },
-                subscriptionPlans: {
-                    select: {
-                        stripeCustomerId: true,
-                        stripeSubscriptionId: true,
-                    },
-                    orderBy: { createdAt: 'desc' },
-                    take: 1,
-                }
-            },
-            orderBy: { id: 'desc' },
-            skip,
-            take: limit
-        }),
-        prisma.quizHost.count({ where: whereClause }),
-        prisma.subscription.findMany(),
-        (prisma.subscriptionPlan as any).groupBy({
-            by: ['hostId', 'currency'],
-            _sum: { paidAmount: true },
-            where: { paidAmount: { gt: 0 } }
-        })
-    ]);
-
-    const revenueMap: Record<string, number> = {};
-    for (const group of revenueGroups) {
-        const hostId = (group as any).hostId as string;
-        const currency = ((group as any).currency as string) || 'USD';
-        const amount = (group as any)._sum?.paidAmount ?? 0;
-
-        if (!revenueMap[hostId]) revenueMap[hostId] = 0;
-        revenueMap[hostId] += convertToUsd(amount, currency);
-    }
-
-    const hostsData = hosts.map(h => {
-        const latestPlan = (h as any).subscriptionPlans?.[0];
-        return {
-            id: h.id,
-            userId: h.userId,
-            logo: h.logo ? 'base64_omitted' : null,
-            user: {
-                name: h.user.name,
-                email: h.user.email
-            },
-            subscription: h.subscription ? { name: h.subscription.name } : null,
-            stripeCustomerId: latestPlan?.stripeCustomerId || null,
-            stripeSubscriptionId: latestPlan?.stripeSubscriptionId || null,
-            revenue: revenueMap[h.id] || 0
-        };
+    // Chiamiamo l'API che fa tutto il lavoro di calcolo e database
+    const query = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+        ...(searchString && { q: searchString })
     });
 
-    const totalPages = Math.ceil(totalItems / limit);
+    const data = await fetchInternal<AdminHostsResponse>(`/api/superadmin/hosts?${query.toString()}`, 86400);
+
+    if (!data) {
+        return <div className="p-10 text-center">Error loading hosts...</div>;
+    }
 
     return (
         <div className="space-y-10">
-
-
             <DashboardTabHeading
                 title={t('hostsTitle')}
                 subtitle={t('hostsSubtitle')}
                 sticky={false}
             />
 
-
-
             <HostsClientWrapper
-                initialHosts={hostsData}
+                initialHosts={data.hosts}
                 currentPage={page}
-                totalPages={totalPages}
-                totalItems={totalItems}
+                totalPages={data.totalPages}
+                totalItems={data.totalItems}
                 currentLimit={limit}
                 currentSearch={searchString}
-                subscriptions={subscriptions}
+                subscriptions={data.subscriptions}
             />
         </div>
     );

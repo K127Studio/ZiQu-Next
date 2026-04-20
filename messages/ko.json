@@ -29,7 +29,9 @@
     "invalidFormat": "올바르지 않은 형식입니다",
     "tooShort": "너무 짧습니다 (최소 {min}자)",
     "tooLong": "너무 깁니다 (최대 {max}자)",
-    "superAdminError": "사용자를 찾았지만 이 경로에 대한 권한이 없습니다. 전용 포털을 통해 로그인해 주세요."
+    "superAdminError": "사용자를 찾았지만 이 경로에 대한 권한이 없습니다. 전용 포털을 통해 로그인해 주세요.",
+    "prev": "이전",
+    "next": "다음"
   },
   "Home": {
     "title": "혁신적인 퀴즈 플랫폼",
@@ -405,6 +407,7 @@
     "errorMfa": "Authenticator 코드가 잘못되었거나 만료되었습니다.",
     "buttonContinue": "계속",
     "buttonAuthorize": "접근 승인",
+    "verifying": "확인 중",
     "backButton": "자격 증명으로 돌아가기"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "활성 요금제",
       "revenue": "총 수익",
       "analytics": "시스템 분석",
+      "errorLoadingStats": "통계 로딩 중 오류 발생",
       "charts": {
         "activePlans": "활성 요금제",
         "revenue": "수익",
@@ -743,7 +747,9 @@
     "statusActive": "활성",
     "statusInactive": "비활성",
     "uploadLogo": "로고 업로드",
-    "changeLogo": "로고 변경"
+    "changeLogo": "로고 변경",
+    "prev": "이전",
+    "next": "다음"
   },
   "ThemeForm": {
     "createTitle": "새 테마 생성",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "이 코드는 신규 고객 전용입니다.",
       "discountRow": "할인 ({percent}%)",
       "remove": "제거"
-    }
+    },
+    "prev": "이전",
+    "next": "다음"
   },
   "DiscountRules": {
     "title": "할인 규칙",
@@ -1031,7 +1039,9 @@
     "statusActive": "활성",
     "statusInactive": "비활성",
     "monthsPrefix": "최소 개월 수",
-    "monthsSuffix": "개월"
+    "monthsSuffix": "개월",
+    "prev": "이전",
+    "next": "다음"
   },
   "PartnerDiscountForm": {
     "createTitle": "파트너 할인 생성",

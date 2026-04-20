@@ -20,43 +20,43 @@ import { BaseModal, BaseModalBody } from '@/components/common/base-modal';
 import { validateForm, buildQuizSchema } from '@/lib/validator';
 
 // --- CONFIGURATION CONSTANTS ---
-const QUESTION_OPTIONS: QuestionType[] = [
+const QUESTION_OPTIONS: QUESTION_OPTIONS_TYPE[] = [
     { type: 'TEXT', isPremium: false },
     { type: 'IMAGE', isPremium: true },
     { type: 'PRESSURE', isPremium: false }
 ];
 
-const SCORING_OPTIONS: ScoringType[] = [
+const SCORING_OPTIONS: SCORING_OPTIONS_TYPE[] = [
     { type: 'SINGLE', isPremium: false },
     { type: 'SEMI', isPremium: false },
     { type: 'PENALTY', isPremium: true }
 ];
 
 // --- TYPES ---
-type QuestionType =
+type QUESTION_OPTIONS_TYPE =
     | { type: 'TEXT'; isPremium: false }
     | { type: 'IMAGE'; isPremium: true }
     | { type: 'PRESSURE'; isPremium: false };
 
-type ScoringType =
+type SCORING_OPTIONS_TYPE =
     | { type: 'SINGLE'; isPremium: false }
     | { type: 'SEMI'; isPremium: false }
     | { type: 'PENALTY'; isPremium: true };
 
-interface Answer {
+interface AnswerFormState {
     id?: string;
     text: string;
     points: number;
     isCorrect: boolean;
 }
 
-interface Question {
+interface QuestionFormState {
     id?: string;
     text: string;
     image?: File | string | null;
-    type: QuestionType;
-    scoringType: ScoringType;
-    answers: Answer[];
+    type: QUESTION_OPTIONS_TYPE;
+    scoringType: SCORING_OPTIONS_TYPE;
+    answers: AnswerFormState[];
 }
 
 interface QuizFormProps {
@@ -65,13 +65,14 @@ interface QuizFormProps {
         title: string;
         themeId?: string;
         questionDuration: number;
-        questions: Question[];
+        questions: any[]; // Mapped from QuizSummary or QuizWithQuestions
     };
     mode?: 'CREATE' | 'EDIT';
     availableThemes?: { id: string, name: string }[];
+    currentPlanName?: string;
 }
 
-export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: QuizFormProps) {
+export function QuizForm({ initialData, mode = 'CREATE', availableThemes, currentPlanName }: QuizFormProps) {
     const router = useRouter();
     const t = useTranslations('QuizForm');
     const tCommon = useTranslations('Common');
@@ -79,27 +80,19 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
     const [title, setTitle] = useState(initialData?.title || '');
     const [themeId, setThemeId] = useState(initialData?.themeId || '');
     const [questionDuration, setQuestionDuration] = useState(initialData?.questionDuration || 60);
-    const [questions, setQuestions] = useState<Question[]>(
+    const [questions, setQuestions] = useState<QuestionFormState[]>(
         initialData?.questions.map(q => ({
             ...q,
-            image: q.image ? `/api/quiz/image?questionId=${q.id}&t=${Date.now()}` : null
+            type: QUESTION_OPTIONS.find(o => o.type === (typeof q.type === 'string' ? q.type : q.type.type)) || QUESTION_OPTIONS[0],
+            scoringType: SCORING_OPTIONS.find(o => o.type === (typeof q.scoringType === 'string' ? q.scoringType : q.scoringType.type)) || SCORING_OPTIONS[0],
+            image: q.image ? (typeof q.image === 'string' ? q.image : `/api/quiz/image?questionId=${q.id}&t=${Date.now()}`) : null
         })) || []
     );
     const [loading, setLoading] = useState(false);
     const [validationErrors, setValidationErrors] = useState<string[]>([]);
     const [isPremiumModalOpen, setIsPremiumModalOpen] = useState(false);
-    const [hostPlan, setHostPlan] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetch('/api/host/profile')
-            .then(res => res.json())
-            .then(data => {
-                if (data?.subscriptionPlans?.[0]?.subscription?.name) {
-                    setHostPlan(data.subscriptionPlans[0].subscription.name.toLowerCase());
-                }
-            })
-            .catch(err => console.error('Fetch host profile error:', err));
-    }, []);
+    const hostPlan = currentPlanName?.toLowerCase() || null;
 
     const isPremiumHost = hostPlan === 'premium' || hostPlan === 'ultimate';
 
@@ -107,7 +100,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
     const addQuestion = () => {
         if (questions.length >= 30) return;
 
-        const newQuestion: Question = {
+        const newQuestion: QuestionFormState = {
             id: crypto.randomUUID(),
             text: '',
             type: { type: 'TEXT', isPremium: false },
@@ -127,20 +120,20 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
         setQuestions(questions.filter(q => q.id !== qId));
     };
 
-    const updateQuestion = (qId: string, updates: Partial<Question>) => {
+    const updateQuestion = (qId: string, updates: Partial<QuestionFormState>) => {
         setQuestions(questions.map(q => q.id === qId ? { ...q, ...updates } : q));
     };
 
-    const handleOptionSelect = (qId: string, option: QuestionType | ScoringType, isScoring: boolean) => {
+    const handleOptionSelect = (qId: string, option: QUESTION_OPTIONS_TYPE | SCORING_OPTIONS_TYPE, isScoring: boolean) => {
         if (option.isPremium && !isPremiumHost) {
             setIsPremiumModalOpen(true);
             return;
         }
 
         if (isScoring) {
-            resetScoring(qId, option as ScoringType);
+            resetScoring(qId, option as SCORING_OPTIONS_TYPE);
         } else {
-            updateQuestion(qId, { type: option as QuestionType });
+            updateQuestion(qId, { type: option as QUESTION_OPTIONS_TYPE });
         }
     };
 
@@ -165,7 +158,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
         }));
     };
 
-    const updateAnswer = (qId: string, aId: string, updates: Partial<Answer>) => {
+    const updateAnswer = (qId: string, aId: string, updates: Partial<AnswerFormState>) => {
         setQuestions(questions.map(q => {
             if (q.id === qId) {
                 return {
@@ -177,7 +170,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes }: Quiz
         }));
     };
 
-    const resetScoring = (qId: string, scoringObj: ScoringType) => {
+    const resetScoring = (qId: string, scoringObj: SCORING_OPTIONS_TYPE) => {
         setQuestions(questions.map(q => {
             if (q.id === qId) {
                 const newAnswers = q.answers.map((a, i) => {

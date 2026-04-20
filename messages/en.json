@@ -29,7 +29,9 @@
     "invalidFormat": "is not valid",
     "tooShort": "is too short (min {min} characters)",
     "tooLong": "is too long (max {max} characters)",
-    "superAdminError": "User found but not authorized on this route. Please log in through the dedicated portal."
+    "superAdminError": "User found but not authorized on this route. Please log in through the dedicated portal.",
+    "prev": "Previous",
+    "next": "Next"
   },
   "Home": {
     "title": "Innovative Quiz Platform",
@@ -405,6 +407,7 @@
     "errorMfa": "Authenticator code incorrect or expired.",
     "buttonContinue": "Continue",
     "buttonAuthorize": "Authorize Access",
+    "verifying": "Verifying",
     "backButton": "Back to credentials"
   },
   "SignUp": {
@@ -531,6 +534,7 @@
       "activePlans": "Active Plans",
       "revenue": "Total Revenue",
       "analytics": "System Analytics",
+      "errorLoadingStats": "Error loading stats",
       "charts": {
         "activePlans": "Active Plans",
         "revenue": "Revenue",
@@ -567,7 +571,7 @@
     "deleteUser": "Delete User",
     "noHosts": "No hosts found matching your criteria.",
     "showing": "Showing {from} to {to} of {total} entries",
-    "prev": "Prev",
+    "prev": "Previous",
     "next": "Next",
     "unassigned": "Unassigned",
     "modify": "Modify",
@@ -743,7 +747,9 @@
     "statusActive": "Active",
     "statusInactive": "Inactive",
     "uploadLogo": "Upload Logo",
-    "changeLogo": "Change Logo"
+    "changeLogo": "Change Logo",
+    "prev": "Previous",
+    "next": "Next"
   },
   "ThemeForm": {
     "createTitle": "Create New Theme",
@@ -967,7 +973,9 @@
       "firstTimeOnlyError": "This code is for first-time customers only.",
       "discountRow": "Discount ({percent}%)",
       "remove": "Remove"
-    }
+    },
+    "prev": "Previous",
+    "next": "Next"
   },
   "DiscountRules": {
     "title": "Discount Rules",
@@ -1031,7 +1039,9 @@
     "statusActive": "Active",
     "statusInactive": "Inactive",
     "monthsPrefix": "Min Months",
-    "monthsSuffix": "Months"
+    "monthsSuffix": "Months",
+    "prev": "Previous",
+    "next": "Next"
   },
   "PartnerDiscountForm": {
     "createTitle": "Create Partner Discount",

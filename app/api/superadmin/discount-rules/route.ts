@@ -1,3 +1,4 @@
+import { AuthenticatedUser, UserRole, DiscountDuration } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -7,7 +8,7 @@ import { authOptions } from "@/lib/auth";
 export async function GET(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
     try {
         const session = await getServerSession(authOptions);
-        if (!session || (session.user as any).role !== "SUPERUSER") {
+        if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -41,8 +42,8 @@ export async function POST(req: NextRequest) {
         const stripeCoupon = await stripe.coupons.create({
             name: name,
             percent_off: parseFloat(percentOff),
-            duration: duration.toLowerCase() as any,
-            ...(duration === 'REPEATING' ? { duration_in_months: parseInt(durationInMonths) } : {})
+            duration: duration.toLowerCase() as 'once' | 'forever' | 'repeating',
+            ...(duration === DiscountDuration.REPEATING ? { duration_in_months: parseInt(durationInMonths) } : {})
         });
 
         // 2. Save to DB
@@ -51,8 +52,8 @@ export async function POST(req: NextRequest) {
                 stripeCouponId: stripeCoupon.id,
                 name,
                 percentOff: parseFloat(percentOff),
-                duration,
-                durationInMonths: duration === 'REPEATING' ? parseInt(durationInMonths) : null,
+                duration: duration as DiscountDuration,
+                durationInMonths: duration === DiscountDuration.REPEATING ? parseInt(durationInMonths) : null,
                 active: true
             }
         });
