@@ -486,7 +486,33 @@
     "exit": "Match beendet",
     "youAreIn": "Sie sind drin!",
     "accessDenied": "Zugriff verweigert",
-    "invalidQuiz": "Ungültiges oder abgelaufenes Quiz. Bitte scannen Sie den QR-Code erneut."
+    "invalidQuiz": "Ungültiges oder abgelaufenes Quiz. Bitte scannen Sie den QR-Code erneut.",
+    "waitingForHost": "Warten auf den Host...",
+    "remote": {
+      "forceNext": "Nächste Frage erzwingen",
+      "skipTimer": "Timer überspringen",
+      "nextQuestion": "Nächste Frage",
+      "startQuiz": "Quiz starten",
+      "terminateBtn": "Quiz beenden",
+      "confirmTerminateTitle": "Quiz beenden?",
+      "confirmTerminateDesc": "Sind Sie sicher, dass Sie das Quiz für alle beenden möchten? Dies zeigt sofort die Endergebnisse an.",
+      "cancel": "Abbrechen",
+      "terminate": "Beenden",
+      "commandSent": "{command} Gesendet",
+      "commandFailed": "Befehl fehlgeschlagen",
+      "connectionError": "Verbindungsfehler",
+      "stateLabel": "Status",
+      "questionLabel": "Frage",
+      "audioVolume": "Audio-Lautstärke",
+      "muted": "Stummgeschaltet",
+      "mute": "Stumm",
+      "waitingPlayers": "Warten auf Spieler",
+      "scanInstructions": "Bitten Sie sie, den QR-Code zu scannen!",
+      "remoteControl": "Fernbedienung",
+      "liveDashboard": "Live-Dashboard",
+      "resume": "Fortsetzen",
+      "pause": "Pause"
+    }
   },
   "Sidebar": {
     "dashboard": "Dashboard",
@@ -1071,5 +1097,647 @@
     "title": "404 - Seite nicht gefunden",
     "subtitle": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backHome": "Zurück zur Startseite"
+  },
+  "Samples": {
+    "idk": "I don't know",
+    "quiz1": {
+      "title": "Incredible India",
+      "q1": {
+        "text": "What does 'Kangaskhan' refer to in a playful sense?",
+        "a1": "An ancient ruler from the 1200s",
+        "a2": "A specific region in North India",
+        "a3": "A rare Ayurvedic dye",
+        "a4": "A Normal-type Pokémon"
+      },
+      "img1": {
+        "text": "In which city is this iconic monument located?",
+        "a1": "Agra",
+        "a2": "Mumbai",
+        "a3": "New Delhi",
+        "a4": "Jaipur"
+      },
+      "img2": {
+        "text": "What are these vibrant stalls most famous for?",
+        "a1": "Aromatic Spices",
+        "a2": "Handmade Rugs",
+        "a3": "Street Food",
+        "a4": "Jewelry"
+      },
+      "img3": {
+        "text": "Which animal, pictured here, is the national animal of India?",
+        "a1": "Bengal Tiger",
+        "a2": "Lion",
+        "a3": "Leopard",
+        "a4": "Elephant"
+      },
+      "img4": {
+        "text": "What is this traditional platter of various dishes called?",
+        "a1": "Thali",
+        "a2": "Samosa",
+        "a3": "Biryani",
+        "a4": "Dosa"
+      },
+      "img5": {
+        "text": "India is the birthplace of which practice shown here?",
+        "a1": "Yoga",
+        "a2": "Pilates",
+        "a3": "Tai Chi",
+        "a4": "Crossfit"
+      },
+      "pressure1": {
+        "text": "How many colors are in the Indian flag (including the wheel)?",
+        "a1": "4",
+        "a2": "3",
+        "a3": "2",
+        "a4": "5"
+      },
+      "pressure2": {
+        "text": "What is the capital of India?",
+        "a1": "New Delhi",
+        "a2": "Mumbai",
+        "a3": "Kolkata",
+        "a4": "Bangalore"
+      },
+      "pressure3": {
+        "text": "Which river is considered the most sacred?",
+        "a1": "Ganges",
+        "a2": "Indus",
+        "a3": "Yamuna",
+        "a4": "Brahmaputra"
+      },
+      "pressure4": {
+        "text": "Which city is the IT hub of India?",
+        "a1": "Bengaluru",
+        "a2": "Chennai",
+        "a3": "Hyderabad",
+        "a4": "Pune"
+      },
+      "pressure5": {
+        "text": "Which spice is known as 'Red Gold'?",
+        "a1": "Saffron",
+        "a2": "Chili",
+        "a3": "Turmeric",
+        "a4": "Paprika"
+      },
+      "penalty1": {
+        "text": "Which of these is NOT an official language of India?",
+        "a1": "Italian",
+        "a2": "Hindi",
+        "a3": "Bengali",
+        "a4": "Telugu"
+      },
+      "penalty2": {
+        "text": "Which sea lies to the West of India?",
+        "a1": "Arabian Sea",
+        "a2": "Bay of Bengal",
+        "a3": "Red Sea",
+        "a4": "Caspian Sea"
+      },
+      "penalty3": {
+        "text": "What fruit is the national fruit of India?",
+        "a1": "Mango",
+        "a2": "Banana",
+        "a3": "Apple",
+        "a4": "Grapes"
+      },
+      "penalty4": {
+        "text": "Which festival is the 'Festival of Colors'?",
+        "a1": "Holi",
+        "a2": "Diwali",
+        "a3": "Eid",
+        "a4": "Christmas"
+      },
+      "penalty5": {
+        "text": "Which range separates India from Asia?",
+        "a1": "Himalayas",
+        "a2": "Andes",
+        "a3": "Alps",
+        "a4": "Rockies"
+      },
+      "reg1": {
+        "text": "Which city is the 'Pink City'?",
+        "a1": "Jaipur",
+        "a2": "Pinkur",
+        "a3": "Rosetown",
+        "a4": "Udaipur"
+      },
+      "reg2": {
+        "text": "Main ingredient of Dal?",
+        "a1": "Lentils",
+        "a2": "Rice",
+        "a3": "Chicken",
+        "a4": "Potato"
+      },
+      "reg3": {
+        "text": "Game originally known as 'Chaturanga'?",
+        "a1": "Chess",
+        "a2": "Ludo",
+        "a3": "Cricket",
+        "a4": "Polo"
+      },
+      "reg4": {
+        "text": "Zeros in a 'Lakh'?",
+        "a1": "5",
+        "a2": "4",
+        "a3": "6",
+        "a4": "7"
+      },
+      "reg5": {
+        "text": "Tallest statue in the world location?",
+        "a1": "Gujarat",
+        "a2": "Bihar",
+        "a3": "Punjab",
+        "a4": "Assam"
+      },
+      "reg6": {
+        "text": "Baadshah of Bollywood?",
+        "a1": "Shah Rukh Khan",
+        "a2": "Salman Khan",
+        "a3": "Aamir Khan",
+        "a4": "Akshay Kumar"
+      },
+      "reg7": {
+        "text": "What color is the wheel on the flag?",
+        "a1": "Navy Blue",
+        "a2": "Black",
+        "a3": "Green",
+        "a4": "Red"
+      },
+      "reg8": {
+        "text": "Which state has the backwaters?",
+        "a1": "Kerala",
+        "a2": "Goa",
+        "a3": "Tamil Nadu",
+        "a4": "Odisha"
+      },
+      "reg9": {
+        "text": "Who wrote the Anthem?",
+        "a1": "Tagore",
+        "a2": "Gandhi",
+        "a3": "Nehru",
+        "a4": "Patel"
+      },
+      "reg10": {
+        "text": "When is Republic Day?",
+        "a1": "Jan 26",
+        "a2": "Aug 15",
+        "a3": "Oct 2",
+        "a4": "Nov 14"
+      },
+      "reg11": {
+        "text": "Currency of India?",
+        "a1": "Rupee",
+        "a2": "Indian Dollar",
+        "a3": "Taka",
+        "a4": "Yen"
+      },
+      "reg12": {
+        "text": "National Flower?",
+        "a1": "Lotus",
+        "a2": "Rose",
+        "a3": "Lily",
+        "a4": "Jasmine"
+      },
+      "reg13": {
+        "text": "Most popular sport?",
+        "a1": "Cricket",
+        "a2": "Hockey",
+        "a3": "Football",
+        "a4": "Tennis"
+      },
+      "reg14": {
+        "text": "Silicon Valley of India?",
+        "a1": "Bangalore",
+        "a2": "Hyderabad",
+        "a3": "Pune",
+        "a4": "Gurgaon"
+      }
+    },
+    "quiz2": {
+      "title": "Animal Wonders",
+      "img1": {
+        "text": "What is this bizarre egg-laying mammal?",
+        "a1": "Platypus",
+        "a2": "Beaver",
+        "a3": "Otter",
+        "a4": "Echidna"
+      },
+      "img2": {
+        "text": "What is this smiling aquatic salamander?",
+        "a1": "Axolotl",
+        "a2": "Newt",
+        "a3": "Mudpuppy",
+        "a4": "Frog"
+      },
+      "img3": {
+        "text": "Which slow animal is hanging here?",
+        "a1": "Sloth",
+        "a2": "Koala",
+        "a3": "Lemur",
+        "a4": "Panda"
+      },
+      "img4": {
+        "text": "What is the 'Unicorn of the Sea'?",
+        "a1": "Narwhal",
+        "a2": "Beluga",
+        "a3": "Swordfish",
+        "a4": "Dolphin"
+      },
+      "img5": {
+        "text": "Which bird is displaying its tail?",
+        "a1": "Peacock",
+        "a2": "Pheasant",
+        "a3": "Turkey",
+        "a4": "Ostrich"
+      },
+      "pressure1": {
+        "text": "How many hearts does an Octopus have?",
+        "a1": "3",
+        "a2": "1",
+        "a3": "2",
+        "a4": "8"
+      },
+      "pressure2": {
+        "text": "Only mammal that can fly?",
+        "a1": "Bat",
+        "a2": "Flying Squirrel",
+        "a3": "Sugar Glider",
+        "a4": "Colugo"
+      },
+      "pressure3": {
+        "text": "Tallest living animal?",
+        "a1": "Giraffe",
+        "a2": "Elephant",
+        "a3": "Ostrich",
+        "a4": "Moose"
+      },
+      "pressure4": {
+        "text": "Fastest land animal?",
+        "a1": "Cheetah",
+        "a2": "Lion",
+        "a3": "Gazelle",
+        "a4": "Horse"
+      },
+      "pressure5": {
+        "text": "Largest animal ever known?",
+        "a1": "Blue Whale",
+        "a2": "Megalodon",
+        "a3": "Brachiosaurus",
+        "a4": "Fin Whale"
+      },
+      "penalty1": {
+        "text": "Are spiders insects?",
+        "a1": "No (Arachnids)",
+        "a2": "Yes",
+        "a3": "Only some",
+        "a4": "Depends on size"
+      },
+      "penalty2": {
+        "text": "Can a polar bear's fur be white?",
+        "a1": "No (It's transparent)",
+        "a2": "Yes",
+        "a3": "Only in winter",
+        "a4": "Only cubs"
+      },
+      "penalty3": {
+        "text": "How many legs does a lobster have?",
+        "a1": "10",
+        "a2": "8",
+        "a3": "6",
+        "a4": "12"
+      },
+      "penalty4": {
+        "text": "Do sharks have bones?",
+        "a1": "No (Cartilage)",
+        "a2": "Yes",
+        "a3": "Only in spine",
+        "a4": "Only teeth"
+      },
+      "penalty5": {
+        "text": "Can an ostrich fly?",
+        "a1": "No",
+        "a2": "Yes",
+        "a3": "Short distances",
+        "a4": "Only at night"
+      },
+      "reg1": {
+        "text": "A group of lions?",
+        "a1": "Pride",
+        "a2": "Pack",
+        "a3": "Herd",
+        "a4": "Swarm"
+      },
+      "reg2": {
+        "text": "Largest shark?",
+        "a1": "Whale Shark",
+        "a2": "Great White",
+        "a3": "Hammerhead",
+        "a4": "Bull Shark"
+      },
+      "reg3": {
+        "text": "What do bees collect?",
+        "a1": "Pollen & Nectar",
+        "a2": "Honey",
+        "a3": "Water",
+        "a4": "Dust"
+      },
+      "reg4": {
+        "text": "Flightless bird of NZ?",
+        "a1": "Kiwi",
+        "a2": "Emu",
+        "a3": "Dodo",
+        "a4": "Penguin"
+      },
+      "reg5": {
+        "text": "Animal with the longest neck?",
+        "a1": "Giraffe",
+        "a2": "Swan",
+        "a3": "Ostrich",
+        "a4": "Snake"
+      },
+      "reg6": {
+        "text": "Do penguins live in Arctic?",
+        "a1": "No (Antarctic)",
+        "a2": "Yes",
+        "a3": "Only some",
+        "a4": "In summer only"
+      },
+      "reg7": {
+        "text": "Largest primate?",
+        "a1": "Gorilla",
+        "a2": "Orangutan",
+        "a3": "Chimpanzee",
+        "a4": "Baboon"
+      },
+      "reg8": {
+        "text": "Cold-blooded animal?",
+        "a1": "Reptile",
+        "a2": "Mammal",
+        "a3": "Bird",
+        "a4": "Dog"
+      },
+      "reg9": {
+        "text": "Smallest bird?",
+        "a1": "Hummingbird",
+        "a2": "Sparrow",
+        "a3": "Robin",
+        "a4": "Wren"
+      },
+      "reg10": {
+        "text": "Can elephants jump?",
+        "a1": "No",
+        "a2": "Yes",
+        "a3": "Only baby ones",
+        "a4": "Small jumps"
+      },
+      "reg11": {
+        "text": "Male honey bee name?",
+        "a1": "Drone",
+        "a2": "King",
+        "a3": "Worker",
+        "a4": "Bumble"
+      },
+      "reg12": {
+        "text": "Longest living land animal?",
+        "a1": "Tortoise",
+        "a2": "Elephant",
+        "a3": "Human",
+        "a4": "Parrot"
+      },
+      "reg13": {
+        "text": "National animal of Scotland?",
+        "a1": "Unicorn",
+        "a2": "Loch Ness Monster",
+        "a3": "Stag",
+        "a4": "Eagle"
+      },
+      "reg14": {
+        "text": "Animal that sleeps standing up?",
+        "a1": "Horse",
+        "a2": "Dog",
+        "a3": "Cat",
+        "a4": "Rabbit"
+      },
+      "reg15": {
+        "text": "Biggest bird egg?",
+        "a1": "Ostrich",
+        "a2": "Emu",
+        "a3": "Albatross",
+        "a4": "Eagle"
+      }
+    },
+    "quiz3": {
+      "title": "Global Cuisine",
+      "img1": {
+        "text": "Where did Sushi originate?",
+        "a1": "Japan",
+        "a2": "China",
+        "a3": "Korea",
+        "a4": "Vietnam"
+      },
+      "img2": {
+        "text": "Main ingredient of Guacamole?",
+        "a1": "Avocado",
+        "a2": "Tomato",
+        "a3": "Onion",
+        "a4": "Lime"
+      },
+      "img3": {
+        "text": "Which country invented Pizza?",
+        "a1": "Italy",
+        "a2": "USA",
+        "a3": "Greece",
+        "a4": "France"
+      },
+      "img4": {
+        "text": "What are Tacos wrapped in?",
+        "a1": "Tortilla",
+        "a2": "Bread",
+        "a3": "Pita",
+        "a4": "Crepe"
+      },
+      "img5": {
+        "text": "Traditional French Macaron?",
+        "a1": "Almond based",
+        "a2": "Wheat based",
+        "a3": "Coconut based",
+        "a4": "Rice based"
+      },
+      "pressure1": {
+        "text": "Main ingredient of Hummus?",
+        "a1": "Chickpeas",
+        "a2": "Lentils",
+        "a3": "Beans",
+        "a4": "Peas"
+      },
+      "pressure2": {
+        "text": "Paella country of origin?",
+        "a1": "Spain",
+        "a2": "Portugal",
+        "a3": "Mexico",
+        "a4": "Italy"
+      },
+      "pressure3": {
+        "text": "Kimchi is from?",
+        "a1": "Korea",
+        "a2": "Japan",
+        "a3": "China",
+        "a4": "Thailand"
+      },
+      "pressure4": {
+        "text": "What is Tofu made of?",
+        "a1": "Soy milk",
+        "a2": "Rice milk",
+        "a3": "Cow milk",
+        "a4": "Goat milk"
+      },
+      "pressure5": {
+        "text": "Gelato is from?",
+        "a1": "Italy",
+        "a2": "USA",
+        "a3": "Spain",
+        "a4": "Argentina"
+      },
+      "penalty1": {
+        "text": "Is a tomato a vegetable?",
+        "a1": "No (Fruit)",
+        "a2": "Yes",
+        "a3": "Only when cooked",
+        "a4": "It's a tuber"
+      },
+      "penalty2": {
+        "text": "Main flavor of Pesto?",
+        "a1": "Basil",
+        "a2": "Parsley",
+        "a3": "Mint",
+        "a4": "Spinach"
+      },
+      "penalty3": {
+        "text": "What is Mochi made of?",
+        "a1": "Rice",
+        "a2": "Wheat",
+        "a3": "Potato",
+        "a4": "Corn"
+      },
+      "penalty4": {
+        "text": "Goulash country?",
+        "a1": "Hungary",
+        "a2": "Turkey",
+        "a3": "Russia",
+        "a4": "Poland"
+      },
+      "penalty5": {
+        "text": "Falafel is made of?",
+        "a1": "Chickpeas/Fava",
+        "a2": "Meat",
+        "a3": "Cheese",
+        "a4": "Rice"
+      },
+      "reg1": {
+        "text": "What is Croissant?",
+        "a1": "French Pastry",
+        "a2": "German Bread",
+        "a3": "Italian Cake",
+        "a4": "Spanish Cookie"
+      },
+      "reg2": {
+        "text": "Main spice in Curry?",
+        "a1": "Turmeric",
+        "a2": "Pepper",
+        "a3": "Salt",
+        "a4": "Cinnamon"
+      },
+      "reg3": {
+        "text": "Dim Sum origin?",
+        "a1": "China",
+        "a2": "Japan",
+        "a3": "Vietnam",
+        "a4": "Thailand"
+      },
+      "reg4": {
+        "text": "What is Pho?",
+        "a1": "Noodle Soup",
+        "a2": "Fried Rice",
+        "a3": "Stir Fry",
+        "a4": "Salad"
+      },
+      "reg5": {
+        "text": "Poutine is from?",
+        "a1": "Canada",
+        "a2": "USA",
+        "a3": "France",
+        "a4": "UK"
+      },
+      "reg6": {
+        "text": "Borscht main vegetable?",
+        "a1": "Beetroot",
+        "a2": "Carrot",
+        "a3": "Cabbage",
+        "a4": "Potato"
+      },
+      "reg7": {
+        "text": "Wiener Schnitzel meat?",
+        "a1": "Veal",
+        "a2": "Pork",
+        "a3": "Chicken",
+        "a4": "Beef"
+      },
+      "reg8": {
+        "text": "Baklava sweetner?",
+        "a1": "Honey/Syrup",
+        "a2": "Chocolate",
+        "a3": "Fruit",
+        "a4": "Jam"
+      },
+      "reg9": {
+        "text": "Ceviche is?",
+        "a1": "Raw fish in citrus",
+        "a2": "Cooked shrimp",
+        "a3": "Meat stew",
+        "a4": "Fried vegetable"
+      },
+      "reg10": {
+        "text": "Feta cheese milk?",
+        "a1": "Sheep/Goat",
+        "a2": "Cow",
+        "a3": "Buffalo",
+        "a4": "Camel"
+      },
+      "reg11": {
+        "text": "Risotto rice type?",
+        "a1": "Arborio",
+        "a2": "Basmati",
+        "a3": "Jasmine",
+        "a4": "Wild"
+      },
+      "reg12": {
+        "text": "Tempura origin?",
+        "a1": "Japan",
+        "a2": "China",
+        "a3": "Thailand",
+        "a4": "Malaysia"
+      },
+      "reg13": {
+        "text": "Ramen is from?",
+        "a1": "Japan",
+        "a2": "Korea",
+        "a3": "China",
+        "a4": "Vietnam"
+      },
+      "reg14": {
+        "text": "Chimichurri country?",
+        "a1": "Argentina",
+        "a2": "Brazil",
+        "a3": "Mexico",
+        "a4": "Spain"
+      },
+      "reg15": {
+        "text": "Couscous is from?",
+        "a1": "North Africa",
+        "a2": "Middle East",
+        "a3": "India",
+        "a4": "Turkey"
+      }
+    }
   }
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect, use, useRef, useMemo } from 'react';
-import { useRouter } from '@/lib/navigation';
 import { useSearchParams } from 'next/navigation';
 import { AvatarSelector } from '@/components/AvatarSelector';
+import { usePathname, useRouter } from '@/lib/navigation';
 import Pusher from 'pusher-js';
 import { cn } from '@/lib/utils';
 import {
@@ -13,9 +13,23 @@ import {
     Trophy,
     Lock,
     ArrowRight,
-    AlertCircle
+    AlertCircle,
+    Users,
+    Volume2,
+    VolumeX,
+    Play,
+    Pause,
+    SkipForward,
+    Home,
+    Activity,
+    Settings,
+    LogOut,
+    Smartphone,
+    XCircle,
+    FastForward
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useSession, signIn } from 'next-auth/react';
 
 interface JoinPageProps {
     params: Promise<{
@@ -47,6 +61,7 @@ function deterministicShuffle<T>(array: T[], seed: string): T[] {
 export default function JoinPage({ params }: JoinPageProps) {
     const { locale, hostName, quizName } = use(params);
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
     const quizIdParam = searchParams.get('id');
     const t = useTranslations('Join');
@@ -54,9 +69,11 @@ export default function JoinPage({ params }: JoinPageProps) {
     const tHost = useTranslations('Host');
     const tRoot = useTranslations();
 
-    // Security
+    // Security & Session
+    const { data: session, status: sessionStatus } = useSession();
     const [securityError, setSecurityError] = useState(false);
     const [invalidQuizError, setInvalidQuizError] = useState(false);
+    const [remoteVolume, setRemoteVolume] = useState(100);
 
     // Player Data
     const [name, setName] = useState('');
@@ -64,30 +81,51 @@ export default function JoinPage({ params }: JoinPageProps) {
     const [playerId, setPlayerId] = useState<string | null>(null);
     const [score, setScore] = useState(0);
 
-    // Quiz State from Host
+    // Quiz State
     const [localState, setLocalState] = useState<LocalState>('JOIN');
     const localStateRef = useRef<LocalState>(localState);
+    const [quizStatus, setQuizStatus] = useState<any>(null);
+    const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [quizData, setQuizData] = useState<any>(null);
+    const [isPaused, setIsPaused] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(60);
+    const [commandStatus, setCommandStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
+    const [isTerminateModalOpen, setIsTerminateModalOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    const updateLocalState = (val: typeof localState) => {
+    const updateLocalState = (val: LocalState) => {
         setLocalState(val);
         localStateRef.current = val;
     };
-    const [quizStatus, setQuizStatus] = useState<any>(null); // { state, question, questionIndex }
-    const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [quizData, setQuizData] = useState<any>(null); // To store quiz info, etc.
-    const [isPaused, setIsPaused] = useState(false);
-    const [timeLeft, setTimeLeft] = useState(60);
-    const [loading, setLoading] = useState(true);
-    const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    const [isHost, setIsHost] = useState<boolean | null>(null); // null = still checking
+
+    // Check server-side if the logged-in user is the host of this quiz
+    useEffect(() => {
+        // Wait until NextAuth has finished loading the session
+        if (sessionStatus === 'loading') return;
+        
+        // No user logged in → definitely not a host
+        if (!session?.user || !quizIdParam) {
+            setIsHost(false);
+            return;
+        }
+        fetch(`/api/quiz/is-host?quizId=${quizIdParam}&hostName=${hostName}&quizName=${quizName}`, {
+            cache: 'no-store',
+            headers: { 'Cache-Control': 'no-cache' }
+        })
+            .then(res => res.json())
+            .then(data => setIsHost(!!data.isHost))
+            .catch(() => setIsHost(false));
+    }, [sessionStatus, session, quizIdParam, hostName, quizName]);
 
     const channelName = `quiz-${hostName}-${quizName}`;
 
     // 1. Join Quiz
     const handleJoin = async () => {
         if (!name || !avatar) return;
-
-        // Check 1-player limit for samples
         if (quizData?.isSample && quizStatus?.players?.length >= 1) {
             alert("Sample quizzes are limited to 1 player.");
             return;
@@ -103,7 +141,6 @@ export default function JoinPage({ params }: JoinPageProps) {
         if (response.ok) {
             setPlayerId(id);
             updateLocalState('WAITING');
-            // Include gameSessionId from quizStatus if available
             localStorage.setItem(`ziqu-player-${channelName}`, JSON.stringify({
                 id,
                 name,
@@ -113,7 +150,7 @@ export default function JoinPage({ params }: JoinPageProps) {
         }
     };
 
-    // 1.5 Fetch Quiz Metadata
+    // 2. Fetch Quiz Metadata
     useEffect(() => {
         if (!quizIdParam) {
             setInvalidQuizError(true);
@@ -122,32 +159,27 @@ export default function JoinPage({ params }: JoinPageProps) {
         }
 
         fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}&id=${quizIdParam}`)
-            .then(res => {
-                if (!res.ok) throw new Error("Quiz not found or invalid ID");
-                return res.json();
-            })
+            .then(res => res.json())
             .then(data => {
                 if (data.error) {
                     setInvalidQuizError(true);
-                    setLoading(false);
-                    return;
+                } else {
+                    if (data.isSample && data.questions) {
+                        data.questions = deterministicShuffle(data.questions, data.id);
+                    }
+                    setQuizData(data);
                 }
-                if (data.isSample && data.questions) {
-                    data.questions = deterministicShuffle(data.questions, data.id);
-                }
-                setQuizData(data);
                 setLoading(false);
             })
-            .catch(err => {
-                console.error("Failed to fetch quiz metadata:", err);
+            .catch(() => {
                 setInvalidQuizError(true);
                 setLoading(false);
             });
     }, [hostName, quizName, quizIdParam]);
 
-    // 2. Real-time Listeners
+    // 3. Real-time Listeners
     useEffect(() => {
-        if (!playerId) return;
+        if (!playerId && !isHost) return;
 
         const pusher = new Pusher(process.env.NEXT_PUBLIC_SOKETI_KEY!, {
             wsHost: process.env.NEXT_PUBLIC_SOKETI_HOST!,
@@ -161,41 +193,52 @@ export default function JoinPage({ params }: JoinPageProps) {
 
         const channel = pusher.subscribe(channelName);
 
-        // TRIGGER SYNC REQUEST: After subscription, ask the Host for current state
+        if (isHost) {
+            channel.bind('player-joined', (newPlayer: any) => {
+                setQuizStatus((prev: any) => ({
+                    ...prev,
+                    players: (prev?.players || []).find((p: any) => p.id === newPlayer.id) 
+                        ? prev.players 
+                        : [...(prev?.players || []), newPlayer]
+                }));
+            });
+
+            channel.bind('answer-submitted', (data: { playerId: string, points: number }) => {
+                setQuizStatus((prev: any) => {
+                    if (!prev?.players) return prev;
+                    const newPlayers = prev.players.map((p: any) => 
+                        p.id === data.playerId ? { ...p, score: (p.score || 0) + data.points } : p
+                    );
+                    return { ...prev, players: newPlayers };
+                });
+            });
+        }
+
         channel.bind('pusher:subscription_succeeded', () => {
-            console.log("Joined channel, requesting sync...");
             fetch('/api/quiz/sync', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ channelName }),
             });
 
-            // Set timeout: If no status-update received in 2s, assume host is gone
             if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
             syncTimeoutRef.current = setTimeout(() => {
-                if (localStateRef.current === 'WAITING' || localStateRef.current === 'PLAYING' || localStateRef.current === 'RESULTS') {
-                    console.log("Sync timeout: Host not responding, resetting session.");
+                if (localStateRef.current !== 'JOIN' && !isHost) {
                     localStorage.removeItem(`ziqu-player-${channelName}`);
                     setPlayerId(null);
                     updateLocalState('JOIN');
-                    setQuizStatus(null);
                 }
-            }, 2000);
+            }, 3000);
         });
 
         channel.bind('status-update', (data: any) => {
-            console.log("Received status update:", data.state);
             if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
-
-            // Check if gameSessionId matches
+            
             const savedSessionJSON = localStorage.getItem(`ziqu-player-${channelName}`);
             const savedSession = savedSessionJSON ? JSON.parse(savedSessionJSON) : {};
 
             if (data.gameSessionId && savedSession.gameSessionId && data.gameSessionId !== savedSession.gameSessionId) {
-                // If we are WAITING, we just adopt the new session ID instead of resetting
-                // This happens when the host starts a new match from the lobby
                 if (localStateRef.current === 'WAITING' || localStateRef.current === 'JOIN') {
-                    console.log("Adopting new Match Session ID while waiting.");
                     localStorage.setItem(`ziqu-player-${channelName}`, JSON.stringify({
                         ...savedSession,
                         gameSessionId: data.gameSessionId,
@@ -203,14 +246,9 @@ export default function JoinPage({ params }: JoinPageProps) {
                         lastQuestionIndex: -1
                     }));
                 } else {
-                    console.log("Session ID mismatch! New Match detected. Resetting local session.");
                     localStorage.removeItem(`ziqu-player-${channelName}`);
                     setPlayerId(null);
-                    setLocalState('JOIN');
-                    setQuizStatus(null);
-                    setScore(0);
-                    setSelectedAnswer(null);
-                    setIsSubmitting(false);
+                    updateLocalState('JOIN');
                     return;
                 }
             }
@@ -220,21 +258,13 @@ export default function JoinPage({ params }: JoinPageProps) {
 
             if (data.state === 'QUESTION') {
                 updateLocalState('PLAYING');
-
-                // Only reset selectedAnswer if it's a NEW question
                 if (savedSession.lastQuestionIndex !== data.questionIndex) {
                     setSelectedAnswer(null);
                     setIsSubmitting(false);
                 }
-
-                if (data.timeLeft !== undefined) {
-                    setTimeLeft(data.timeLeft);
-                }
-            } else if (data.state === 'REVEAL') {
+                if (data.timeLeft !== undefined) setTimeLeft(data.timeLeft);
+            } else if (data.state === 'REVEAL' || data.state === 'FINAL_RESULTS') {
                 updateLocalState('RESULTS');
-            } else if (data.state === 'FINAL_RESULTS') {
-                updateLocalState('RESULTS');
-                pusher.disconnect();
             }
         });
 
@@ -242,29 +272,26 @@ export default function JoinPage({ params }: JoinPageProps) {
             pusher.unsubscribe(channelName);
             pusher.disconnect();
         };
-    }, [playerId, channelName]);
+    }, [playerId, channelName, isHost]);
 
+    // 4. Session Recovery
     useEffect(() => {
         const saved = localStorage.getItem(`ziqu-player-${channelName}`);
         if (saved) {
             try {
-                const { id, name, avatar, score: savedScore, selectedAnswer: savedAns, isSubmitting: savedSub, localState: savedLocalState } = JSON.parse(saved);
-                setPlayerId(id);
-                setName(name);
-                setAvatar(avatar);
-                if (savedLocalState) updateLocalState(savedLocalState); // Use updateLocalState for rehydration
-                setScore(savedScore || 0);
-                setSelectedAnswer(savedAns || null);
-                setIsSubmitting(savedSub || false);
-                // The following line is redundant if savedLocalState is handled above
-                // if (localState === 'JOIN') setLocalState('WAITING');
-            } catch (e) {
-                console.error("Failed to parse saved player session", e);
-            }
+                const data = JSON.parse(saved);
+                setPlayerId(data.id);
+                setName(data.name);
+                setAvatar(data.avatar);
+                if (data.localState) updateLocalState(data.localState);
+                setScore(data.score || 0);
+                setSelectedAnswer(data.selectedAnswer || null);
+                setIsSubmitting(data.isSubmitting || false);
+            } catch (e) { console.error(e); }
         }
     }, [channelName]);
 
-    // Update localStorage when score or answers change
+    // 5. Persist State
     useEffect(() => {
         if (playerId && quizStatus?.state !== 'FINAL_RESULTS') {
             const currentData = JSON.parse(localStorage.getItem(`ziqu-player-${channelName}`) || '{}');
@@ -280,11 +307,60 @@ export default function JoinPage({ params }: JoinPageProps) {
         }
     }, [score, playerId, channelName, selectedAnswer, isSubmitting, quizStatus, localState]);
 
-    // --- DYNAMIC VIEW ---
+    // 6. Remote Command
+    const sendCommand = async (command: string, payload?: any) => {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(50);
+        try {
+            const res = await fetch('/api/quiz/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    channelName, 
+                    command, 
+                    payload,
+                    hostName,
+                    quizName
+                }),
+            });
+            
+            if (res.ok) {
+                setCommandStatus({ type: 'success', message: t('remote.commandSent', { command: command }) });
+                setTimeout(() => setCommandStatus(null), 2000);
+            } else {
+                const errData = await res.json();
+                setCommandStatus({ type: 'error', message: errData.error || t('remote.commandFailed') });
+                setTimeout(() => setCommandStatus(null), 4000);
+            }
+        } catch (err) { 
+            console.error(err);
+            setCommandStatus({ type: 'error', message: t('remote.connectionError') });
+            setTimeout(() => setCommandStatus(null), 4000);
+        }
+    };
+
+    // 7. Submit Answer
+    const submitAnswer = async (answerId: string, points: number) => {
+        if (selectedAnswer || isSubmitting) return;
+        setSelectedAnswer(answerId);
+        setIsSubmitting(true);
+        const earnedPoints = points > 0 ? points + timeLeft : points;
+        try {
+            await fetch('/api/quiz/answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ channelName, playerId, answerId, points: earnedPoints }),
+            });
+            setScore(prev => prev + earnedPoints);
+        } catch (err) {
+            setIsSubmitting(false);
+            setSelectedAnswer(null);
+        }
+    };
+
+    // Derived Views
     const currentView = localState === 'JOIN' ? 'JOIN' :
-        (quizStatus?.state === 'QUESTION') ? 'PLAYING' :
-            (quizStatus?.state === 'REVEAL' || quizStatus?.state === 'FINAL_RESULTS') ? 'RESULTS' :
-                localState;
+        (localState === 'WAITING' && (quizStatus?.state === 'LOBBY' || !quizStatus)) ? 'WAITING' :
+        (quizStatus?.state === 'QUESTION') ? 'PLAYING' : 'RESULTS';
 
     const currentQuestion = quizStatus?.question;
     const shuffledAnswers = useMemo(() => {
@@ -292,402 +368,327 @@ export default function JoinPage({ params }: JoinPageProps) {
         return deterministicShuffle(currentQuestion.answers, currentQuestion.id);
     }, [currentQuestion?.id, currentQuestion?.answers]);
 
-    const isPressure = currentQuestion?.type === 'PRESSURE';
-
-    // Timer Logic for Player
     useEffect(() => {
-        if (currentView !== 'PLAYING' || isPaused) return;
-
-        const timer = setInterval(() => {
-            setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
-        }, 1000);
-
+        if (currentView !== 'PLAYING' || isPaused || isHost) return;
+        const timer = setInterval(() => setTimeLeft(p => (p > 0 ? p - 1 : 0)), 1000);
         return () => clearInterval(timer);
-    }, [currentView, isPaused, quizStatus?.questionIndex]);
+    }, [currentView, isPaused, quizStatus?.questionIndex, isHost]);
 
-    // 3. Submit Answer
-    const submitAnswer = async (answerId: string, points: number) => {
-        if (selectedAnswer || isSubmitting) return;
-
-        setSelectedAnswer(answerId);
-        setIsSubmitting(true);
-
-        const earnedPoints = points > 0 ? points + timeLeft : points;
-
-        try {
-            await fetch('/api/quiz/answer', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ channelName, playerId, answerId, points: earnedPoints }),
-            });
-            // Always update local score (handles negative points like -25)
-            setScore(prev => prev + earnedPoints);
-        } catch (err) {
-            console.error(err);
-            setIsSubmitting(false);
-            setSelectedAnswer(null);
-        }
-    };
-
-    // --- DYNAMIC VIEW ---
-    // If we have a quizStatus, it should drive the main view
-
-    // --- RENDER ---
-    if (loading) return (
+    if (loading || isHost === null) return (
         <div className="min-h-screen bg-custom-dark flex flex-col items-center justify-center p-8 space-y-6">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center animate-pulse border border-white/20">
                 <Gamepad2 className="text-white/40" size={32} />
             </div>
-            <div className="flex flex-col items-center gap-2">
-                <div className="h-4 w-32 bg-white/10 rounded-full animate-pulse" />
-                <div className="h-2 w-20 bg-white/5 rounded-full animate-pulse" />
-            </div>
+            <div className="h-4 w-32 bg-white/10 rounded-full animate-pulse" />
         </div>
     );
 
     return (
-        <div className="min-h-screen relative overflow-hidden">
-            {/* SECURITY ERROR OVERLAY */}
+        <div className="min-h-screen relative overflow-hidden bg-custom-dark">
+            {/* OVERLAYS */}
             {securityError && (
-                <div className="fixed inset-0 z-200 bg-custom-dark flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mb-8 border border-red-500/50">
-                        <Lock className="text-red-500" size={40} />
-                    </div>
-                    <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
-                        Access Denied
-                    </h2>
-                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em] max-w-xs leading-relaxed">
-                        Invalid or missing security token. Please scan the QR code again from the Host's screen.
-                    </p>
+                <div className="fixed inset-0 z-200 bg-custom-dark flex flex-col items-center justify-center p-8 text-center animate-in fade-in">
+                    <Lock className="text-red-500 mb-8" size={60} />
+                    <h2 className="text-3xl font-black text-white uppercase mb-4 tracking-tighter">Access Denied</h2>
+                    <p className="text-white/40 text-xs font-black uppercase tracking-widest">Invalid Security Token</p>
                 </div>
             )}
 
-            {/* INVALID QUIZ ERROR OVERLAY */}
-            {invalidQuizError && (
-                <div className="fixed inset-0 z-200 bg-custom-dark flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mb-8 border border-red-500/50">
-                        <AlertCircle className="text-red-500" size={40} />
-                    </div>
-                    <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
-                        {t('accessDenied')}
-                    </h2>
-                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em] max-w-xs leading-relaxed">
-                        {t('invalidQuiz')}
-                    </p>
+            {isPaused && currentView !== 'JOIN' && !isHost && (
+                <div className="fixed inset-0 z-100 bg-custom-dark/90 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in">
+                    <Pause className="text-custom-pink mb-8 animate-pulse" size={60} />
+                    <h2 className="text-3xl font-black text-white uppercase mb-4 tracking-tighter">{tHost('pauseTitle')}</h2>
+                    <p className="text-custom-cyan text-xs font-black uppercase tracking-widest">{tHost('pauseSubtitle')}</p>
                 </div>
             )}
 
-            {/* GLOBAL PAUSE OVERLAY */}
-            {isPaused && currentView !== 'JOIN' && (
-                <div className="fixed inset-0 z-100 bg-custom-dark/95 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
-                    <div className="w-20 h-20 bg-custom-pink rounded-full flex items-center justify-center mb-8 animate-bounce shadow-[0_0_30px_rgba(251,100,182,0.5)]">
-                        <Gamepad2 className="text-white" size={40} />
-                    </div>
-                    <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
-                        {tHost('pauseTitle')}
-                    </h2>
-                    <p className="text-sm font-black text-custom-cyan uppercase italic tracking-widest opacity-80">
-                        {tHost('pauseSubtitle')}
-                    </p>
-                </div>
-            )}
-
-            {/* UI - Render Join Form */}
-            {currentView === 'JOIN' && (
-                <div className="min-h-screen bg-custom-cream flex flex-col items-center justify-center p-6">
-                    <div className="w-full max-w-sm bg-white p-8 rounded-4xl shadow-xl space-y-8 border border-custom-dark/10 relative z-10">
-                        <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1">{t('nickname')}</label>
-                            <input
-                                type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                placeholder={t('placeholder')}
-                                className="w-full bg-custom-cream border-none rounded-2xl px-6 py-4 font-bold text-custom-dark focus:ring-4 focus:ring-custom-cyan/20 transition-all outline-none"
-                            />
+            {/* --- HOST REMOTE --- */}
+            {isHost && (
+                <div className="min-h-screen flex flex-col p-6 space-y-8 animate-in fade-in overflow-y-auto pb-32">
+                    {/* Status Feedback Overlay */}
+                    {commandStatus && (
+                        <div className={cn(
+                            "fixed top-12 left-1/2 -translate-x-1/2 z-100 px-6 py-3 rounded-full font-black uppercase text-[10px] tracking-widest shadow-2xl animate-in slide-in-from-top-8 duration-300",
+                            commandStatus.type === 'success' ? "bg-emerald-500 text-white" : "bg-red-500 text-white"
+                        )}>
+                            {commandStatus.message}
                         </div>
+                    )}
 
-                        <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1 text-center block">{t('avatar')}</label>
-                            <AvatarSelector onSelect={setAvatar} selectedAvatar={avatar} />
+                    <header className="flex justify-between items-center">
+                        <div className="space-y-1">
+                            <h2 className="text-custom-cyan text-[10px] font-black uppercase tracking-[0.3em]">{t('remote.remoteControl')}</h2>
+                            <p className="text-white font-black text-xl uppercase tracking-tighter italic">{t('remote.liveDashboard')}</p>
                         </div>
+                        <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2 bg-white/5 py-1.5 px-3 rounded-full border border-white/10">
+                                <Users size={12} className="text-white/40" />
+                                <span className="text-white font-black text-[10px]">{quizStatus?.players?.length || 0}</span>
+                            </div>
+                            <div className="flex items-center gap-2 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+                                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                                <span className="text-emerald-500 font-black text-[8px] uppercase tracking-widest">Live</span>
+                            </div>
+                        </div>
+                    </header>
 
-                        <button
-                            onClick={handleJoin}
-                            disabled={!name || !avatar}
-                            className="w-full bg-custom-purple text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-custom-cyan disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2"
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-white/5 border border-white/10 p-5 rounded-3xl flex flex-col justify-between">
+                            <span className="text-white/40 text-[8px] font-black uppercase block mb-1">{t('remote.stateLabel')}</span>
+                            <span className="text-white font-black text-sm uppercase italic leading-none">{quizStatus?.state || 'LOBBY'}</span>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 p-5 rounded-3xl flex flex-col justify-between">
+                            <span className="text-white/40 text-[8px] font-black uppercase block mb-1">{t('remote.questionLabel')}</span>
+                            <span className="text-white font-black text-sm tabular-nums leading-none">{(quizStatus?.questionIndex || 0) + 1} / {quizData?.questions?.length}</span>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <button onClick={() => sendCommand('PAUSE')} className={cn("py-10 rounded-4xl flex flex-col items-center gap-3 border-2 transition-all active:scale-95", isPaused ? "bg-emerald-500/10 border-emerald-500 text-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.1)]" : "bg-custom-pink/10 border-custom-pink text-custom-pink shadow-[0_0_20px_rgba(231,10,121,0.1)]")}>
+                            {isPaused ? <Play size={32} fill="currentColor" /> : <Pause size={32} fill="currentColor" />}
+                            <span className="font-black uppercase text-[10px] tracking-widest">{isPaused ? t('remote.resume') || 'Resume' : t('remote.pause') || 'Pause'}</span>
+                        </button>
+                        <button onClick={() => sendCommand('NEXT')} className="py-10 bg-custom-purple/10 border-2 border-custom-purple text-custom-purple rounded-4xl flex flex-col items-center gap-3 transition-all active:scale-95 shadow-[0_0_20px_rgba(128,81,255,0.1)]">
+                            <SkipForward size={32} fill="currentColor" />
+                            <span className="font-black uppercase text-[10px] tracking-widest">
+                                {quizStatus?.state === 'LOBBY' ? t('remote.startQuiz') : (quizStatus?.state === 'QUESTION' ? t('remote.skipTimer') : t('remote.nextQuestion'))}
+                            </span>
+                        </button>
+                    </div>
+
+                    {/* Manual Advance Button (Only visible during QUESTION/REVEAL) */}
+                    {(quizStatus?.state === 'QUESTION' || quizStatus?.state === 'REVEAL') && (
+                        <button 
+                            onClick={() => sendCommand('FORCE_NEXT')}
+                            className="w-full py-6 bg-custom-cyan/10 border border-custom-cyan/30 text-custom-cyan rounded-3xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-3 active:scale-95 transition-all shadow-[0_0_30px_rgba(6,182,212,0.05)]"
                         >
-                            {t('joinBtn')} <ArrowRight size={16} />
+                            <FastForward size={18} fill="currentColor" /> {t('remote.forceNext')}
+                        </button>
+                    )}
+
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-4xl space-y-5">
+                        <div className="flex justify-between items-center">
+                            <div className="flex items-center gap-2 text-white font-black uppercase text-[10px]">
+                                {quizStatus?.isMuted ? <VolumeX size={16} className="text-red-500" /> : <Volume2 size={16} className="text-custom-cyan" />}
+                                {t('remote.audioVolume')}
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <button 
+                                    onClick={() => sendCommand('MUTE')}
+                                    className={cn("px-3 py-1 rounded-lg font-black text-[8px] uppercase tracking-tighter border transition-all", quizStatus?.isMuted ? "bg-red-500 border-red-500 text-white" : "border-white/20 text-white/40 hover:border-white/40")}
+                                >
+                                    {quizStatus?.isMuted ? t('remote.muted') : t('remote.mute')}
+                                </button>
+                                <span className="text-custom-cyan font-black tabular-nums text-xs">{remoteVolume}%</span>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="100" value={remoteVolume} onChange={e => { setRemoteVolume(parseInt(e.target.value)); sendCommand('VOLUME', parseInt(e.target.value)); }} className="w-full h-1.5 bg-white/10 rounded-full appearance-none accent-custom-cyan cursor-pointer" />
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-end px-1">
+                            <h3 className="text-white font-black uppercase text-[10px] tracking-widest">Live Leaderboard</h3>
+                            <span className="text-white/20 font-black text-[8px] uppercase">{quizStatus?.players?.length || 0} Connected</span>
+                        </div>
+                        <div className="space-y-2">
+                            {quizStatus?.players?.length > 0 ? (
+                                [...quizStatus.players]
+                                    .sort((a, b) => (b.score || 0) - (a.score || 0))
+                                    .map((p, i) => (
+                                        <div key={p.id} className="bg-white/5 border border-white/5 p-4 rounded-2xl flex items-center justify-between animate-in slide-in-from-left-4 duration-300" style={{ animationDelay: `${i * 50}ms` }}>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-white/20 font-black italic text-xs w-5">#{i + 1}</span>
+                                                <div className="w-10 h-10 rounded-xl bg-custom-purple/20 p-1 border border-white/5 overflow-hidden">
+                                                    {p.avatar && <img src={p.avatar} className="w-full h-full object-cover rounded-lg" />}
+                                                </div>
+                                                <div className="flex flex-col">
+                                                    <span className="text-white font-bold text-xs uppercase truncate max-w-[120px]">{p.name}</span>
+                                                    <span className="text-white/20 text-[8px] font-black uppercase">Active</span>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <span className="text-custom-pink font-black text-sm tabular-nums drop-shadow-[0_0_8px_rgba(231,10,121,0.3)]">{p.score || 0}</span>
+                                                <span className="text-white/20 text-[8px] font-black uppercase block">Points</span>
+                                            </div>
+                                        </div>
+                                    ))
+                            ) : (
+                                <div className="bg-white/2 border border-dashed border-white/10 rounded-3xl py-12 flex flex-col items-center justify-center space-y-3">
+                                    <Users className="text-white/10" size={40} />
+                                    <div className="text-center">
+                                        <p className="text-white/20 font-black uppercase text-[10px] tracking-widest">{t('remote.waitingPlayers')}</p>
+                                        <p className="text-white/10 text-[8px] uppercase font-bold">{t('remote.scanInstructions')}</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    
+                    <div className="pt-4">
+                        <button 
+                            onClick={() => setIsTerminateModalOpen(true)}
+                            className="w-full py-5 bg-red-500/10 border-2 border-red-500/20 text-red-500 rounded-3xl font-black uppercase text-[10px] tracking-[0.2em] flex items-center justify-center gap-3 active:scale-95 transition-all"
+                        >
+                            <XCircle size={18} /> {t('remote.terminateBtn')}
+                        </button>
+                    </div>
+
+                    {/* Custom Terminate Modal */}
+                    {isTerminateModalOpen && (
+                        <div className="fixed inset-0 z-200 flex items-center justify-center p-6 bg-custom-dark/80 backdrop-blur-md animate-in fade-in duration-300">
+                            <div className="bg-[#1e293b] border border-white/10 w-full max-w-sm rounded-[2.5rem] p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-300">
+                                <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center border border-red-500/20 mx-auto">
+                                    <XCircle className="text-red-500" size={32} />
+                                </div>
+                                <div className="text-center space-y-2">
+                                    <h3 className="text-xl font-black text-white uppercase tracking-tighter">{t('remote.confirmTerminateTitle')}</h3>
+                                    <p className="text-white/60 text-xs leading-relaxed lowercase italic first-letter:uppercase">
+                                        {t('remote.confirmTerminateDesc')}
+                                    </p>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                    <button 
+                                        onClick={() => setIsTerminateModalOpen(false)}
+                                        className="py-4 bg-white/5 text-white/60 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-white/10 transition-all active:scale-95"
+                                    >
+                                        {t('remote.cancel')}
+                                    </button>
+                                    <button 
+                                        onClick={() => {
+                                            sendCommand('TERMINATE');
+                                            setIsTerminateModalOpen(false);
+                                        }}
+                                        className="py-4 bg-red-500 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-lg shadow-red-500/20 active:scale-95 transition-all"
+                                    >
+                                        {t('remote.terminate')}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="fixed bottom-6 left-6 right-6 bg-[#0f172a]/80 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-4 flex justify-around shadow-2xl z-50 shadow-black/50">
+                        <button className="p-3 bg-custom-cyan/10 rounded-2xl text-custom-cyan">
+                            <Activity size={24} />
+                        </button>
+                        <button className="p-3 text-white/40 hover:text-white transition-colors">
+                            <Settings size={24} />
+                        </button>
+                        <button className="p-3 text-white/40 hover:text-white transition-colors">
+                            <Home size={24} />
+                        </button>
+                        <button onClick={() => window.location.href = '/dashboard'} className="p-3 text-red-500/60 hover:text-red-500 transition-colors">
+                            <LogOut size={24} />
                         </button>
                     </div>
                 </div>
             )}
 
-            {/* UI - Waiting Room */}
-            {currentView === 'WAITING' && (
-                <div className="min-h-screen bg-custom-purple flex flex-col items-center relative overflow-hidden">
-                    {quizData?.bannerImage && (
-                        <div className="w-full h-32 md:h-48 relative overflow-hidden mb-8 shadow-lg">
-                            <img
-                                src={`/api/quiz/image?quizId=${quizData.id}&t=${new Date(quizData.updatedAt).getTime()}`}
-                                alt="Banner"
-                                className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-custom-dark/60 backdrop-blur-[1px]" />
-                        </div>
-                    )}
-
-                    <div className="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-                        <Gamepad2 size={400} className="absolute -top-20 -left-20 rotate-12" />
-                        <Trophy size={300} className="absolute -bottom-20 -right-20 -rotate-12" />
-                    </div>
-
-                    <div className={cn("flex flex-col items-center justify-center flex-1 space-y-8 z-10", quizData?.bannerImage && "-mt-12")}>
-                        <div className="w-24 h-24 rounded-full bg-white/20 border-4 border-white/30 flex items-center justify-center animate-bounce shadow-2xl overflow-hidden">
-                            <img src={avatar} className="w-full h-full object-contain" />
-                        </div>
-
-                        <div className="space-y-4">
-                            <h1 className="text-xs font-black uppercase tracking-[0.5em] text-custom-cream/60">{t('youAreIn')}</h1>
-                            <p className="text-5xl font-black text-white uppercase italic drop-shadow-xl">{name}</p>
-                            {quizData?.isSample && (
-                                <p className="text-[10px] font-black text-custom-yellow uppercase tracking-widest text-center">
-                                    {tRoot(quizData.title)}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="bg-white/10 backdrop-blur-md px-8 py-4 rounded-3xl border border-white/20 flex items-center gap-3 animate-pulse">
-                            <Clock className="text-white" size={20} />
-                            <span className="text-white font-black uppercase text-sm tracking-widest">{t('waiting')}</span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* UI - Question View */}
-            {currentView === 'PLAYING' && (
-                <div className={cn(
-                    "min-h-screen p-4 flex flex-col relative overflow-hidden transition-colors duration-1000",
-                    quizStatus?.question?.type === 'PRESSURE' ? "animate-pressure-combined" : "bg-custom-dark"
-                )}>
-                    {/* Question Reveal / Wait Overlay */}
-                    {selectedAnswer && !isPaused && (
-                        <div className="absolute inset-0 z-40 bg-custom-dark/60 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
-                            <div className="w-20 h-20 bg-custom-purple rounded-full flex items-center justify-center mb-8 animate-pulse shadow-[0_0_30px_rgba(194,122,255,0.5)]">
-                                <CheckCircle2 className="text-white" size={40} />
-                            </div>
-                            <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
-                                {t('answerSent')}
-                            </h2>
-                            <p className="text-sm font-black text-custom-cream/60 uppercase italic tracking-widest opacity-80">
-                                {t('stayTuned')}
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Timebar */}
-                    <div className="absolute top-0 left-0 w-full h-2 bg-custom-dark z-30 shadow-lg">
-                        <div
-                            className={cn(
-                                "h-full transition-all duration-1000 ease-linear rounded-r-full",
-                                timeLeft > 30 ? "bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]" :
-                                    timeLeft > 10 ? "bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" :
-                                        "bg-red-500 shadow-[0_0_20px_rgba(239,68,68,0.8)] animate-pulse"
-                            )}
-                            style={{ width: `${(timeLeft / (isPressure ? Math.floor((quizData?.questionDuration || 60) / 2) : (quizData?.questionDuration || 60))) * 100}%` }}
-                        />
-                    </div>
-
-                    {/* RED FLASH BACKGROUND */}
-                    {timeLeft <= 10 && !selectedAnswer && !isPaused && (
-                        <div className="absolute inset-0 bg-red-500 animate-[flash_0.5s_infinite] opacity-10 pointer-events-none z-0" />
-                    )}
-
-                    {/* Header Small */}
-                    <header className="flex justify-between items-center py-4 px-2 mt-2 z-10 relative">
-                        <div className="bg-custom-dark px-4 py-2 rounded-xl border border-custom-cream/5">
-                            <span className="text-custom-cream/40 font-bold uppercase text-[10px] tracking-widest">
-                                Q{(quizStatus?.questionIndex || 0) + 1}
-                            </span>
-                        </div>
-
-                        {!selectedAnswer && !isPaused && (
-                            <div className={cn(
-                                "text-4xl font-black tabular-nums transition-all drop-shadow-glow",
-                                timeLeft <= 10 ? "text-red-500 scale-110" : "text-white"
-                            )}>
-                                {timeLeft}
-                            </div>
-                        )}
-
-                        <div className="bg-custom-pink/20 px-4 py-2 rounded-xl border border-custom-pink/30">
-                            <span className="text-custom-pink font-bold text-xs tabular-nums">{score} {tCommon('points')}</span>
-                        </div>
-                    </header>
-
-                    <div className="flex-1 flex flex-col justify-center space-y-8 animate-in fade-in duration-500">
-                        {selectedAnswer ? (
-                            <div className="text-center space-y-6">
-                                <div className="w-24 h-24 bg-custom-purple rounded-full flex items-center justify-center mx-auto shadow-2xl animate-bounce">
-                                    <CheckCircle2 size={48} className="text-white" />
-                                </div>
-                                <div className="space-y-2">
-                                    <h2 className="text-3xl font-black text-white uppercase italic">{t('answerSent')}</h2>
-                                    <p className="text-custom-cream/40 font-bold uppercase text-[10px] tracking-[0.2em]">{t('stayTuned')}</p>
-                                </div>
-                            </div>
-                        ) : (
-                            <>
-                                {quizStatus?.question && (
-                                    <>
-                                        <h2 className={cn(
-                                            "text-2xl md:text-3xl font-black uppercase text-center leading-tight",
-                                            quizStatus.question.type === 'PRESSURE' ? "text-red-600 animate-pressure" : "text-white"
-                                        )}>
-                                            {quizData?.isSample ? tRoot(quizStatus.question.text) : quizStatus.question.text}
-                                        </h2>
-
-                                        {quizStatus.question.image && (
-                                            <div className="w-full max-w-sm aspect-video rounded-3xl overflow-hidden shadow-2xl border-2 border-custom-dark/60 mx-auto animate-in zoom-in-95 duration-500">
-                                                <img
-                                                    src={`/api/quiz/image?questionId=${quizStatus.question.id}&t=${Date.now()}`}
-                                                    className="w-full h-full object-cover"
-                                                    alt="Question"
-                                                />
-                                            </div>
-                                        )}
-
-                                        <div className="grid grid-cols-1 gap-4 pt-4">
-                                            {shuffledAnswers
-                                                .filter((ans: any) => ans.text && ans.text.trim() !== '')
-                                                .map((ans: any, idx: number) => (
-                                                    <button
-                                                        key={ans.id}
-                                                        onClick={() => submitAnswer(ans.id, ans.points)}
-                                                        disabled={selectedAnswer !== null || isSubmitting}
-                                                        className={cn(
-                                                            "w-full p-4 rounded-2xl border-2 text-left transition-all duration-300 flex items-center gap-4",
-                                                            isPressure ? "border-red-900/50 bg-red-950/20 text-red-500" : "border-custom-dark/10 bg-white text-custom-dark",
-                                                            selectedAnswer === ans.id && (isPressure ? "bg-red-600 text-white border-red-400" : "bg-custom-purple text-white border-custom-purple shadow-lg"),
-                                                            selectedAnswer !== null && selectedAnswer !== ans.id && "opacity-50 grayscale scale-95"
-                                                        )}
-                                                    >
-                                                        <div className="flex items-center gap-3">
-                                                            <span className="opacity-50 text-xs shrink-0">0{idx + 1}</span>
-                                                            <span className="wrap-break-word">{quizData?.isSample ? tRoot(ans.text) : ans.text}</span>
-                                                        </div>
-                                                    </button>
-                                                ))}
-                                        </div>
-                                    </>
-                                )}
-                            </>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {/* UI - Results View */}
-            {currentView === 'RESULTS' && (
-                <div className={cn(
-                    "min-h-screen p-6 flex flex-col items-center justify-center text-center space-y-8 transition-colors duration-1000",
-                    (() => {
-                        if (quizStatus?.state === 'FINAL_RESULTS') return "";
-                        if (!selectedAnswer) return isPressure ? "bg-red-950" : "bg-red-600";
-                        const question = quizStatus?.question;
-                        const myAnswer = question?.answers?.find((a: any) => a.id === selectedAnswer);
-                        const pts = myAnswer?.points || 0;
-                        const type = question?.scoringType;
-
-                        if (type === 'SINGLE') return pts > 0 ? "bg-emerald-600" : "bg-red-600";
-                        if (type === 'PENALTY') {
-                            if (pts > 0) return "bg-emerald-600";
-                            if (pts < 0) return "bg-red-600";
-                            return "bg-slate-600";
-                        }
-                        if (pts >= 100) return "bg-emerald-600";
-                        if (pts >= 75) return "bg-amber-500";
-                        if (pts >= 50) return "bg-orange-500";
-                        if (pts >= 25) return "bg-orange-600";
-                        return "bg-red-600";
-                    })()
-                )}>
-
-                    <div className="animate-in zoom-in duration-700">
-                        {quizStatus?.state === 'FINAL_RESULTS' ? (
-                            <Trophy size={100} className="text-white mx-auto drop-shadow-2xl" />
-                        ) : (
-                            (() => {
-                                const question = quizStatus?.question;
-                                const myAnswer = question?.answers?.find((a: any) => a.id === selectedAnswer);
-                                return (myAnswer?.points || 0) > 0 ? <CheckCircle2 size={100} className="text-white mx-auto" /> : <AlertCircle size={100} className="text-white mx-auto" />;
-                            })()
-                        )}
-                    </div>
-
-                    <div className="space-y-4">
-                        <h1 className="text-4xl font-black text-white uppercase italic tracking-tight">
-                            {quizStatus?.state === 'FINAL_RESULTS' ? t('exit') + "!" : (selectedAnswer ? (((quizStatus?.question?.answers?.find((a: any) => a.id === selectedAnswer)?.points || 0) > 0) ? t('correct') : t('wrong')) : t('timeExpired'))}
-                        </h1>
-                        {quizStatus?.state !== 'FINAL_RESULTS' && (
-                            <div className="space-y-2">
-                                <p className="text-white/60 font-bold uppercase text-[10px] tracking-[0.3em]">{t('correctAnswerWas')}</p>
-                                <p className="text-white font-black uppercase text-xl">
-                                    {quizData?.isSample 
-                                        ? tRoot(quizStatus?.question?.answers?.find((a: any) => a.points > 0)?.text || '') 
-                                        : quizStatus?.question?.answers?.find((a: any) => a.points > 0)?.text}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="bg-black/20 p-8 rounded-4xl border border-white/10 w-full max-w-md transition-all duration-1000 relative overflow-hidden">
-                        {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.isNewRecord && quizStatus?.recordWinnerId === playerId && (
-                            <div className="absolute top-0 right-0 bg-white text-amber-600 px-4 py-1 rounded-bl-2xl font-black text-[10px] tracking-widest animate-pulse shadow-xl">
-                                {t('newRecord')}
-                            </div>
-                        )}
-                        <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{t('totalScore')}</p>
-                        <p className="text-6xl font-black text-white tabular-nums">{score}</p>
-                        {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.isNewRecord && quizStatus?.recordWinnerId === playerId && (
-                            <div className="mt-4 flex items-center justify-center gap-2 text-white font-black uppercase text-xs animate-bounce">
-                                <Trophy size={16} /> {t('setRecord')}
-                            </div>
-                        )}
-                    </div>
-
-                    {quizStatus?.state === 'FINAL_RESULTS' && quizStatus?.players && (
-                        <div className="w-full max-w-md mt-8 space-y-3">
-                            <h3 className="text-white font-black uppercase text-xs tracking-[0.2em] mb-4">{tHost('finalRankings')}</h3>
-                            {quizStatus.players.slice(0, 10).map((p: any, i: number) => (
-                                <div key={p.id} className={cn(
-                                    "p-4 rounded-2xl flex items-center justify-between border transition-all",
-                                    p.id === playerId ? "bg-white/20 border-white/40 scale-105" : "bg-black/20 border-white/5"
-                                )}>
-                                    <div className="flex items-center gap-4">
-                                        <span className={cn("text-xl font-black italic w-6",
-                                            i === 0 ? "text-amber-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-orange-400" : "text-white/20")}>
-                                            #{i + 1}
-                                        </span>
-                                        <div className="w-8 h-8 rounded-lg bg-custom-purple overflow-hidden">
-                                            {p.avatar && <img src={p.avatar} className="w-full h-full object-cover" />}
-                                        </div>
-                                        <span className="text-sm font-bold text-white uppercase truncate max-w-[120px]">{p.name}</span>
+            {/* --- PLAYER --- */}
+            {!isHost && (
+                <>
+                    {currentView === 'JOIN' && (
+                        <div className="min-h-screen bg-custom-cream flex flex-col items-center justify-center p-6 space-y-8 animate-in fade-in">
+                            <div className="w-full max-w-sm bg-white p-8 rounded-4xl shadow-xl border border-custom-dark/10 relative z-10">
+                                <div className="flex flex-col items-center gap-4 text-center mb-8">
+                                    <div className="w-16 h-16 bg-custom-purple/10 rounded-2xl flex items-center justify-center border border-custom-purple/20">
+                                        <Gamepad2 className="text-custom-purple" size={32} />
                                     </div>
-                                    <span className="text-custom-pink font-black text-sm">{p.score || 0}</span>
+                                    <div className="space-y-1">
+                                        <h1 className="text-2xl font-black text-custom-dark uppercase tracking-tighter">{quizData?.isSample ? tRoot(quizData.title) : quizData?.title}</h1>
+                                        <p className="text-[10px] font-black text-custom-dark/40 uppercase tracking-widest">Ready to play?</p>
+                                    </div>
                                 </div>
-                            ))}
+                                <div className="space-y-6">
+                                    <div className="space-y-4">
+                                        <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1">{t('nickname')}</label>
+                                        <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('placeholder')} className="w-full bg-custom-cream border-none rounded-2xl px-6 py-4 font-bold text-custom-dark focus:ring-4 focus:ring-custom-cyan/20 outline-none transition-all" />
+                                    </div>
+                                    <div className="space-y-4">
+                                        <label className="text-[10px] font-black uppercase text-custom-dark/40 tracking-widest ml-1 text-center block">{t('avatar')}</label>
+                                        <AvatarSelector onSelect={setAvatar} selectedAvatar={avatar} />
+                                    </div>
+                                    <button onClick={handleJoin} disabled={!name || !avatar} className="w-full bg-custom-purple text-white py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-custom-cyan disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-custom-purple/20">
+                                        {t('joinBtn')} <ArrowRight size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="flex flex-col items-center gap-4 animate-in fade-in slide-in-from-top-4 delay-500 duration-1000">
+                                <p className="text-[10px] font-black text-custom-dark/40 uppercase tracking-widest">Official Host?</p>
+                                <button 
+                                    onClick={() => signIn(undefined, { callbackUrl: `${pathname}${window.location.search}` })}
+                                    className="group bg-custom-dark text-white px-8 py-4 rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:bg-custom-purple transition-all active:scale-95 flex items-center gap-3 shadow-xl border border-white/5"
+                                >
+                                    <Smartphone className="group-hover:rotate-12 transition-transform" size={16} /> Admin Remote Login
+                                </button>
+                            </div>
                         </div>
                     )}
 
-                    {quizStatus?.state !== 'FINAL_RESULTS' && (
-                        <div className="bg-white/10 px-6 py-3 rounded-2xl animate-pulse">
-                            <span className="text-white font-bold uppercase text-[10px] tracking-widest">{t('waitNext')}</span>
+                    {currentView === 'WAITING' && (
+                        <div className="min-h-screen bg-custom-purple flex flex-col items-center justify-center p-6 text-center space-y-8 animate-in zoom-in">
+                            <div className="relative">
+                                <Users className="text-white/20 animate-pulse" size={120} />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <img src={avatar} className="w-20 h-20 rounded-full border-4 border-white shadow-2xl" />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <h2 className="text-white text-3xl font-black uppercase tracking-tighter italic">{t('waitingForHost')}</h2>
+                                <p className="text-custom-cyan text-xs font-black uppercase tracking-[0.3em]">{name}</p>
+                            </div>
+                            <div className="w-12 h-1 bg-white/10 rounded-full overflow-hidden">
+                                <div className="h-full bg-custom-pink animate-loading-bar" />
+                            </div>
                         </div>
                     )}
 
-                </div>
+                    {currentView === 'PLAYING' && (
+                        <div className={cn("min-h-screen p-6 flex flex-col transition-colors duration-1000", quizStatus?.question?.type === 'PRESSURE' ? "bg-red-950/40" : "bg-custom-dark")}>
+                            {selectedAnswer && !isPaused && (
+                                <div className="fixed inset-0 z-40 bg-custom-dark/80 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center animate-in fade-in">
+                                    <CheckCircle2 className="text-custom-purple mb-8 animate-bounce" size={80} />
+                                    <h2 className="text-3xl font-black text-white uppercase mb-2 tracking-tighter">{t('answerSent')}</h2>
+                                    <p className="text-white/40 text-xs font-black uppercase tracking-widest">{t('stayTuned')}</p>
+                                </div>
+                            )}
+
+                            <header className="flex justify-between items-center mb-8">
+                                <div className="bg-white/5 px-4 py-2 rounded-xl border border-white/10 text-white/40 text-[10px] font-black uppercase tracking-widest">Q{(quizStatus?.questionIndex||0)+1}</div>
+                                {!selectedAnswer && <div className={cn("text-5xl font-black tabular-nums transition-all", timeLeft <= 10 ? "text-red-500 scale-110" : "text-white")}>{timeLeft}</div>}
+                                <div className="bg-custom-pink/10 px-4 py-2 rounded-xl border border-custom-pink/20 text-custom-pink font-black text-xs">{score} PTS</div>
+                            </header>
+
+                            <div className="flex-1 flex flex-col justify-center space-y-12">
+                                <h2 className="text-3xl font-black text-white uppercase text-center leading-tight tracking-tighter italic">{quizData?.isSample ? tRoot(currentQuestion?.text) : currentQuestion?.text}</h2>
+                                <div className="grid grid-cols-1 gap-4">
+                                    {shuffledAnswers.map((ans: any, idx: number) => (
+                                        <button key={ans.id} onClick={() => submitAnswer(ans.id, ans.points)} disabled={!!selectedAnswer} className={cn("w-full p-6 rounded-3xl border-2 text-left transition-all flex items-center gap-4", selectedAnswer === ans.id ? "bg-custom-purple border-custom-purple text-white shadow-2xl scale-105" : "bg-white/5 border-white/5 text-white/60")}>
+                                            <span className="text-[10px] font-black opacity-30 shrink-0">0{idx+1}</span>
+                                            <span className="font-bold uppercase tracking-tight text-lg">{quizData?.isSample ? tRoot(ans.text) : ans.text}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {currentView === 'RESULTS' && (
+                        <div className={cn("min-h-screen p-6 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in transition-colors duration-1000", (quizStatus?.question?.answers?.find((a:any) => a.id === selectedAnswer)?.points || 0) > 0 ? "bg-emerald-600" : "bg-red-600")}>
+                            <div className="w-32 h-32 bg-white/20 rounded-full flex items-center justify-center shadow-2xl animate-bounce">
+                                {(quizStatus?.question?.answers?.find((a:any) => a.id === selectedAnswer)?.points || 0) > 0 ? <CheckCircle2 size={64} className="text-white" /> : <AlertCircle size={64} className="text-white" />}
+                            </div>
+                            <div className="space-y-2">
+                                <h1 className="text-5xl font-black text-white uppercase italic tracking-tighter">{(quizStatus?.question?.answers?.find((a:any) => a.id === selectedAnswer)?.points || 0) > 0 ? "CORRECT!" : "WRONG!"}</h1>
+                                <p className="text-white/60 font-black uppercase text-[10px] tracking-[0.3em]">{t('totalScore')}</p>
+                                <p className="text-7xl font-black text-white tabular-nums drop-shadow-2xl">{score}</p>
+                            </div>
+                            <div className="bg-black/20 px-8 py-4 rounded-3xl border border-white/10 animate-pulse">
+                                <span className="text-white font-black uppercase text-[10px] tracking-widest opacity-80">{t('waitNext')}</span>
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

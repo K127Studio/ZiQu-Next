@@ -153,7 +153,7 @@ export function Sidebar({ children }: { children?: React.ReactNode }) {
 
                 {/* Logout Button */}
                 <button
-                    onClick={() => signOut({ callbackUrl: '/sign-in' })}
+                    onClick={() => signOut({ callbackUrl: '/' })}
                     className="w-full flex items-center gap-3 px-4 py-3 text-red-500 dark:text-red-400 font-bold hover:bg-red-500/10 dark:hover:bg-red-500/20 rounded-2xl transition-all"
                 >
                     <LogOut size={20} />

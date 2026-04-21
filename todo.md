@@ -37,16 +37,16 @@
 
 ------------------api + caching 
 
+------------------implement admin qr code game control
+
  
 [TODO]
 
+-refactoring fe ui for host and players
 
 -->webhook stripe renews
 
 -implement teams feature 
-
--implement admin qr code game control
-refactoring fe ui for host and players
 
 -implement quiz preview before publishing
 

@@ -28,7 +28,7 @@ export function StripeLoginButton({ hostId, className }: StripeLoginButtonProps)
 
             if (data.url) {
                 // Reindirizzamento manuale all'URL fornito da Stripe
-                window.location.href = data.url;
+              window.open(data.url, '_blank', 'noopener,noreferrer');
             } else {
                 console.error("Errore:", data.error);
                 alert("Non è stato possibile accedere alla gestione pagamenti.");

@@ -12,7 +12,7 @@ export const authOptions: NextAuthOptions = {
         maxAge: 24 * 60 * 60, // 1 giorno
     },
     pages: {
-        signIn: "/login",
+        signIn: "/sign-in",
     },
 
     providers: [

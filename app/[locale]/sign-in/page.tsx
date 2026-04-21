@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/lib/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
     Mail,
     ArrowLeft,
@@ -33,6 +34,8 @@ export default function SignInPage() {
     const t = useTranslations('SignIn');
     const c = useTranslations('Common');
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -90,10 +93,26 @@ export default function SignInPage() {
                         setError(t('invalidCredentials'));
                 }
             } else {
+                // --- LOGIN SUCCESSFUL ---
+                
+                // 1. Sanitizzazione callbackUrl: Estraiamo solo il path relativo e rimuoviamo il locale
+                let finalUrl = callbackUrl || '/dashboard';
+                if (finalUrl.startsWith('http')) {
+                    try {
+                        const urlObj = new URL(finalUrl);
+                        finalUrl = urlObj.pathname + urlObj.search + urlObj.hash;
+                    } catch (e) {}
+                }
+                
+                // Rimuoviamo eventuali prefissi locale esistenti (es: /en/...) per evitare raddoppi nel router localizzato
+                const localesSupported = ['en', 'it', 'es', 'fr', 'de', 'ja', 'zh', 'ko'];
+                const localePattern = new RegExp(`^/(${localesSupported.join('|')})(?=/|$)`, 'i');
+                finalUrl = finalUrl.replace(localePattern, '');
+                if (!finalUrl.startsWith('/')) finalUrl = '/' + finalUrl;
+
                 try {
                     const profileRes = await fetch('/api/host/profile');
                     if (profileRes.ok) {
-                        // Utilizzo dell'interfaccia QuizHost per tipizzare i dati del profilo
                         const profileData: QuizHost = await profileRes.json();
                         
                         if (profileData.country) {
@@ -102,7 +121,7 @@ export default function SignInPage() {
                             
                             if (targetLocale) {
                                 document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000`;
-                                router.push('/dashboard', { locale: targetLocale });
+                                router.push(finalUrl, { locale: targetLocale });
                                 return;
                             }
                         }
@@ -110,7 +129,9 @@ export default function SignInPage() {
                 } catch (e) {
                     console.error("Failed to fetch host profile for locale detection", e);
                 }
-                router.push('/dashboard');
+                
+                // Fallback: usa l'URL sanitizzato con il locale corrente
+                router.push(finalUrl);
             }
         } catch (err) {
             setError(t('errorOccurred'));
@@ -121,7 +142,7 @@ export default function SignInPage() {
 
     const handleSocialLogin = async (provider: 'google' | 'apple') => {
         setLoading(provider);
-        await signIn(provider, { callbackUrl: '/dashboard' });
+        await signIn(provider, { callbackUrl: callbackUrl || '/dashboard' });
     };
 
     return (

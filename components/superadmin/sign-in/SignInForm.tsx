@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
     Mail, Lock, SquareAsterisk,
@@ -25,6 +25,8 @@ type ThemeConfig = {
 export default function SuperSignInForm() {
     const t = useTranslations('SuperAdminSignIn');
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl');
 
     const [step, setStep] = useState<'creds' | 'mfa'>('creds');
     const [loading, setLoading] = useState(false);
@@ -104,7 +106,21 @@ export default function SuperSignInForm() {
             setLoading(false);
             setFormData(prev => ({ ...prev, mfaCode: '' }));
         } else {
-            router.push('/dashboard');
+            // Sanitizzazione callbackUrl
+            let finalUrl = callbackUrl || '/dashboard';
+            if (finalUrl.startsWith('http')) {
+                try {
+                    const urlObj = new URL(finalUrl);
+                    finalUrl = urlObj.pathname + urlObj.search + urlObj.hash;
+                } catch (e) {}
+            }
+            // Rimuoviamo eventuali prefissi locale esistenti per evitare conflitti con router.push
+            const localesSupported = ['en', 'it', 'es', 'fr', 'de', 'ja', 'zh', 'ko'];
+            const localePattern = new RegExp(`^/(${localesSupported.join('|')})(?=/|$)`, 'i');
+            finalUrl = finalUrl.replace(localePattern, '');
+            if (!finalUrl.startsWith('/')) finalUrl = '/' + finalUrl;
+
+            router.push(finalUrl);
         }
     };
 

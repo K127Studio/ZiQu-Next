@@ -63,10 +63,12 @@ export default function HostPage({ params }: HostPageProps) {
         recordWinnerId: null,
     });
     const [isPaused, setIsPaused] = useState(false);
+    const [volume, setVolume] = useState(100); // 0-100
     const [gameSessionId, setGameSessionId] = useState<number | null>(null);
     const [hasRehydrated, setHasRehydrated] = useState(false);
     const [isSessionLimitModalOpen, setIsSessionLimitModalOpen] = useState(false);
     const [hasCopiedUrl, setHasCopiedUrl] = useState(false);
+    const [isMuted, setIsMuted] = useState(false);
 
     // Players & Progress
     const [players, setPlayers] = useState<Player[]>([]);
@@ -84,16 +86,20 @@ export default function HostPage({ params }: HostPageProps) {
         state: QuizState;
         index: number;
         isPaused: boolean;
+        isMuted: boolean;
         timeLeft: number;
         quizData: any;
         gameSessionId: number | null;
+        players: Player[];
     }>({
         state: 'LOBBY',
         index: 0,
         isPaused: false,
+        isMuted: false,
         timeLeft: 60,
         quizData: null,
-        gameSessionId: null
+        gameSessionId: null,
+        players: []
     });
 
     // Keep ref updated for sync responses
@@ -102,11 +108,13 @@ export default function HostPage({ params }: HostPageProps) {
             state: gameState,
             index: currentQuestionIndex,
             isPaused,
+            isMuted,
             timeLeft,
             quizData,
-            gameSessionId
+            gameSessionId,
+            players
         };
-    }, [gameState, currentQuestionIndex, isPaused, timeLeft, quizData, gameSessionId]);
+    }, [gameState, currentQuestionIndex, isPaused, isMuted, timeLeft, quizData, gameSessionId, players]);
 
     const channelName = `quiz-${hostName}-${quizName}`;
 
@@ -117,7 +125,6 @@ export default function HostPage({ params }: HostPageProps) {
 
     useEffect(() => {
         let imgRef: HTMLImageElement | null = null;
-        let audioRef: HTMLAudioElement | null = null;
 
         // 1. Fetch dei dati statici (ora veloce!)
         fetch(`/api/quiz/public?hostName=${hostName}&quizName=${quizName}`)
@@ -154,16 +161,16 @@ export default function HostPage({ params }: HostPageProps) {
 
                         // CARICAMENTO AUDIO (REALE)
                         if (hasAudio) {
-                            audioRef = new Audio();
-                            audioRef.src = `/api/theme/media?themeId=${themeId}&type=soundtrack`;
+                            const localAudioRef = new Audio();
+                            localAudioRef.src = `/api/theme/media?themeId=${themeId}&type=soundtrack`;
 
-                            audioRef.oncanplaythrough = () => {
+                            localAudioRef.oncanplaythrough = () => {
                                 setMediaLoading(prev => ({ ...prev, audio: false }));
                             };
-                            audioRef.onerror = () => {
+                            localAudioRef.onerror = () => {
                                 setMediaLoading(prev => ({ ...prev, audio: false }));
                             };
-                            audioRef.load();
+                            localAudioRef.load();
                         }
                     }
                 } else {
@@ -231,7 +238,7 @@ export default function HostPage({ params }: HostPageProps) {
         });
 
         channel.bind('request-sync', () => {
-            const { state, index, isPaused: paused, timeLeft: time, quizData: data, gameSessionId: sessionId } = stateRef.current;
+            const { state, index, isPaused: paused, isMuted: muted, timeLeft: time, quizData: data, gameSessionId: sessionId, players: currentPlayers } = stateRef.current;
             if (data) {
                 // Send current state immediately to the syncing player
                 fetch('/api/quiz/status', {
@@ -242,11 +249,58 @@ export default function HostPage({ params }: HostPageProps) {
                         state,
                         questionIndex: index,
                         isPaused: paused,
+                        isMuted: muted,
                         question: (state === 'QUESTION' || state === 'REVEAL') ? data.questions[index] : null,
                         timeLeft: time,
-                        gameSessionId: sessionId
+                        gameSessionId: sessionId,
+                        players: currentPlayers
                     }),
                 });
+            }
+        });
+
+        channel.bind('remote-command', (data: { command: string, payload?: any }) => {
+            console.log("[REMOTE] Received command:", data.command);
+            switch (data.command) {
+                case 'PAUSE':
+                    togglePause();
+                    break;
+                case 'NEXT':
+                    if (stateRef.current.state === 'QUESTION' || stateRef.current.state === 'LOBBY') {
+                      // Se siamo in lobby lanciamo il quiz, se siamo in domanda saltiamo
+                      if (stateRef.current.state === 'LOBBY') startQuiz();
+                      else revealAnswer();
+                    } else if (stateRef.current.state === 'REVEAL') {
+                      nextQuestion();
+                    }
+                    break;
+                case 'FORCE_NEXT':
+                    // Salto brutale alla prossima domanda (anche saltando reveal)
+                    nextQuestion();
+                    break;
+                case 'VOLUME':
+                    if (data.payload !== undefined) {
+                      setVolume(data.payload);
+                      if (audioRef?.current) {
+                        // If muted, we keep the UI volume state but keep audio silent or set it
+                        audioRef.current.volume = isMuted ? 0 : data.payload / 100;
+                      }
+                    }
+                    break;
+                case 'MUTE':
+                    setIsMuted(prev => {
+                        const newMute = !prev;
+                        if (audioRef.current) {
+                            audioRef.current.volume = newMute ? 0 : volume / 100;
+                        }
+                        // Broadcast the mute state to keep remote in sync
+                        broadcastStatusUpdate(stateRef.current.state, stateRef.current.index, { isMuted: newMute });
+                        return newMute;
+                    });
+                    break;
+                case 'TERMINATE':
+                    terminateGame();
+                    break;
             }
         });
 
@@ -257,12 +311,7 @@ export default function HostPage({ params }: HostPageProps) {
                 imgRef.onload = null;
                 imgRef.onerror = null;
             }
-            if (audioRef) {
-                audioRef.oncanplaythrough = null;
-                audioRef.onerror = null;
-                audioRef.pause();
-                audioRef.src = "";
-            }
+            // Non puliamo l'audio globale qui perché lo gestiamo tramite audioRef.current
         };
     }, [hostName, quizName, channelName]);
 
@@ -284,9 +333,15 @@ export default function HostPage({ params }: HostPageProps) {
 
     // Handlers
     const startQuiz = async () => {
+        const currentData = stateRef.current.quizData;
+        if (!currentData) {
+            console.error("Quiz data not loaded yet");
+            return;
+        }
+
         // 0. Check session limit (Bypass for sample quizzes)
-        const activePlan = quizData?.host?.subscriptionPlans?.[0];
-        const isSampleQuiz = quizData?.isSample;
+        const activePlan = currentData?.host?.subscriptionPlans?.[0];
+        const isSampleQuiz = currentData?.isSample;
         
         if (!isSampleQuiz && (!activePlan || activePlan.sessionsLeft <= 0)) {
             setIsSessionLimitModalOpen(true);
@@ -300,8 +355,8 @@ export default function HostPage({ params }: HostPageProps) {
         setPlayers(prev => prev.map(p => ({ ...p, score: 0 })));
         setPlayerAnswers({});
 
-        let duration = quizData?.questionDuration || 60;
-        const firstQuestion = quizData?.questions?.[0];
+        let duration = currentData?.questionDuration || 60;
+        const firstQuestion = currentData?.questions?.[0];
         if (firstQuestion?.type === 'PRESSURE') {
             duration = Math.floor(duration / 2);
         }
@@ -320,7 +375,7 @@ export default function HostPage({ params }: HostPageProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     hostName,
-                    hostId: quizData.host.id
+                    hostId: currentData.host.id
                 })
             }).catch(err => console.error("Failed to track session", err));
         }
@@ -374,13 +429,16 @@ export default function HostPage({ params }: HostPageProps) {
     };
 
     const nextQuestion = async () => {
+        const currentData = stateRef.current.quizData;
+        if (!currentData) return;
+
         if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
         const nextIndex = currentQuestionIndex + 1;
-        if (nextIndex < quizData.questions.length) {
+        if (nextIndex < currentData.questions.length) {
             setCurrentQuestionIndex(nextIndex);
             setPlayerAnswers({});
-            let duration = quizData?.questionDuration || 60;
-            const nextQuestionData = quizData.questions[nextIndex];
+            let duration = currentData?.questionDuration || 60;
+            const nextQuestionData = currentData.questions[nextIndex];
             if (nextQuestionData?.type === 'PRESSURE') {
                 duration = Math.floor(duration / 2);
             }
@@ -394,6 +452,9 @@ export default function HostPage({ params }: HostPageProps) {
     };
 
     const finishQuiz = async () => {
+        const currentData = stateRef.current.quizData;
+        if (!currentData) return;
+
         if (timerRef.current) clearInterval(timerRef.current);
         if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
 
@@ -411,7 +472,7 @@ export default function HostPage({ params }: HostPageProps) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         hostName,
-                        hostId: quizData.host.id,
+                        hostId: currentData.host.id,
                         score: winner.score,
                         playerId: winner.id
                     })
@@ -503,6 +564,9 @@ useEffect(() => {
     };
 
     const broadcastStatusUpdate = async (state: QuizState, questionIndex: number, extraData: any = {}) => {
+        const currentData = stateRef.current.quizData;
+        if (!currentData) return;
+        
         try {
             await fetch('/api/quiz/status', {
                 method: 'POST',
@@ -512,9 +576,11 @@ useEffect(() => {
                     state,
                     questionIndex,
                     isPaused: extraData.isPaused !== undefined ? extraData.isPaused : isPaused,
-                    question: state === 'QUESTION' || state === 'REVEAL' ? quizData.questions[questionIndex] : null,
+                    isMuted: extraData.isMuted !== undefined ? extraData.isMuted : isMuted,
+                    question: state === 'QUESTION' || state === 'REVEAL' ? currentData.questions[questionIndex] : null,
                     timeLeft,
                     gameSessionId,
+                    players,
                     ...extraData
                 })
             });
@@ -628,7 +694,10 @@ useEffect(() => {
                     src={`/api/theme/media?themeId=${theme.id}&type=soundtrack`}
                     autoPlay
                     loop
-                    onCanPlayThrough={() => setMediaLoading(prev => ({ ...prev, audio: false }))}
+                    onCanPlayThrough={() => {
+                      setMediaLoading(prev => ({ ...prev, audio: false }));
+                      if (audioRef.current) audioRef.current.volume = volume / 100;
+                    }}
                 />
             )}
 
