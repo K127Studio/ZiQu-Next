@@ -7,10 +7,12 @@ import { cookies } from 'next/headers';
  * @param cacheSeconds - Opzionale. Secondi per la revalidazione. Se omesso, usa no-store.
  */
 export async function fetchInternal<T>(path: string, cacheSeconds?: number): Promise<T | null> {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const railwayUrl = process.env.RAILWAY_STATIC_URL ? `https://${process.env.RAILWAY_STATIC_URL}` : null;
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || railwayUrl || 'http://localhost:3000';
 
-    // Configurazione dinamica: se cacheSeconds è presente, usa ISR (revalidate)
-    // altrimenti forza il caricamento dinamico (no-store)
+    const fullUrl = `${baseUrl}${path}`;
+    console.log(`[FetchInternal] Fetching: ${fullUrl} (Env: ${process.env.NODE_ENV})`);
+
     const fetchOptions: RequestInit = cacheSeconds
         ? { next: { revalidate: cacheSeconds } }
         : { cache: 'no-store' };
