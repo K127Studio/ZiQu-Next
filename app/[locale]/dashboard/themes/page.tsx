@@ -7,10 +7,10 @@ import { ThemesClientWrapper } from "@/components/superadmin/themes/ThemesClient
 
 export const dynamic = "force-dynamic";
 
-export default async function ThemesPage({ 
-    params, 
-    searchParams 
-}: { 
+export default async function ThemesPage({
+    params,
+    searchParams
+}: {
     params: Promise<{ locale: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
@@ -20,7 +20,7 @@ export default async function ThemesPage({
     const t = await getTranslations('SuperAdmin');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
@@ -60,7 +60,7 @@ export default async function ThemesPage({
 
     return (
         <div className="animate-in fade-in duration-700">
-            <ThemesClientWrapper 
+            <ThemesClientWrapper
                 initialThemes={themes}
                 totalItems={totalItems}
                 totalPages={Math.ceil(totalItems / limit)}

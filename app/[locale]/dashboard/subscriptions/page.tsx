@@ -8,10 +8,10 @@ import { SubscriptionsClientWrapper } from "@/components/superadmin/subscription
 
 export const dynamic = "force-dynamic";
 
-export default async function SubscriptionsPage({ 
-    params, 
-    searchParams 
-}: { 
+export default async function SubscriptionsPage({
+    params,
+    searchParams
+}: {
     params: Promise<{ locale: string }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
@@ -21,7 +21,7 @@ export default async function SubscriptionsPage({
     const t = await getTranslations('SuperAdmin');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
@@ -67,7 +67,7 @@ export default async function SubscriptionsPage({
 
     return (
         <div className="animate-in fade-in duration-700">
-            <SubscriptionsClientWrapper 
+            <SubscriptionsClientWrapper
                 initialSubscriptions={plansWithPrices}
                 totalItems={totalItems}
                 totalPages={Math.ceil(totalItems / limit)}

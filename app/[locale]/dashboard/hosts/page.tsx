@@ -5,16 +5,16 @@ import { getTranslations } from "next-intl/server";
 import DashboardTabHeading from "@/components/common/dashboard-tab-heading";
 import { HostsClientWrapper } from "@/components/superadmin/hosts/HostsClientWrapper";
 import { fetchInternal } from "@/lib/api-utils";
-import { AuthenticatedUser, UserRole } from "@/types";
+import { AuthenticatedUser, UserRole, QuizHost, Subscription } from "@/types";
+import { QuizHostListItem } from "@/types/templates/dashboard/hosts";
 
 export const dynamic = "force-dynamic";
 
-// Interfaccia per la risposta dell'API
 interface AdminHostsResponse {
-    hosts: any[];
+    hosts: QuizHostListItem[];
     totalItems: number;
     totalPages: number;
-    subscriptions: any[];
+    subscriptions: Subscription[];
 }
 
 export default async function HostsPage({
@@ -32,7 +32,7 @@ export default async function HostsPage({
     const user = session?.user as AuthenticatedUser | undefined;
 
     if (!user || user.role !== UserRole.SUPERUSER) {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
@@ -46,7 +46,7 @@ export default async function HostsPage({
         ...(searchString && { q: searchString })
     });
 
-    const data = await fetchInternal<AdminHostsResponse>(`/api/superadmin/hosts?${query.toString()}`, 86400);
+    const data: AdminHostsResponse | null = await fetchInternal<AdminHostsResponse>(`/api/superadmin/hosts?${query.toString()}`, 86400);
 
     if (!data) {
         return <div className="p-10 text-center">Error loading hosts...</div>;
@@ -61,7 +61,7 @@ export default async function HostsPage({
             />
 
             <HostsClientWrapper
-                initialHosts={data.hosts}
+                initialHosts={data.hosts as QuizHostListItem[]}
                 currentPage={page}
                 totalPages={data.totalPages}
                 totalItems={data.totalItems}

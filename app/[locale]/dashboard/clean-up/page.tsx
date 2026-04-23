@@ -15,7 +15,7 @@ export default async function CleanUpPage({
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     // Fetch initial list of stale hosts from the API server-side

@@ -20,7 +20,7 @@ export default async function PromotionsPage({
     const t = await getTranslations('Promotions');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
@@ -51,9 +51,9 @@ export default async function PromotionsPage({
 
     return (
         <div className="animate-in fade-in duration-700">
-            <PromotionsClientWrapper 
-                title={t('title')} 
-                subtitle={t('subtitle')} 
+            <PromotionsClientWrapper
+                title={t('title')}
+                subtitle={t('subtitle')}
                 initialPromotions={JSON.parse(JSON.stringify(promotions))}
                 totalItems={totalItems}
                 totalPages={Math.ceil(totalItems / limit)}

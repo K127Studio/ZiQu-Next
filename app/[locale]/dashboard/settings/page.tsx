@@ -13,7 +13,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
-        redirect(`/${locale}/sign-in`);
+        redirect('/sign-in');
     }
 
     // Fetch profile data using fetchInternal

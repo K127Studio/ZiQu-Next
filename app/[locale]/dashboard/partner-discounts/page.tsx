@@ -3,12 +3,12 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PartnerDiscountsClientWrapper } from "@/components/superadmin/partner-discounts/PartnerDiscountsClientWrapper";
 import { fetchInternal } from "@/lib/api-utils";
-import { AuthenticatedUser } from "@/types";
+import { AuthenticatedUser, PartnerDiscount } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 interface PartnerDiscountsResponse {
-    discounts: any[];
+    discounts: PartnerDiscount[];
     totalItems: number;
     totalPages: number;
 }
@@ -27,7 +27,7 @@ export default async function PartnerDiscountsAdminPage({
     const user = session?.user as AuthenticatedUser | undefined;
 
     if (!session || !user || user.role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
@@ -48,7 +48,7 @@ export default async function PartnerDiscountsAdminPage({
 
     return (
         <div className="">
-            <PartnerDiscountsClientWrapper 
+            <PartnerDiscountsClientWrapper
                 initialDiscounts={data.discounts}
                 currentPage={page}
                 totalPages={data.totalPages}

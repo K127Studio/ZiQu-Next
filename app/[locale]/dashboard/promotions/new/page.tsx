@@ -14,7 +14,7 @@ export default async function NewPromotionPage({
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     return <PromotionForm locale={locale} />;

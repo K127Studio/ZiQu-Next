@@ -4,6 +4,7 @@ import { useEffect, useState, use, useRef, useMemo } from 'react';
 import { Player } from '@/lib/types';
 import { PlayerList } from '@/components/PlayerList';
 import Pusher from 'pusher-js';
+import { Howl, Howler } from 'howler';
 import { cn } from '@/lib/utils';
 import {
     Trophy,
@@ -64,6 +65,7 @@ export default function HostPage({ params }: HostPageProps) {
     });
     const [isPaused, setIsPaused] = useState(false);
     const [volume, setVolume] = useState(100); // 0-100
+    const [fxVolume, setFxVolume] = useState(100); // 0-100
     const [gameSessionId, setGameSessionId] = useState<number | null>(null);
     const [hasRehydrated, setHasRehydrated] = useState(false);
     const [isSessionLimitModalOpen, setIsSessionLimitModalOpen] = useState(false);
@@ -80,7 +82,16 @@ export default function HostPage({ params }: HostPageProps) {
     const [mediaLoading, setMediaLoading] = useState({ bg: false, audio: false });
     const [visualProgress, setVisualProgress] = useState(0);
     const [showMediaProgress, setShowMediaProgress] = useState(false);
-    const audioRef = useRef<HTMLAudioElement>(null);
+    const [showAnswers, setShowAnswers] = useState(false);
+    
+    // Howler Refs
+    const soundtrackRef = useRef<Howl | null>(null);
+    const loadedThemeIdRef = useRef<string | null>(null);
+    const tickSnd = useRef<Howl | null>(null);
+    const answerSnds = useRef<Howl[]>([]);
+    const questionSnd = useRef<Howl | null>(null);
+    const endSnd = useRef<Howl | null>(null);
+    
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const stateRef = useRef<{
         state: QuizState;
@@ -91,6 +102,8 @@ export default function HostPage({ params }: HostPageProps) {
         quizData: any;
         gameSessionId: number | null;
         players: Player[];
+        volume: number;
+        fxVolume: number;
     }>({
         state: 'LOBBY',
         index: 0,
@@ -99,7 +112,9 @@ export default function HostPage({ params }: HostPageProps) {
         timeLeft: 60,
         quizData: null,
         gameSessionId: null,
-        players: []
+        players: [],
+        volume: 100,
+        fxVolume: 100
     });
 
     // Keep ref updated for sync responses
@@ -112,9 +127,77 @@ export default function HostPage({ params }: HostPageProps) {
             timeLeft,
             quizData,
             gameSessionId,
-            players
+            players,
+            volume,
+            fxVolume
         };
-    }, [gameState, currentQuestionIndex, isPaused, isMuted, timeLeft, quizData, gameSessionId, players]);
+    }, [gameState, currentQuestionIndex, isPaused, isMuted, timeLeft, quizData, gameSessionId, players, volume, fxVolume]);
+
+    // Handle Soundtrack Lifecycle - Only on theme change
+    useEffect(() => {
+        const theme = quizData?.theme;
+        if (!theme?.hasSoundtrack || theme?.name === 'Default') {
+            if (soundtrackRef.current) {
+                console.log("[AUDIO] Unloading soundtrack (no theme or default)");
+                soundtrackRef.current.unload();
+            }
+            soundtrackRef.current = null;
+            loadedThemeIdRef.current = null;
+            return;
+        }
+
+        // Se l'audio esiste già ed è lo stesso tema, non ricarichiamo
+        if (soundtrackRef.current && loadedThemeIdRef.current === theme.id) {
+            return;
+        }
+
+        if (soundtrackRef.current) {
+            console.log("[AUDIO] Unloading previous soundtrack");
+            soundtrackRef.current.unload();
+        }
+        
+        console.log("[AUDIO] Initializing new soundtrack for theme:", theme.name);
+        loadedThemeIdRef.current = theme.id;
+        soundtrackRef.current = new Howl({
+            src: [`/api/theme/media?themeId=${theme.id}&type=soundtrack`],
+            format: ['mp3'],
+            autoplay: false, 
+            loop: true,
+            volume: stateRef.current.isMuted ? 0 : stateRef.current.volume / 100,
+            html5: true, 
+            onload: () => {
+                console.log("[AUDIO] Soundtrack loaded");
+                setMediaLoading(prev => ({ ...prev, audio: false }));
+                // Riproduciamo solo se non in pausa e non a fine quiz
+                if (!stateRef.current.isPaused && stateRef.current.state !== 'FINAL_RESULTS') {
+                    soundtrackRef.current?.play();
+                }
+            },
+            onloaderror: (id, err) => {
+                console.error("Howler soundtrack load error:", err);
+                setMediaLoading(prev => ({ ...prev, audio: false }));
+            }
+        });
+
+        return () => {
+            // Unload managed by conditions above to prevent flickering on re-renders
+        };
+    }, [quizData?.theme?.id]);
+
+    // Update Volume/Mute dynamically without re-initializing the Howl object
+    useEffect(() => {
+        const soundtrackVol = isMuted ? 0 : volume / 100;
+        const currentFxVol = isMuted ? 0 : fxVolume / 100;
+
+        if (soundtrackRef.current) {
+            soundtrackRef.current.volume(soundtrackVol);
+        }
+        
+        tickSnd.current?.volume(currentFxVol);
+        questionSnd.current?.volume(currentFxVol);
+        endSnd.current?.volume(currentFxVol);
+        answerSnds.current.forEach(s => s.volume(currentFxVol));
+    }, [isMuted, volume, fxVolume]);
 
     const channelName = `quiz-${hostName}-${quizName}`;
 
@@ -124,6 +207,16 @@ export default function HostPage({ params }: HostPageProps) {
         : '';
 
     useEffect(() => {
+        // Initialize Global SFX
+        tickSnd.current = new Howl({ src: ['/sounds/default/tick.wav'], volume: fxVolume / 100 });
+        answerSnds.current = [
+            new Howl({ src: ['/sounds/default/answer-1.wav'], volume: fxVolume / 100 }),
+            new Howl({ src: ['/sounds/default/answer-2.mp3'], volume: fxVolume / 100 }),
+            new Howl({ src: ['/sounds/default/answer-3.wav'], volume: fxVolume / 100 })
+        ];
+        questionSnd.current = new Howl({ src: ['/sounds/default/question.wav'], volume: fxVolume / 100 });
+        endSnd.current = new Howl({ src: ['/sounds/default/end.wav'], volume: fxVolume / 100 });
+
         let imgRef: HTMLImageElement | null = null;
 
         // 1. Fetch dei dati statici (ora veloce!)
@@ -159,19 +252,7 @@ export default function HostPage({ params }: HostPageProps) {
                             setMediaLoading(prev => ({ ...prev, bg: false }));
                         };
 
-                        // CARICAMENTO AUDIO (REALE)
-                        if (hasAudio) {
-                            const localAudioRef = new Audio();
-                            localAudioRef.src = `/api/theme/media?themeId=${themeId}&type=soundtrack`;
-
-                            localAudioRef.oncanplaythrough = () => {
-                                setMediaLoading(prev => ({ ...prev, audio: false }));
-                            };
-                            localAudioRef.onerror = () => {
-                                setMediaLoading(prev => ({ ...prev, audio: false }));
-                            };
-                            localAudioRef.load();
-                        }
+                        // Howler already handles audio loading in its own effect
                     }
                 } else {
                     setNotFoundError(true);
@@ -233,6 +314,10 @@ export default function HostPage({ params }: HostPageProps) {
         });
 
         channel.bind('answer-submitted', (data: { playerId: string, answerId: string, points: number }) => {
+            // Play random answer sound
+            const randomAns = answerSnds.current[Math.floor(Math.random() * answerSnds.current.length)];
+            randomAns?.play();
+            
             setPlayerAnswers(prev => ({ ...prev, [data.playerId]: data.answerId }));
             setPlayers(prev => prev.map(p => p.id === data.playerId ? { ...p, score: (p.score || 0) + data.points } : p));
         });
@@ -274,26 +359,37 @@ export default function HostPage({ params }: HostPageProps) {
                       nextQuestion();
                     }
                     break;
-                case 'FORCE_NEXT':
-                    // Salto brutale alla prossima domanda (anche saltando reveal)
-                    nextQuestion();
-                    break;
                 case 'VOLUME':
                     if (data.payload !== undefined) {
                       setVolume(data.payload);
-                      if (audioRef?.current) {
-                        // If muted, we keep the UI volume state but keep audio silent or set it
-                        audioRef.current.volume = isMuted ? 0 : data.payload / 100;
+                      if (soundtrackRef.current) {
+                        soundtrackRef.current.volume(stateRef.current.isMuted ? 0 : data.payload / 100);
                       }
+                    }
+                    break;
+                case 'FX_VOLUME':
+                    if (data.payload !== undefined) {
+                        setFxVolume(data.payload);
+                        // Update all FX volumes
+                        const vol = stateRef.current.isMuted ? 0 : data.payload / 100;
+                        tickSnd.current?.volume(vol);
+                        questionSnd.current?.volume(vol);
+                        endSnd.current?.volume(vol);
+                        answerSnds.current.forEach(s => s.volume(vol));
                     }
                     break;
                 case 'MUTE':
                     setIsMuted(prev => {
                         const newMute = !prev;
-                        if (audioRef.current) {
-                            audioRef.current.volume = newMute ? 0 : volume / 100;
-                        }
-                        // Broadcast the mute state to keep remote in sync
+                        const soundtrackVol = newMute ? 0 : stateRef.current.volume / 100;
+                        const fxVol = newMute ? 0 : stateRef.current.fxVolume / 100;
+                        
+                        soundtrackRef.current?.volume(soundtrackVol);
+                        tickSnd.current?.volume(fxVol);
+                        questionSnd.current?.volume(fxVol);
+                        endSnd.current?.volume(fxVol);
+                        answerSnds.current.forEach(s => s.volume(fxVol));
+                        
                         broadcastStatusUpdate(stateRef.current.state, stateRef.current.index, { isMuted: newMute });
                         return newMute;
                     });
@@ -363,6 +459,8 @@ export default function HostPage({ params }: HostPageProps) {
         setCurrentQuestionDuration(duration);
         setTimeLeft(duration);
         setGameState('QUESTION');
+        questionSnd.current?.play();
+        
         broadcastStatusUpdate('QUESTION', 0, {
             timeLeft: duration,
             gameSessionId: newSessionId
@@ -401,6 +499,9 @@ export default function HostPage({ params }: HostPageProps) {
                     revealAnswer();
                     return 0;
                 }
+                // Play tick sound if not muted
+                if (!stateRef.current.isMuted) tickSnd.current?.play();
+                
                 return prev - 1;
             });
         }, 1000);
@@ -418,8 +519,9 @@ export default function HostPage({ params }: HostPageProps) {
 
     const revealAnswer = () => {
         if (timerRef.current) clearInterval(timerRef.current);
+        const currentIndex = stateRef.current.index;
         setGameState('REVEAL');
-        broadcastState('REVEAL', currentQuestionIndex);
+        broadcastState('REVEAL', currentIndex);
 
         // Auto transition after 5 seconds
         if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
@@ -429,11 +531,11 @@ export default function HostPage({ params }: HostPageProps) {
     };
 
     const nextQuestion = async () => {
-        const currentData = stateRef.current.quizData;
+        const { quizData: currentData, index: currentIndex } = stateRef.current;
         if (!currentData) return;
 
         if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-        const nextIndex = currentQuestionIndex + 1;
+        const nextIndex = currentIndex + 1;
         if (nextIndex < currentData.questions.length) {
             setCurrentQuestionIndex(nextIndex);
             setPlayerAnswers({});
@@ -445,6 +547,7 @@ export default function HostPage({ params }: HostPageProps) {
             setCurrentQuestionDuration(duration);
             setTimeLeft(duration);
             setGameState('QUESTION');
+            questionSnd.current?.play();
             broadcastState('QUESTION', nextIndex, { timeLeft: duration });
         } else {
             await finishQuiz();
@@ -452,16 +555,17 @@ export default function HostPage({ params }: HostPageProps) {
     };
 
     const finishQuiz = async () => {
-        const currentData = stateRef.current.quizData;
+        const { quizData: currentData, players: currentPlayers } = stateRef.current;
         if (!currentData) return;
 
         if (timerRef.current) clearInterval(timerRef.current);
         if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
 
         setGameState('FINAL_RESULTS');
+        endSnd.current?.play();
 
         // 1. Calculate winner and check record
-        const sortedPlayers = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const sortedPlayers = [...currentPlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
         const winner = sortedPlayers[0];
         let recordData: { isNewRecord: boolean; recordWinnerId: string | null } = { isNewRecord: false, recordWinnerId: null };
 
@@ -538,21 +642,20 @@ useEffect(() => {
 
     // Audio Pause/Resume Sync Effect
     useEffect(() => {
-        if (audioRef.current) {
+        if (soundtrackRef.current) {
             if (isPaused) {
-                audioRef.current.pause();
+                soundtrackRef.current.pause();
             } else {
-                // Browsers might block this if no user interaction, 
-                // but the host has definitely interacted by this point (Lobby -> Start)
-                audioRef.current.play().catch(err => console.log("Audio resume blocked/failed", err));
+                soundtrackRef.current.play();
             }
         }
     }, [isPaused]);
 
     const togglePause = () => {
-        const newPausedState = !isPaused;
+        const { isPaused: currentPaused, state: currentState, index: currentIndex } = stateRef.current;
+        const newPausedState = !currentPaused;
         setIsPaused(newPausedState);
-        broadcastStatusUpdate(gameState, currentQuestionIndex, { isPaused: newPausedState });
+        broadcastStatusUpdate(currentState, currentIndex, { isPaused: newPausedState });
     };
 
     const terminateGame = async () => {
@@ -564,7 +667,7 @@ useEffect(() => {
     };
 
     const broadcastStatusUpdate = async (state: QuizState, questionIndex: number, extraData: any = {}) => {
-        const currentData = stateRef.current.quizData;
+        const { quizData: currentData, isPaused: currentPaused, isMuted: currentMuted, timeLeft: currentTime, gameSessionId: currentSessionId, players: currentPlayers } = stateRef.current;
         if (!currentData) return;
         
         try {
@@ -575,12 +678,14 @@ useEffect(() => {
                     channelName,
                     state,
                     questionIndex,
-                    isPaused: extraData.isPaused !== undefined ? extraData.isPaused : isPaused,
-                    isMuted: extraData.isMuted !== undefined ? extraData.isMuted : isMuted,
+                    isPaused: extraData.isPaused !== undefined ? extraData.isPaused : currentPaused,
+                    isMuted: extraData.isMuted !== undefined ? extraData.isMuted : currentMuted,
                     question: state === 'QUESTION' || state === 'REVEAL' ? currentData.questions[questionIndex] : null,
-                    timeLeft,
-                    gameSessionId,
-                    players,
+                    timeLeft: extraData.timeLeft !== undefined ? extraData.timeLeft : currentTime,
+                    gameSessionId: extraData.gameSessionId !== undefined ? extraData.gameSessionId : currentSessionId,
+                    players: extraData.players !== undefined ? extraData.players : currentPlayers,
+                    volume: extraData.volume !== undefined ? extraData.volume : stateRef.current.volume,
+                    fxVolume: extraData.fxVolume !== undefined ? extraData.fxVolume : stateRef.current.fxVolume,
                     ...extraData
                 })
             });
@@ -605,6 +710,21 @@ useEffect(() => {
         if (!currentQuestion?.answers) return [];
         return deterministicShuffle(currentQuestion.answers, currentQuestion.id);
     }, [currentQuestion?.id, currentQuestion?.answers]);
+
+    // Handle local answer visibility delay
+    useEffect(() => {
+        if (gameState === 'QUESTION') {
+            setShowAnswers(false);
+            const timer = setTimeout(() => {
+                setShowAnswers(true);
+            }, 2000);
+            return () => clearTimeout(timer);
+        } else if (gameState === 'REVEAL') {
+            setShowAnswers(true);
+        } else {
+            setShowAnswers(false);
+        }
+    }, [gameState, currentQuestionIndex]);
 
     if (loading) return <div className="min-h-screen bg-custom-dark flex items-center justify-center animate-pulse" />;
 
@@ -687,95 +807,93 @@ useEffect(() => {
                 </div>
             )}
 
-            {/* Theme Soundtrack */}
-            {theme?.hasSoundtrack && theme.name !== 'Default' && (
-                <audio
-                    ref={audioRef}
-                    src={`/api/theme/media?themeId=${theme.id}&type=soundtrack`}
-                    autoPlay
-                    loop
-                    onCanPlayThrough={() => {
-                      setMediaLoading(prev => ({ ...prev, audio: false }));
-                      if (audioRef.current) audioRef.current.volume = volume / 100;
-                    }}
-                />
-            )}
+            {/* Soundtrack managed via useEffect above */}
+            <div style={{ display: 'none' }} className="howler-placeholder" />
 
             {/* Content Container */}
             <div className="relative z-10 w-full h-full flex flex-col items-center overflow-hidden">
                 {gameState === 'LOBBY' && (
-                    <div className="w-full h-full flex flex-col items-center overflow-hidden">
-                        {/* 1. Header Area (Logo/Title) */}
-                        <div className="w-full h-[28vh] overflow-hidden mb-[1vh] shrink-0">
-                            <div className="flex flex-col p-[2vh] justify-between">
-                                <div className="flex justify-between items-start w-full">
-                                    <div className="flex flex-col gap-2 animate-in slide-in-from-left duration-700">
-                                        {quizData?.isSample ? (
-                                            <span className="hidden md:block text-3xl font-black text-custom-pink font-view text-stroke-2 text-stroke-custom-dark dark:text-stroke-custom-cream uppercase tracking-tighter">
-                                                ZiQu
-                                            </span>
-                                        ) : (
-                                            quizData?.host?.id && (
-                                                <div className="w-[5vw] h-[5vw] min-w-[60px] min-h-[60px]">
-                                                    <img
-                                                        src={`/api/host/image?type=logo&userId=${quizData.host.userId}`}
-                                                        alt="Logo"
-                                                        className="w-full h-full object-contain"
-                                                    />
-                                                </div>
-                                            )
-                                        )}
-                                        {!quizData?.isSample && (
-                                            <div className="flex flex-col">
-                                                <p className={cn("font-black font-sans uppercase tracking-[0.3em] text-xs  opacity-70 mb-1", theme ? "theme-text-primary" : "text-custom-cyan")}>
-                                                    {t('hostedBy')}
-                                                </p>
-                                                <p className="text-white font-black font-sans uppercase tracking-tight text-lg leading-none drop-shadow-lg">
-                                                {quizData?.host?.user?.name}
-                                            </p>
+                    <div className="w-full h-full flex flex-col">
+                        {/* 1. Header Area (Logo/Title/Progress) - Fixed Height to prevent shift */}
+                        <header className="w-full h-[25vh] px-[3vw] flex justify-between gap-[2vw] shrink-0">
+                            {/* LEFT: Logo & Host Info */}
+                            <div className="w-[15%] pt-8 flex flex-col gap-[1.5vw] animate-in slide-in-from-left duration-700">
+                                {quizData?.isSample ? (
+                                    <span className="text-4xl font-black text-custom-pink font-view text-stroke-2 text-stroke-custom-dark uppercase tracking-tighter">
+                                        ZiQu
+                                    </span>
+                                ) : (
+                                    quizData?.host?.id && (
+                                        <div className="w-[5vw] h-[5vw] min-w-[70px] min-h-[70px] shrink-0">
+                                            <img
+                                                src={`/api/host/image?type=logo&userId=${quizData.host.userId}`}
+                                                alt="Logo"
+                                                className="w-full h-full object-contain"
+                                            />
                                         </div>
-                                        )}
+                                    )
+                                )}
+                                {!quizData?.isSample && (
+                                    <div className="flex flex-col min-w-0">
+                                        <p className="text-white font-black font-sans uppercase tracking-tight text-xl leading-none drop-shadow-lg truncate">
+                                            {quizData?.host?.user?.name}
+                                        </p>
                                     </div>
-
-                                    <div className="flex flex-col items-end gap-[1vh] animate-in slide-in-from-right duration-700">
-                                        <div className="bg-emerald-500/20 backdrop-blur-md px-[2vw] py-[1vh] rounded-full border border-emerald-500/30 flex items-center gap-[0.5vw] shadow-lg shadow-emerald-500/10">
-                                            <div className="w-[0.6vw] h-[0.6vw] min-w-[8px] min-h-[8px] rounded-full bg-emerald-500 animate-pulse" />
-                                            <span className="text-emerald-400 font-bold text-[0.7rem] font-sans uppercase tracking-widest leading-none">
-                                                {t('waitingPlayers')}
-                                            </span>
-                                        </div>
-
-                                        {showMediaProgress && (
-                                            <div className="w-full min-w-[120px] space-y-1 self-end animate-in fade-in slide-in-from-top-2 duration-500 backdrop-blur-sm p-2 rounded-lg bg-black/10">
-                                                <div className="flex justify-between items-center text-[0.5rem] font-black uppercase tracking-widest text-white/70">
-                                                    <span className="font-sans">{tCommon('loading')}...</span>
-                                                    <span>{Math.floor(visualProgress)}%</span>
-                                                </div>
-                                                <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                                                    <div
-                                                        className={cn(
-                                                            "h-full transition-all duration-300",
-                                                            visualProgress >= 100 ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" : "bg-custom-cyan"
-                                                        )}
-                                                        style={{ width: `${visualProgress}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col items-center justify-center animate-in zoom-in duration-1000 text-center">
-                                    <h1 className="text-[5.5rem] font-black text-white uppercase tracking-tighter leading-[0.8] mb-[1.5vh]">
-                                        {quizData?.isSample ? tRoot(quizData.title) : quizData?.title}
-                                    </h1>
-                                    <div className={cn(
-                                        "w-[8vw] h-[0.8vh] rounded-full",
-                                        theme ? "theme-bg-primary theme-shadow-primary" : "bg-custom-pink shadow-[0_0_20px_rgba(251,100,182,0.8)]"
-                                    )} />
-                                </div>
+                                )}
                             </div>
-                        </div>
+
+                            {/* CENTER: Dynamic Title */}
+                            <div className="flex-1 flex flex-col items-center text-center overflow-hidden h-full pt-8">
+                                {(() => {
+                                    const actualTitle = quizData?.isSample ? tRoot(quizData.title) : quizData?.title || '';
+                                    const length = actualTitle.length || 1;
+                                    // Costante leggermente ridotta per il nuovo spazio orizzontale
+                                    const magicConstant = 110; 
+                                    const fontSize = Math.min(6.5, magicConstant / Math.max(12, length));
+                                    
+                                    return (
+                                            <h1 
+                                                style={{ fontSize: `${fontSize}vw` }}
+                                                className="font-black text-white uppercase tracking-tighter text-balance leading-[0.9] drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] py-[0.5vh] w-full wrap-break-word"
+                                            >
+                                            {actualTitle}
+                                        </h1>
+                                    );
+                                })()}
+                                <div className={cn(
+                                    "w-[8vw] h-[0.6vh] rounded-full mt-[1vh] shrink-0",
+                                    theme ? "theme-bg-primary theme-shadow-primary" : "bg-custom-pink shadow-[0_0_20px_rgba(251,100,182,0.8)]"
+                                )} />
+                            </div>
+
+                            {/* RIGHT: Waiting Players & Progress */}
+                            <div className="w-[15%] pt-8 flex flex-col items-end gap-[1.5vh] animate-in slide-in-from-right duration-700">
+                                <div className="bg-emerald-500/20 backdrop-blur-md px-[1.5vw] py-[1vh] rounded-full border border-emerald-500/30 flex items-center gap-[0.5vw] shadow-lg shadow-emerald-500/10 whitespace-nowrap">
+                                    <div className="w-[0.6vw] h-[0.6vw] min-w-[8px] min-h-[8px] rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="text-emerald-400 font-bold text-[0.7rem] font-sans uppercase tracking-widest leading-none">
+                                        {t('waitingPlayers')}
+                                    </span>
+                                </div>
+
+                                {showMediaProgress && (
+                                    <div className="w-full max-w-[15vw] min-w-[150px] space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-500 backdrop-blur-sm p-3 rounded-2xl bg-black/20 border border-white/5">
+                                        <div className="flex justify-between items-center text-[0.6rem] font-black uppercase tracking-widest text-white/70">
+                                            <span className="font-sans">{tCommon('loading')}...</span>
+                                            <span className="tabular-nums">{Math.floor(visualProgress)}%</span>
+                                        </div>
+                                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                            <div
+                                                className={cn(
+                                                    "h-full transition-all duration-300",
+                                                    visualProgress >= 100 ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" : "bg-custom-cyan"
+                                                )}
+                                                style={{ width: `${visualProgress}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </header>
 
                         {/* 2. Main Content (QR + Players) */}
                         <main className="w-full flex-1 flex gap-[3vw] px-[1vw] pb-[2vh] overflow-hidden">
@@ -870,8 +988,8 @@ useEffect(() => {
                 )}
 
                 {(gameState === 'QUESTION' || gameState === 'REVEAL') && (
-                    <div className="w-full h-full p-[4vh] flex flex-col items-center overflow-hidden">
-                        {/* Pause Overlay */}
+                    <div className="w-full h-full p-[4vh] pb-0 flex flex-col items-center overflow-hidden">
+                        {/* Pause Overlay (Legacy support, but primarily via controller now) */}
                         {isPaused && (
                             <div className="absolute inset-0 z-50 bg-custom-dark/95 backdrop-blur-2xl flex flex-col items-center justify-center p-[8vh] text-center animate-in fade-in duration-500">
                                 <div className={cn("w-[12vw] h-[12vw] rounded-full flex items-center justify-center mb-[6vh] animate-bounce", theme ? "theme-bg-primary theme-shadow-primary" : "bg-custom-pink shadow-[0_0_50px_rgba(251,100,182,0.5)]")}>
@@ -883,91 +1001,96 @@ useEffect(() => {
                                 <p className={cn("text-[2rem] font-black uppercase italic tracking-[0.2em] opacity-80 mb-[8vh]", theme ? "theme-text-primary" : "text-custom-cyan")}>
                                     {t('pauseSubtitle')}
                                 </p>
-                                <button
-                                    onClick={togglePause}
-                                    className="bg-emerald-500 hover:bg-emerald-400 text-white px-[4vw] py-[2vh] rounded-4xl font-black uppercase text-[1.5rem] tracking-[0.3em] shadow-[0_20px_50px_rgba(16,185,129,0.3)] hover:scale-110 active:scale-95 transition-all absolute bottom-[6vh] right-[6vw]"
-                                >
-                                    {t('resume')}
-                                </button>
                             </div>
                         )}
 
-                        {/* Top Progress Bar */}
-                        <div className="w-full max-w-[80vw] h-[1.5vh] bg-custom-dark/80 rounded-full overflow-hidden mb-[6vh] relative border border-white/5 shadow-inner">
-                            <div
-                                className={cn(
-                                    "h-full transition-all duration-1000 ease-linear rounded-full",
-                                    theme ? "theme-bg-primary theme-shadow-primary" : (
-                                        timeLeft > 30 ? "bg-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]" :
-                                            timeLeft > 10 ? "bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.5)]" :
-                                                "bg-red-500 shadow-[0_0_30px_rgba(239,68,68,0.8)] animate-pulse"
-                                    )
-                                )}
-                                style={{ width: `${(timeLeft / currentQuestionDuration) * 100}%` }}
-                            />
-                            {timeLeft <= 10 && !isReveal && (
-                                <div className="absolute inset-0 bg-red-500 animate-[flash_0.5s_infinite] opacity-20 pointer-events-none" />
-                            )}
-                        </div>
-
-                        {/* Question Header */}
-                        <header className="w-full max-w-[85vw] flex justify-between items-center mb-[4vh] h-[8vh] shrink-0">
-                            <div className="flex items-center gap-[1.5vw]">
-                                <span className="bg-white/5 backdrop-blur-md text-white/70 px-[1.5vw] py-[1vh] rounded-2xl font-black text-[0.8rem] uppercase tracking-widest border border-white/10">
-                                    {t('question')} {currentQuestionIndex + 1} <span className="opacity-40">{t('of')}</span> {quizData.questions.length}
+                        {/* Top Barra di Stato Consolidata */}
+                        <div className="w-full max-w-[95vw] flex items-center justify-between gap-[3vw] mb-[4vh] h-[10vh] shrink-0">
+                            {/* Sinistra: Info Domanda (Larghezza Fissa per Centratura) */}
+                            <div className="w-[20%] flex flex-col justify-center animate-in slide-in-from-left duration-700">
+                                <span className="text-white/90 font-black text-[3.5rem] tracking-tighter leading-none mb-1">
+                                    {`${currentQuestionIndex + 1} / ${quizData.questions.length}`}
                                 </span>
                                 <span className={cn(
-                                    "px-[1.5vw] py-[1vh] rounded-2xl font-black text-[0.8rem] uppercase tracking-widest border",
+                                    "font-black text-[0.7rem] uppercase tracking-[0.2em] w-fit",
                                     theme ? "theme-bg-primary/20 theme-text-primary theme-border-primary/30" : "bg-custom-pink/20 text-custom-pink border-custom-pink/30"
                                 )}>
                                     {tQuizForm(`scoringTypes.${currentQuestion.scoringType}`)}
                                 </span>
                             </div>
 
-                            {!isReveal && (
-                                <div className="text-[6rem] font-black tabular-nums transition-all drop-shadow-glow leading-none"
-                                    style={{ color: timeLeft <= 10 ? "rgb(239, 68, 68)" : "white", transform: timeLeft <= 10 ? "scale(1.2)" : "scale(1)" }}>
-                                    {timeLeft}
+                            {/* Centro: Barra del Tempo (Perfettamente al centro) */}
+                            <div className="flex-1 flex flex-col justify-center">
+                                <div className="h-[2.5vh] bg-custom-dark/80 rounded-full overflow-hidden relative border border-white/5 shadow-inner">
+                                    <div
+                                        className={cn(
+                                            "h-full transition-all duration-1000 ease-linear rounded-full",
+                                            theme ? "theme-bg-primary theme-shadow-primary" : (
+                                                timeLeft > 30 ? "bg-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]" :
+                                                    timeLeft > 10 ? "bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.5)]" :
+                                                        "bg-red-500 shadow-[0_0_30_rgba(239,68,68,0.8)] animate-pulse"
+                                            )
+                                        )}
+                                        style={{ width: `${(timeLeft / currentQuestionDuration) * 100}%` }}
+                                    />
+                                    {timeLeft <= 10 && !isReveal && (
+                                        <div className="absolute inset-0 bg-red-500 animate-[flash_0.5s_infinite] opacity-20 pointer-events-none" />
+                                    )}
                                 </div>
-                            )}
+                            </div>
 
-                            {quizData.isSample && (
-                                <div className="absolute top-[12vh] left-1/2 -translate-x-1/2 bg-custom-yellow text-custom-dark text-[14px] font-black px-4 py-1 rounded-full shadow-lg uppercase tracking-widest z-50">
-                                    Sample Quiz: {tRoot(quizData.title)}
-                                </div>
-                            )}
-                        </header>
+                            {/* Destra: Timer Numerico (Stessa Larghezza della Sinistra) */}
+                            <div className="w-[20%] flex justify-end items-center shrink-0">
+                                {!isReveal ? (
+                                    <div className="text-[6.5rem] font-black tabular-nums transition-all drop-shadow-glow leading-none"
+                                        style={{ color: timeLeft <= 10 ? "rgb(239, 68, 68)" : "white", transform: timeLeft <= 10 ? "scale(1.1)" : "scale(1)" }}>
+                                        {timeLeft}
+                                    </div>
+                                ) : (
+                                    <Trophy className={cn("animate-bounce", theme ? "theme-text-primary" : "text-amber-500")} size={80} />
+                                )}
+                            </div>
+                        </div>
 
-                        {/* Main Interaction Area */}
-                        <main className="w-full max-w-[85vw] flex flex-col items-center space-y-[6vh] flex-1 overflow-hidden pr-2 scrollbar-hide">
+                        {/* Area di Interazione Principale */}
+                        <main className="w-full max-w-[90vw] flex-1 flex flex-col items-center justify-center space-y-[4vh] min-h-0 overflow-hidden relative">
+                            {/* La Domanda */}
                             <h2 className={cn(
-                                "text-[4.5rem] font-black text-center leading-[1.1] uppercase tracking-tight drop-shadow-2xl px-[2vw] animate-in slide-in-from-bottom duration-700",
-                                currentQuestion.image && !isReveal ? "mb-0" : "",
-                                currentQuestion.image && isReveal ? "mb-[6vh]" : "",
+                                "font-black text-center leading-none uppercase tracking-tight drop-shadow-2xl px-[2vw] animate-in slide-in-from-bottom duration-700 shrink-0",
+                                currentQuestion.image ? "text-[3rem] mb-2" : "text-[4.5rem] mb-[2vh]",
                                 isPressure ? "text-red-600 animate-pressure" : (theme ? "theme-text-primary" : "text-white")
                             )}>
                                 {quizData.isSample ? tRoot(currentQuestion.text) : currentQuestion.text}
                             </h2>
 
-                            {currentQuestion.image && !isReveal && (
+                            {/* Immagine Domanda (se presente) */}
+                            {currentQuestion.image && (
                                 <div className={cn(
-                                    "w-full max-w-[60vw] h-[50vh] overflow-hidden shrink-0",
-
+                                    "w-full overflow-hidden shrink min-h-0 relative group",
+                                    isReveal ? "flex-1 max-h-[35vh]" : "flex-1 max-h-[60vh] max-w-[70vw]"
                                 )}>
                                     <img
                                         src={`/api/quiz/image?questionId=${currentQuestion.id}&t=${Date.now()}`}
-                                        className="w-full h-full object-contain"
+                                        className="w-full h-full object-contain drop-shadow-2xl"
                                         alt="Question Image"
                                     />
+                                    {!isReveal && <div className="absolute inset-0 bg-white/5 pointer-events-none rounded-2xl" />}
                                 </div>
                             )}
 
-                            {(!currentQuestion.image || isReveal) && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-[2vh] w-full pb-[4vh] animate-in slide-in-from-bottom-10 fade-in duration-700">
+                            {/* Griglia Risposte */}
+                            {(showAnswers && (!currentQuestion.image || isReveal)) && (
+                                <div className={cn(
+                                    "grid gap-[2.5vh] w-full pb-[3vh] animate-in slide-in-from-bottom-10 fade-in duration-1000 px-[2vw] min-h-0 place-content-center",
+                                    shuffledAnswers.length === 2 || shuffledAnswers.length === 4 ? "md:grid-cols-2 max-w-[70vw]" : "md:grid-cols-3 w-full"
+                                )}>
                                     {shuffledAnswers
                                         .filter((ans: any) => ans.text && ans.text.trim() !== "")
                                         .map((ans: any, idx: number) => {
-                                            const getRevealColor = (type: string, pts: number) => {
+                                            const pts = ans.points;
+                                            const type = currentQuestion.scoringType;
+                                            
+                                            const getRevealColor = () => {
                                                 if (type === 'SINGLE') {
                                                     return pts > 0
                                                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.3)]"
@@ -985,45 +1108,48 @@ useEffect(() => {
                                                 return "border-red-500 bg-red-500/10 text-red-500 shadow-[0_0_40px_rgba(239,68,68,0.3)]";
                                             };
 
-                                            const getIconBgColor = (type: string, pts: number) => {
+                                            const getIconBgColor = () => {
                                                 if (type === 'SINGLE') {
-                                                    return pts > 0 ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/50" : "bg-red-500 text-white shadow-lg shadow-red-500/50";
+                                                    return pts > 0 ? "bg-emerald-500 text-white shadow-lg" : "bg-red-500 text-white shadow-lg";
                                                 }
                                                 if (type === 'PENALTY') {
-                                                    if (pts > 0) return "bg-emerald-500 text-white shadow-lg shadow-emerald-500/50";
-                                                    if (pts < 0) return "bg-red-500 text-white shadow-lg shadow-red-500/50";
+                                                    if (pts > 0) return "bg-emerald-500 text-white shadow-lg";
+                                                    if (pts < 0) return "bg-red-500 text-white shadow-lg";
                                                     return "bg-white/20 text-white";
                                                 }
-                                                if (pts >= 100) return "bg-emerald-500 text-white shadow-lg shadow-emerald-500/50";
-                                                if (pts >= 75) return "bg-amber-500 text-white shadow-lg shadow-amber-500/50";
-                                                if (pts >= 50) return "bg-orange-500 text-white shadow-lg shadow-orange-500/50";
-                                                if (pts >= 25) return "bg-orange-700 text-white shadow-lg shadow-orange-700/50";
-                                                return "bg-red-500 text-white shadow-lg shadow-red-500/50";
+                                                if (pts >= 100) return "bg-emerald-500 text-white shadow-lg";
+                                                if (pts >= 75) return "bg-amber-500 text-white shadow-lg";
+                                                if (pts >= 50) return "bg-orange-500 text-white shadow-lg";
+                                                if (pts >= 25) return "bg-orange-700 text-white shadow-lg";
+                                                return "bg-red-500 text-white shadow-lg";
                                             };
 
-                                            const revealStyles = isReveal ? getRevealColor(currentQuestion.scoringType, ans.points) : (isPressure ? "bg-red-950/20 border-red-900/50 text-red-500 hover:border-red-600" : (theme ? "bg-white/5 border-white/10  active:scale-95 text-white" : "bg-white/5 border-white/10 active:scale-95 text-white"));
-                                            const iconStyles = isReveal ? getIconBgColor(currentQuestion.scoringType, ans.points) : (isPressure ? "bg-red-900 text-red-200" : (theme ? "theme-bg-secondary text-white" : "bg-custom-purple text-custom-cream"));
+                                            const revealStyles = isReveal ? getRevealColor() : (isPressure ? "bg-red-950/20 border-red-900/50 text-red-500" : (theme ? "bg-white/5 border-white/10 text-white" : "bg-white/5 border-white/10 text-white"));
+                                            const iconStyles = isReveal ? getIconBgColor() : (isPressure ? "bg-red-900 text-red-200" : (theme ? "theme-bg-secondary text-white" : "bg-custom-purple text-custom-cream"));
 
                                             return (
                                                 <div
                                                     key={ans.id}
                                                     className={cn(
-                                                        "p-[3vh] rounded-4xl border-[3px] transition-all duration-500 flex items-center justify-between group h-full",
+                                                        "p-[2.5vh] rounded-3xl border-[3px] transition-all duration-500 flex items-center justify-between group min-h-0",
                                                         revealStyles,
-                                                        isReveal && ans.points <= 0 && currentQuestion.scoringType !== "SEMI" && "opacity-20 scale-95 grayscale-[0.5]",
+                                                        isReveal && pts <= 0 && type !== "SEMI" && "scale-95 grayscale-[0.5]",
                                                         isPressure && !isReveal && "animate-pressure-combined"
                                                     )}
                                                 >
-                                                    <div className="flex items-center gap-[1.5vw] min-w-0">
-                                                        <span className={cn("w-[4vw] h-[4vw] min-w-[50px] min-h-[50px] rounded-2xl flex items-center justify-center font-black text-[1.5rem] shrink-0 transition-all duration-500", iconStyles)}>
+                                                    <div className="flex items-center gap-[1vw] min-w-0 flex-1">
+                                                        <span className={cn("w-[3.5vw] h-[3.5vw] min-w-[45px] min-h-[45px] rounded-2xl flex items-center justify-center font-black text-[1.2rem] shrink-0 transition-all duration-500", iconStyles)}>
                                                             {String.fromCharCode(65 + idx)}
                                                         </span>
-                                                        <span className="text-[1.8rem] font-bold uppercase tracking-tight leading-tight">
+                                                        <span className={cn(
+                                                            "font-bold uppercase tracking-tight leading-tight px-2 min-w-0 truncate md:whitespace-normal",
+                                                            currentQuestion.image ? "text-[1.2rem]" : "text-[1.6rem]"
+                                                        )}>
                                                             {quizData.isSample ? tRoot(ans.text) : ans.text}
                                                         </span>
                                                     </div>
-                                                    {isReveal && ans.points > 0 && <CheckCircle2 className="shrink-0 text-emerald-500" size={40} />}
-                                                    {isReveal && ans.points < 0 && <AlertCircle className="shrink-0 text-red-500" size={40} />}
+                                                    {isReveal && pts > 0 && <CheckCircle2 className="shrink-0 text-emerald-500 ml-2" size={32} />}
+                                                    {isReveal && pts < 0 && <AlertCircle className="shrink-0 text-red-500 ml-2" size={32} />}
                                                 </div>
                                             );
                                         })}
@@ -1031,44 +1157,24 @@ useEffect(() => {
                             )}
                         </main>
 
-                        <footer className="w-full max-w-[85vw] flex justify-between items-center py-[2vh] shrink-0 border-t border-white/10 mt-auto">
-                            <div className="flex items-center gap-[2vw]">
-                                <div className="flex -space-x-4">
-                                    {players.slice(0, 8).map(p => (
-                                        <div key={p.id} className="w-[3.5vw] h-[3.5vw] min-w-[40px] min-h-[40px] rounded-full border-[3px] border-custom-dark bg-custom-purple flex items-center justify-center text-[0.6rem] font-bold text-white uppercase overflow-hidden shadow-lg transition-transform hover:scale-110 hover:z-10">
-                                            {p.avatar ? <img src={p.avatar} className="w-full h-full object-cover" /> : p.name[0]}
-                                        </div>
-                                    ))}
-                                    {players.length > 8 && (
-                                        <div className="w-[3.5vw] h-[3.5vw] min-w-[40px] min-h-[40px] rounded-full border-[3px] border-custom-dark bg-white/10 backdrop-blur-md flex items-center justify-center text-[0.8rem] font-black text-white shadow-lg">
-                                            +{players.length - 8}
-                                        </div>
-                                    )}
-                                </div>
-                                <span className="text-[0.7rem] font-black text-white/40 uppercase tracking-[0.2em] ml-2">
-                                    <span className="text-white/80">{Object.keys(playerAnswers).length}</span> / {players.length} {t('haveAnswered')}
+                        {/* Footer con info centrata */}
+                        <footer className="w-full max-w-[90vw] flex flex-col items-center py-[2vh] shrink-0 border-t border-white/10">
+                            <div className="flex items-center gap-[1.5vw] mb-2">
+                                <span className="text-[0.8rem] font-black text-white/50 uppercase tracking-[0.3em]">
+                                    <span className="text-white drop-shadow-glow">{Object.keys(playerAnswers).length}</span> / {players.length} {t('haveAnswered')}
                                 </span>
                             </div>
-
-                            <div className="flex items-center gap-[1.5vw]">
-                                <button
-                                    onClick={togglePause}
-                                    className={cn(
-                                        "px-[2vw] py-[1.5vh] rounded-xl font-black uppercase text-[0.8rem] tracking-[0.2em] transition-all transform active:scale-95 border",
-                                        isPaused
-                                            ? "bg-emerald-500 text-white border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.4)] animate-pulse"
-                                            : "bg-white/5 text-white/40 border-white/10 hover:bg-white/10 hover:text-white"
-                                    )}
-                                >
-                                    {isPaused ? t('resume') : t('pause')}
-                                </button>
-
-                                <button
-                                    onClick={terminateGame}
-                                    className="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-[2vw] py-[1.5vh] rounded-xl font-black uppercase text-[0.8rem] tracking-[0.2em] border border-red-500/30 transition-all transform hover:-translate-y-1 active:translate-y-0"
-                                >
-                                    {t('terminateGame')}
-                                </button>
+                            <div className="flex -space-x-3">
+                                {players.filter(p => playerAnswers[p.id]).slice(0, 12).map(p => (
+                                    <div key={p.id} className="w-[2.5vw] h-[2.5vw] min-w-[30px] min-h-[30px] rounded-full border-2 border-custom-dark bg-emerald-500/20 flex items-center justify-center text-[0.5rem] font-bold text-white uppercase overflow-hidden shadow-lg animate-in zoom-in">
+                                        {p.avatar ? <img src={p.avatar} className="w-full h-full object-cover" /> : p.name[0]}
+                                    </div>
+                                ))}
+                                {Object.keys(playerAnswers).length > 12 && (
+                                    <div className="w-[2.5vw] h-[2.5vw] min-w-[30px] min-h-[30px] rounded-full border-2 border-custom-dark bg-white/10 backdrop-blur-md flex items-center justify-center text-[0.6rem] font-black text-white">
+                                        +{Object.keys(playerAnswers).length - 12}
+                                    </div>
+                                )}
                             </div>
                         </footer>
                     </div>

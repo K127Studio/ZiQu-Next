@@ -23,11 +23,11 @@ export default async function CheckoutPage({
     const t = await getTranslations('Checkout');
 
     if (!session) {
-        redirect(`/${locale}/register?callbackUrl=/${locale}/checkout?priceId=${priceId}`);
+        redirect(`/register?callbackUrl=/checkout?priceId=${priceId}`);
     }
 
     if (!priceId) {
-        redirect(`/${locale}/plans`);
+        redirect(`/plans`);
     }
 
     // Fetch user profile
@@ -45,7 +45,7 @@ export default async function CheckoutPage({
 
     if (!hostProfile) {
         // This shouldn't happen for a logged in user in this app, but handle it
-        redirect(`/${locale}/register`);
+        redirect(`/sign-in`);
     }
 
     // Fetch plan details from Stripe
@@ -74,7 +74,7 @@ export default async function CheckoutPage({
             <header className="bg-white dark:bg-custom-dark border-b border-slate-100 dark:border-white/5 py-4 px-6 sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                     <Link
-                        href={`/${locale}/plans`}
+                        href='/plans'
                         className="flex items-center gap-2 text-custom-dark/60 dark:text-custom-cream/60 hover:text-custom-purple transition-colors text-xs font-black uppercase tracking-widest group"
                     >
                         <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />

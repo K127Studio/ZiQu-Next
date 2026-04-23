@@ -478,6 +478,13 @@
     "correct": "正解！",
     "wrong": "不正解！",
     "timeExpired": "時間切れ！",
+    "readyToPlay": "準備はいいですか？",
+    "officialHost": "公式ホストですか？",
+    "adminLogin": "管理者リモコンログイン",
+    "gameOver": "ゲーム終了！",
+    "finalLeaderboard": "最終リーダーボード",
+    "finalScore": "あなたの最終スコア",
+    "backToHome": "ホームに戻る",
     "correctAnswerWas": "正解は:",
     "totalScore": "あなたの合計スコア",
     "setRecord": "記録を更新しました！",
@@ -496,6 +503,7 @@
       "terminateBtn": "クイズを終了",
       "confirmTerminateTitle": "クイズを終了しますか？",
       "confirmTerminateDesc": "全員のクイズを終了してもよろしいですか？すぐに最終結果が表示されます。",
+      "finalResults": "最終結果",
       "cancel": "キャンセル",
       "terminate": "終了",
       "commandSent": "{command} 送信済み",
@@ -504,6 +512,7 @@
       "stateLabel": "状態",
       "questionLabel": "問題",
       "audioVolume": "オーディオ音量",
+      "fxVolume": "効果音量",
       "muted": "ミュート中",
       "mute": "ミュート",
       "waitingPlayers": "参加者を待機中",
@@ -511,7 +520,10 @@
       "remoteControl": "リモコン",
       "liveDashboard": "ライブダッシュボード",
       "resume": "再開",
-      "pause": "一時停止"
+      "pause": "一時停止",
+      "exitDashboard": "ダッシュボードに戻る",
+      "teamMode": "チームモード",
+      "teamComingSoon": "チーム管理機能は近日公開予定です。お楽しみに！"
     }
   },
   "Sidebar": {

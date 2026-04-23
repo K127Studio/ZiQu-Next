@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic";
 export default async function MyQuizzesPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
     const session = await getServerSession(authOptions);
-    
+
     if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
-        redirect(`/${locale}/sign-in`);
+        redirect('/sign-in');
     }
 
     const user = session.user as AuthenticatedUser;
@@ -48,9 +48,9 @@ export default async function MyQuizzesPage({ params }: { params: Promise<{ loca
                 </Button>
             </DashboardTabHeading>
 
-            <QuizzesClientWrapper 
-                initialQuizzes={quizzes || []} 
-                hostProfile={hostProfile} 
+            <QuizzesClientWrapper
+                initialQuizzes={quizzes || []}
+                hostProfile={hostProfile}
                 hostName={hostName}
             />
         </div>

@@ -10,7 +10,6 @@ import {
     Mail, Lock, Phone, MapPin, Building2, Globe,
     CheckCircle2, ArrowLeft, Eye, EyeOff, Loader2, AlertCircle
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import ActionButton from '@/components/guest/action-button';
 import { AuraCard } from '@/components/special-effects/aura-card';
 import Navbar from '@/components/layout/Navbar';

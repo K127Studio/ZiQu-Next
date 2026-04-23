@@ -478,6 +478,13 @@
     "correct": "Richtig!",
     "wrong": "Falsch!",
     "timeExpired": "Zeit abgelaufen!",
+    "readyToPlay": "Bereit zu spielen?",
+    "officialHost": "Offizieller Host?",
+    "adminLogin": "Admin-Fernbedienung Login",
+    "gameOver": "Spiel vorbei!",
+    "finalLeaderboard": "Endstand",
+    "finalScore": "Deine Endpunktzahl",
+    "backToHome": "Zurück zur Startseite",
     "correctAnswerWas": "Die richtige Antwort war:",
     "totalScore": "Ihre Gesamtpunktzahl",
     "setRecord": "SIE HABEN DEN REKORD GEBROCHEN!",
@@ -496,6 +503,7 @@
       "terminateBtn": "Quiz beenden",
       "confirmTerminateTitle": "Quiz beenden?",
       "confirmTerminateDesc": "Sind Sie sicher, dass Sie das Quiz für alle beenden möchten? Dies zeigt sofort die Endergebnisse an.",
+      "finalResults": "Endergebnisse",
       "cancel": "Abbrechen",
       "terminate": "Beenden",
       "commandSent": "{command} Gesendet",
@@ -504,6 +512,7 @@
       "stateLabel": "Status",
       "questionLabel": "Frage",
       "audioVolume": "Audio-Lautstärke",
+      "fxVolume": "Effekt-Lautstärke",
       "muted": "Stummgeschaltet",
       "mute": "Stumm",
       "waitingPlayers": "Warten auf Spieler",
@@ -511,7 +520,10 @@
       "remoteControl": "Fernbedienung",
       "liveDashboard": "Live-Dashboard",
       "resume": "Fortsetzen",
-      "pause": "Pause"
+      "pause": "Pause",
+      "exitDashboard": "Zurück zum Dashboard",
+      "teamMode": "Team-Modus",
+      "teamComingSoon": "Team-Verwaltungsfunktionen kommen bald. Bleiben Sie dran!"
     }
   },
   "Sidebar": {

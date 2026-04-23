@@ -14,7 +14,7 @@ export default async function CreateQuizPage({ params }: { params: Promise<{ loc
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
-        redirect(`/${locale}/sign-in`);
+        redirect('/sign-in');
     }
 
     // Fetch data using fetchInternal
@@ -26,21 +26,21 @@ export default async function CreateQuizPage({ params }: { params: Promise<{ loc
     const activePlan = profile?.subscriptionPlans?.[0];
     const current = profile?._count?.quizzes || 0;
     const max = activePlan?.subscription?.maxQuizzes ?? 0;
-    
+
     // Check if limit is reached
     const isLimitReached = !activePlan || (max !== null && current >= max);
 
     return (
         <>
-            <QuizForm 
-                mode="CREATE" 
-                availableThemes={themes || []} 
+            <QuizForm
+                mode="CREATE"
+                availableThemes={themes || []}
                 currentPlanName={activePlan?.subscription?.name}
             />
-            <QuizLimitModalWrapper 
-                isOpen={isLimitReached} 
-                currentCount={current} 
-                maxCount={max || 0} 
+            <QuizLimitModalWrapper
+                isOpen={isLimitReached}
+                currentCount={current}
+                maxCount={max || 0}
             />
         </>
     );

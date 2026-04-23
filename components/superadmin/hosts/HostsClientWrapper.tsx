@@ -21,6 +21,7 @@ import { Pagination } from '@/components/common/pagination';
 
 // Importiamo l'interfaccia Subscription generica, la estendiamo o usiamo quella base
 import { Subscription } from '@/types';
+import { QuizHostListItem as HostListItem } from '@/types/templates/dashboard/hosts';
 
 const formatRevenue = (amount: number) => {
     if (!amount || amount === 0) return '—';
@@ -31,21 +32,6 @@ const formatRevenue = (amount: number) => {
     // Ora formatPrice userà Intl.NumberFormat correttamente
     return formatPrice(cleanPaidAmount, 'usd');
 };
-
-// Definiamo il tipo dell'Host che ci arriva dall'API (più leggero dell'oggetto DB intero)
-export interface HostListItem {
-    id: string;
-    userId: string;
-    hasLogo: boolean;
-    user: { 
-        name: string | null; 
-        email: string | null; 
-    };
-    subscription: { name: string; } | null;
-    stripeCustomerId: string | null;
-    stripeSubscriptionId: string | null;
-    revenue: number;
-}
 
 interface HostsClientWrapperProps {
     initialHosts: HostListItem[];

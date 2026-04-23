@@ -478,6 +478,13 @@
     "correct": "Correct !",
     "wrong": "Faux !",
     "timeExpired": "Temps Écoulé !",
+    "readyToPlay": "Prêt à jouer ?",
+    "officialHost": "Animateur Officiel ?",
+    "adminLogin": "Connexion Télécommande Animateur",
+    "gameOver": "Partie Terminée !",
+    "finalLeaderboard": "Classement Final",
+    "finalScore": "Votre Score Final",
+    "backToHome": "Retour à l'Accueil",
     "correctAnswerWas": "La bonne réponse était :",
     "totalScore": "Votre Score Total",
     "setRecord": "VOUS AVEZ BATTU LE RECORD !",
@@ -511,7 +518,10 @@
       "remoteControl": "Télécommande",
       "liveDashboard": "Tableau de bord en direct",
       "resume": "Reprendre",
-      "pause": "Pause"
+      "pause": "Pause",
+      "exitDashboard": "Quitter vers le Tableau de Bord",
+      "teamMode": "Mode Équipe",
+      "teamComingSoon": "Les fonctionnalités de gestion d'équipe arrivent bientôt. Restez à l'écoute !"
     }
   },
   "Sidebar": {

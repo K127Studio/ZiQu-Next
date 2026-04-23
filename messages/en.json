@@ -478,7 +478,13 @@
     "correct": "Correct!",
     "wrong": "Wrong!",
     "timeExpired": "Time Expired!",
-    "correctAnswerWas": "The correct answer was:",
+    "readyToPlay": "Ready to play?",
+    "officialHost": "Official Host?",
+    "adminLogin": "Admin Remote Login",
+    "gameOver": "Game Over!",
+    "finalLeaderboard": "Final Leaderboard",
+    "finalScore": "Your Final Score",
+    "backToHome": "Back to Home",
     "totalScore": "Your Total Score",
     "setRecord": "YOU SET THE RECORD!",
     "newRecord": "NEW RECORD!",
@@ -495,7 +501,8 @@
       "startQuiz": "Start Quiz",
       "terminateBtn": "Terminate Quiz",
       "confirmTerminateTitle": "Terminate Quiz?",
-      "confirmTerminateDesc": "Are you sure you want to end the quiz for everyone? This will show the final results immediately.",
+      "confirmTerminateDesc": "Are you sure you want to terminate the quiz for everyone? The leaderboard will be shown immediately.",
+      "finalResults": "Final Results",
       "cancel": "Cancel",
       "terminate": "Terminate",
       "commandSent": "{command} Sent",
@@ -504,6 +511,7 @@
       "stateLabel": "State",
       "questionLabel": "Question",
       "audioVolume": "Audio Volume",
+      "fxVolume": "Effects Volume",
       "muted": "Muted",
       "mute": "Mute",
       "waitingPlayers": "Waiting for players",
@@ -511,7 +519,16 @@
       "remoteControl": "Remote Control",
       "liveDashboard": "Live Dashboard",
       "resume": "Resume",
-      "pause": "Pause"
+      "pause": "Pause",
+      "exitDashboard": "Exit Dashboard",
+      "teamMode": "Team Mode",
+      "teamComingSoon": "Team management features are coming soon. Stay tuned!"
+    },
+    "remoteTab": {
+      "game": "Game",
+      "players": "Players",
+      "audio": "Audio",
+      "teams": "Teams"
     }
   },
   "Sidebar": {

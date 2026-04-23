@@ -24,7 +24,7 @@ export default async function PromotersPage({
     const t = await getTranslations('Promoters');
 
     if (!session || (session.user as any).role !== "SUPERUSER") {
-        redirect(`/${locale}/dashboard`);
+        redirect('/dashboard');
     }
 
     const currentPage = parseInt(page);

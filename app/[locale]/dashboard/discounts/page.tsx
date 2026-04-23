@@ -11,26 +11,12 @@ import {
   CheckCircle2, 
   Calendar,
   Zap,
-  TrendingUp,
-  Award
+  TrendingUp
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/common/button';
 import { Card, CardBody, CardFooter } from '@/components/common/card';
-
-// Fallback type for IDE if @prisma/client export is not recognized
-interface PartnerDiscount {
-  id: string;
-  title: string;
-  description: string | null;
-  discountCode: string | null;
-  affiliateUrl: string;
-  logo: any;
-  requiredMonths: number;
-  isActive: boolean;
-  createdAt: any;
-  updatedAt: any;
-}
+import { PartnerDiscount } from '@/types';
 
 export default function PartnerDiscountsPage() {
   const t = useTranslations('Discounts');

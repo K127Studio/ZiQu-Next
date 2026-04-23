@@ -1,25 +1,14 @@
-// types/templates/dashboard/hosts/index.ts
+import { QuizHost, Subscription } from "@/types";
 
-import { Subscription } from "@/types"; // Assumendo che Subscription rimanga nel file principale
-
-export interface HostListItem {
-    id: string;
-    userId: string;
+export interface QuizHostListItem extends QuizHost {
     hasLogo: boolean;
-    user: { 
-        name: string | null; 
-        email: string | null; 
-    };
-    subscription: { 
-        name: string; 
-    } | null;
     stripeCustomerId: string | null;
     stripeSubscriptionId: string | null;
     revenue: number;
 }
 
 export interface AdminHostsResponse {
-    hosts: HostListItem[];
+    hosts: QuizHostListItem[];
     totalItems: number;
     totalPages: number;
     subscriptions: Subscription[];

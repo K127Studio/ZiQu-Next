@@ -478,6 +478,13 @@
     "correct": "¡Correcto!",
     "wrong": "¡Incorrecto!",
     "timeExpired": "¡Se acabó el tiempo!",
+    "readyToPlay": "¿Listo para jugar?",
+    "officialHost": "¿Host Oficial?",
+    "adminLogin": "Login Remoto de Admin",
+    "gameOver": "¡Fin de la Partida!",
+    "finalLeaderboard": "Clasificación Final",
+    "finalScore": "Tu Puntuación Final",
+    "backToHome": "Volver al Inicio",
     "correctAnswerWas": "La respuesta correcta era:",
     "totalScore": "Tu Puntuación Total",
     "setRecord": "¡HAS BATIDO EL RÉCORD!",
@@ -496,6 +503,7 @@
       "terminateBtn": "Terminar Quiz",
       "confirmTerminateTitle": "¿Terminar Quiz?",
       "confirmTerminateDesc": "¿Estás seguro de que quieres terminar el quiz para todos? Esto mostrará los resultados finales inmediatamente.",
+      "finalResults": "Clasificación Final",
       "cancel": "Cancelar",
       "terminate": "Terminar",
       "commandSent": "{command} Enviado",
@@ -504,6 +512,7 @@
       "stateLabel": "Estado",
       "questionLabel": "Pregunta",
       "audioVolume": "Volumen de Audio",
+      "fxVolume": "Volumen de Efectos",
       "muted": "Silenciado",
       "mute": "Silenciar",
       "waitingPlayers": "Esperando jugadores",
@@ -511,7 +520,10 @@
       "remoteControl": "Control Remoto",
       "liveDashboard": "Panel en Vivo",
       "resume": "Reanudar",
-      "pause": "Pausar"
+      "pause": "Pausar",
+      "exitDashboard": "Salir al Dashboard",
+      "teamMode": "Modo Equipo",
+      "teamComingSoon": "Las funciones de gestión de equipos estarán disponibles pronto. ¡Mantente atento!"
     }
   },
   "Sidebar": {

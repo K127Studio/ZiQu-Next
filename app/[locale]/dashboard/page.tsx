@@ -87,7 +87,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     const t = await getTranslations('Dashboard');
 
     if (!session) {
-        redirect(`/${locale}/sign-in`);
+        redirect('/sign-in');
     }
 
     // Utilizzo del tipo globale per l'utente della sessione
@@ -124,7 +124,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         if (!adminStats) {
             return (
                 <div className="p-8 text-center text-red-500">
-                   {t('superuser.errorLoadingStats')}
+                    {t('superuser.errorLoadingStats')}
                 </div>
             );
         }

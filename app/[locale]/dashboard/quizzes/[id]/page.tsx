@@ -14,7 +14,7 @@ export default async function EditQuizPage({ params }: { params: Promise<{ id: s
     const session = await getServerSession(authOptions);
 
     if (!session || (session.user as AuthenticatedUser).role !== UserRole.QUIZ_HOST) {
-        redirect(`/${locale}/sign-in`);
+        redirect('/sign-in');
     }
 
     const t = await getTranslations('Quizzes');
@@ -47,8 +47,8 @@ export default async function EditQuizPage({ params }: { params: Promise<{ id: s
                     </p>
                 </div>
                 {/* Back button using a simpler form as it's a server component */}
-                <a 
-                    href={`/${locale}/dashboard/quizzes`}
+                <a
+                    href={`/dashboard/quizzes`}
                     className="bg-custom-dark text-white dark:bg-custom-cream dark:text-custom-dark px-6 py-2 rounded-xl font-bold uppercase text-xs tracking-widest hover:opacity-80 transition-all"
                 >
                     Go Back

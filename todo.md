@@ -39,10 +39,12 @@
 
 ------------------implement admin qr code game control
 
+------------------refactoring fe ui for host and players
+
  
 [TODO]
 
--refactoring fe ui for host and players
+
 
 -->webhook stripe renews
 

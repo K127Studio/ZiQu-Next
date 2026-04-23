@@ -477,6 +477,13 @@
     "correct": "正确！",
     "wrong": "错误！",
     "timeExpired": "时间到！",
+    "readyToPlay": "准备好开始了吗？",
+    "officialHost": "官方主持人吗？",
+    "adminLogin": "管理员遥控板登录",
+    "gameOver": "游戏结束！",
+    "finalLeaderboard": "最终排行榜",
+    "finalScore": "您的最终得分",
+    "backToHome": "返回首页",
     "correctAnswerWas": "正确答案是：",
     "totalScore": "您的总分",
     "setRecord": "您创下了纪录！",
@@ -495,6 +502,7 @@
       "terminateBtn": "终止测验",
       "confirmTerminateTitle": "终止测验？",
       "confirmTerminateDesc": "您确定要为所有人终止测验吗？这将立即显示最终结果。",
+      "finalResults": "最终结果",
       "cancel": "取消",
       "terminate": "终止",
       "commandSent": "{command} 已发送",
@@ -503,6 +511,7 @@
       "stateLabel": "状态",
       "questionLabel": "题目",
       "audioVolume": "音频音量",
+      "fxVolume": "音效音量",
       "muted": "已静音",
       "mute": "静音",
       "waitingPlayers": "等待玩家",
@@ -510,7 +519,10 @@
       "remoteControl": "遥控器",
       "liveDashboard": "实时仪表板",
       "resume": "恢复",
-      "pause": "暂停"
+      "pause": "暂停",
+      "exitDashboard": "退出至控制面板",
+      "teamMode": "团队模式",
+      "teamComingSoon": "团队管理功能即将发布，敬请期待！"
     }
   },
   "Sidebar": {

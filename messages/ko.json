@@ -478,6 +478,13 @@
     "correct": "정답입니다!",
     "wrong": "오답입니다!",
     "timeExpired": "시간 초과!",
+    "readyToPlay": "플레이할 준비가 되셨나요?",
+    "officialHost": "공식 호스트입니까?",
+    "adminLogin": "관리자 리모콘 로그인",
+    "gameOver": "게임 종료!",
+    "finalLeaderboard": "최종 리더보드",
+    "finalScore": "당신의 최종 점수",
+    "backToHome": "홈으로 돌아가기",
     "correctAnswerWas": "정답은:",
     "totalScore": "당신의 총점",
     "setRecord": "기록을 세웠습니다!",
@@ -496,6 +503,7 @@
       "terminateBtn": "퀴즈 종료",
       "confirmTerminateTitle": "퀴즈를 종료하시겠습니까?",
       "confirmTerminateDesc": "모두의 퀴즈를 종료하시겠습니까? 즉시 최종 결과가 표시됩니다.",
+      "finalResults": "최종 결과",
       "cancel": "취소",
       "terminate": "종료",
       "commandSent": "{command} 전송됨",
@@ -504,6 +512,7 @@
       "stateLabel": "상태",
       "questionLabel": "문제",
       "audioVolume": "오디오 볼륨",
+      "fxVolume": "효과음 볼륨",
       "muted": "음소거됨",
       "mute": "음소거",
       "waitingPlayers": "플레이어 대기 중",
@@ -511,7 +520,10 @@
       "remoteControl": "원격 제어",
       "liveDashboard": "라이브 대시보드",
       "resume": "재개",
-      "pause": "일시 중지"
+      "pause": "일시 중지",
+      "exitDashboard": "대시보드로 나가기",
+      "teamMode": "팀 모드",
+      "teamComingSoon": "팀 관리 기능이 곧 추가될 예정입니다. 조금만 기다려 주세요!"
     }
   },
   "Sidebar": {
