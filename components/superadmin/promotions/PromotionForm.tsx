@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/common/button';
+import { Select, SelectOption } from '@/components/common/select';
 import { validateForm } from '@/lib/validator';
 
 interface DiscountRule {
@@ -364,17 +365,16 @@ export function PromotionForm({ locale }: { locale: string }) {
                                         <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/80 dark:text-custom-cream/80">
                                             {tRules('form.duration')} <span className="text-red-500 ml-1">*</span>
                                         </label>
-                                        <select
+                                        <Select
                                             value={ruleForm.duration}
-                                            onChange={e => setRuleForm({ ...ruleForm, duration: e.target.value })}
-                                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/40 rounded-xl px-4 py-3 font-bold text-sm outline-none focus:ring-2 focus:ring-custom-purple transition-all text-custom-dark dark:text-custom-cream appearance-none"
+                                            onChange={val => setRuleForm({ ...ruleForm, duration: val })}
                                         >
                                             {['ONCE', 'FOREVER', 'REPEATING'].map(d => (
-                                                <option key={d} value={d} className="bg-white dark:bg-custom-dark text-custom-dark dark:text-custom-cream">
+                                                <SelectOption key={d} value={d}>
                                                     {tRules(`durations.${d}`)}
-                                                </option>
+                                                </SelectOption>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </div>
                                 </div>
 

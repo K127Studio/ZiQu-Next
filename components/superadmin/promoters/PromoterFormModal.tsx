@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Save, Loader2, AlertCircle, Megaphone } from 'lucide-react';
 import { Button } from '@/components/common/button';
+import { Select, SelectOption } from '@/components/common/select';
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
 
 interface Promoter {
@@ -127,15 +128,15 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
 
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('form.type')}</label>
-                        <select
+                        <Select
                             value={type}
-                            onChange={e => setType(e.target.value)}
-                            className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-2.5 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                            onChange={val => setType(val)}
+                            size="md"
                         >
                             {PROMOTER_TYPES.map(pt => (
-                                <option key={pt} value={pt}>{t(`types.${pt}`)}</option>
+                                <SelectOption key={pt} value={pt}>{t(`types.${pt}`)}</SelectOption>
                             ))}
-                        </select>
+                        </Select>
                     </div>
 
                     <div className="space-y-1.5">
@@ -169,7 +170,7 @@ export function PromoterFormModal({ isOpen, onClose, onSave, promoter }: Promote
                             onChange={e => setActive(e.target.checked)}
                             className="w-4 h-4 rounded border-custom-dark/10 text-custom-purple focus:ring-custom-purple"
                         />
-                        <label htmlFor="active" className="text-xs font-bold text-custom-dark dark:text-custom-cream cursor-pointer select-none">{t('form.active')}</label>
+                        <label htmlFor="active" className="text-sm font-bold text-custom-dark dark:text-custom-cream cursor-pointer select-none">{t('form.active')}</label>
                     </div>
 
                     <div className="pt-2 flex gap-3">

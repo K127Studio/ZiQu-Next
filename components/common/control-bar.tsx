@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { Select, SelectOption } from './select';
 import SearchBar from './search-bar'; // Importazione di default
 
 interface ControlBarProps {
@@ -46,15 +47,16 @@ export function ControlBar({
                 <span className="text-xs font-bold uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 whitespace-nowrap">
                     {showLabel}
                 </span>
-                <select
-                    value={currentLimit}
-                    onChange={(e) => onLimitChange(Number(e.target.value))}
-                    className="bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-xl px-4 py-2 font-bold text-sm text-custom-dark dark:text-custom-cream outline-none cursor-pointer"
+                <Select
+                    value={currentLimit.toString()}
+                    onChange={(val) => onLimitChange(Number(val))}
+                    size='sm'
+                    fullWidth={false}
                 >
-                    <option className="dark:bg-custom-dark dark:text-white" value={12}>12</option>
-                    <option className="dark:bg-custom-dark dark:text-white" value={24}>24</option>
-                    <option className="dark:bg-custom-dark dark:text-white" value={48}>48</option>
-                </select>
+                    <SelectOption value="12">12</SelectOption>
+                    <SelectOption value="24">24</SelectOption>
+                    <SelectOption value="48">48</SelectOption>
+                </Select>
             </div>
         </div>
     );

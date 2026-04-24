@@ -2,6 +2,7 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import { useState, useMemo, useEffect } from "react";
+import { LucideIcon } from "lucide-react";
 import {
     TrendingUp,
     CheckCircle2,
@@ -17,6 +18,7 @@ import RevenueChart from "@/components/RevenueChart";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Foooter";
 import ActionButton from '@/components/guest/action-button';
+import { Select, SelectOption } from '@/components/common/select';
 import { cn } from '@/lib/utils';
 
 // --- Dati & Helpers ---
@@ -147,16 +149,15 @@ export default function CalculatorPage() {
                                     <div className="mb-8">
                                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2 block">{t('countryLabel')}</label>
                                         <div className="relative mb-4">
-                                            <select value={country} onChange={e => setCountry(e.target.value)} className="w-full appearance-none bg-custom-cream dark:bg-white/5 border-2 border-transparent focus:border-custom-purple rounded-2xl px-5 py-4 font-black text-lg cursor-pointer transition-all">
+                                            <Select value={country} onChange={val => setCountry(val)}>
                                                 {Object.entries(COUNTRY_PRICES).map(([code, p]) => (
-                                                    <option key={code} value={code}>{p.flag} {p.name}</option>
+                                                    <SelectOption key={code} value={code}>{p.flag} {p.name}</SelectOption>
                                                 ))}
-                                            </select>
-                                            <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none opacity-40" />
+                                            </Select>
                                         </div>
-                                        <div className="flex justify-between">
-                                            <PriceBadge icon={Wine} label="Beer" val={`${sym}${prices.beer_price}`} color="text-orange-500" />
-                                            <PriceBadge icon={Utensils} label="Meal" val={`${sym}${prices.dinner_price}`} color="text-emerald-500" />
+                                        <div className="flex justify-between px-2">
+                                            <PriceBadge icon={Wine} label="Beer" val={`${sym}${prices.beer_price}`} color="text-orange-500" alignment="start" />
+                                            <PriceBadge icon={Utensils} label="Meal" val={`${sym}${prices.dinner_price}`} color="text-emerald-500" alignment="end" />
                                         </div>
                                     </div>
 
@@ -287,12 +288,12 @@ export default function CalculatorPage() {
                         </div>
 
                         {/* Chart Area con Bordo Negativo su Mobile */}
-                        <div className="bg-white/80 dark:bg-custom-dark/80 rounded-none md:rounded-2xl -mx-4 md:mx-0 p-4 md:p-12 md:border border-custom-dark/5 shadow-xl min-w-0">
-                            <div className="mb-10 px-2 md:px-0">
+                        <div className="bg-white/80 dark:bg-custom-dark/80 rounded-none md:rounded-2xl -mx-4 md:mx-0 p-4 md:px-0 md:border border-custom-dark/5 shadow-xl min-w-0">
+                            <div className="mb-10 px-2 md:px-6">
                                 <h3 className="text-2xl font-black uppercase tracking-tight">{t('chartTitle')}</h3>
                                 <p className="text-xs md:text-sm opacity-40 font-medium">{t('sourceNoteMath')}</p>
                             </div>
-                            <div className="flex w-full h-[500px]">
+                            <div className="flex w-full h-[500px] px-2 md:px-4">
                                 <RevenueChart
                                     ziquNetPerMonth={results.ziquNetPerMonth}
                                     agencyNetPerMonth={results.agencyNetPerMonth}
@@ -349,15 +350,37 @@ export default function CalculatorPage() {
     );
 }
 
-// --- PriceBadge, SliderCard, ToggleRow come prima ---
-function PriceBadge({ icon: Icon, label, val, color }: any) {
+interface PriceBadgeProps {
+    icon: LucideIcon; // Specifica che è un componente icona
+    label: string;
+    val: string | number;
+    color: string;
+    alignment?: "start" | "center" | "end"; // Unione di stringhe letterali
+}
+
+
+function PriceBadge({ icon: Icon, label, val, color, alignment = "center" }: PriceBadgeProps) {
     return (
-        <div className="flex flex-col items-center gap-1">
-            <div className="flex items-center gap-1.5 opacity-40">
+        <div className={cn(
+            "flex flex-col gap-1 lukas",
+            // Mapping esplicito: Tailwind vede queste stringhe e le compila sicuramente
+            alignment === "start" && "items-start",
+            alignment === "center" && "items-center",
+            alignment === "end" && "items-end"
+        )}>
+            <div className={cn(
+                "flex items-center gap-1.5 opacity-80",
+                // Allineamento del testo interno per sicurezza
+                alignment === "start" && "justify-start",
+                alignment === "center" && "justify-center",
+                alignment === "end" && "justify-end"
+            )}>
                 <Icon size={12} className={color} />
-                <span className="text-[10px] font-black uppercase tracking-widest">{label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest leading-none">
+                    {label}
+                </span>
             </div>
-            <span className="font-black text-sm">{val}</span>
+            <span className="font-black text-sm leading-none">{val}</span>
         </div>
     );
 }
@@ -365,9 +388,9 @@ function PriceBadge({ icon: Icon, label, val, color }: any) {
 function SliderCard({ label, value, min, max, step = 1, onChange, display }: any) {
     const pct = ((value - min) / (max - min)) * 100;
     return (
-        <div className="bg-custom-dark/3 dark:bg-white/5 rounded-2xl p-4 border border-custom-dark/2">
+        <div className="bg-custom-cream dark:bg-white/5 text-custom-dark dark:text-custom-cream rounded-2xl p-4 border border-custom-dark/2">
             <div className="flex justify-between items-center mb-3 px-1">
-                <span className="text-[10px] font-black uppercase opacity-40 tracking-widest">{label}</span>
+                <span className="text-[10px] font-black uppercase opacity-80 tracking-widest">{label}</span>
                 <span className="font-black text-lg">{display}</span>
             </div>
             <div className="relative h-2 bg-custom-dark/10 dark:bg-white/10 rounded-full overflow-hidden">

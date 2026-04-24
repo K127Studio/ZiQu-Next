@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Save, Loader2, AlertCircle, Trash2, Copy, Check } from 'lucide-react';
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
 import { Button } from '@/components/common/button';
+import { Select, SelectOption } from '@/components/common/select';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { convertToUsd, formatPrice } from '@/lib/currencies';
 
@@ -228,10 +229,10 @@ export function HostSubscriptionPlanEditModal({ isOpen, onClose, hostId, hostNam
                             <h3 className="text-[10px] font-black uppercase tracking-wider text-custom-dark/40 dark:text-custom-cream/40">{t('subscriptionTier') || 'Plan Details'}</h3>
 
                             <div className="space-y-2">
-                                <select
+                                <Select
                                     value={subId}
-                                    onChange={e => {
-                                        const selectedId = e.target.value;
+                                    onChange={val => {
+                                        const selectedId = val;
                                         setSubId(selectedId);
 
                                         const selectedSub = subscriptions.find(s => s.id === selectedId);
@@ -254,15 +255,15 @@ export function HostSubscriptionPlanEditModal({ isOpen, onClose, hostId, hostNam
                                             setCurrency('');
                                         }
                                     }}
-                                    className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all"
+                                  
                                 >
-                                    <option value="">{t('selectPlan')}</option>
+                                    <SelectOption value="">{t('selectPlan')}</SelectOption>
                                     {subscriptions.map(s => (
-                                        <option key={s.id} value={s.id} className="dark:bg-custom-dark dark:text-white">
+                                        <SelectOption key={s.id} value={s.id} >
                                             {s.name}
-                                        </option>
+                                        </SelectOption>
                                     ))}
-                                </select>
+                                </Select>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
@@ -289,28 +290,27 @@ export function HostSubscriptionPlanEditModal({ isOpen, onClose, hostId, hostNam
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('duration')}</label>
-                                    <select
+                                    <Select
                                         value={duration}
-                                        onChange={e => setDuration(e.target.value)}
-                                        className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
+                                        onChange={val => setDuration(val)}
                                     >
-                                        <option value="1 month" className="dark:bg-custom-dark dark:text-white">{t('duration1Month')}</option>
-                                        <option value="6 months" className="dark:bg-custom-dark dark:text-white">{t('duration6Months')}</option>
-                                        <option value="1 year" className="dark:bg-custom-dark dark:text-white">{t('duration1Year')}</option>
-                                    </select>
+                                        <SelectOption value="1 month" >{t('duration1Month')}</SelectOption>
+                                        <SelectOption value="6 months" >{t('duration6Months')}</SelectOption>
+                                        <SelectOption value="1 year" >{t('duration1Year')}</SelectOption>
+                                        </Select>
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-bold uppercase tracking-widest text-custom-dark/60 dark:text-custom-cream/60">{t('status')}</label>
-                                    <select
+                                    <Select
                                         value={status}
-                                        onChange={e => setStatus(e.target.value)}
+                                        onChange={val => setStatus(val)}
                                         className="w-full bg-white dark:bg-custom-dark border border-custom-dark/10 dark:border-custom-cream/10 rounded-xl px-4 py-3 font-bold text-custom-dark dark:text-custom-cream outline-none focus:ring-2 focus:ring-custom-purple transition-all text-sm"
                                     >
-                                        <option value="ACTIVE" className="dark:bg-custom-dark dark:text-white">ACTIVE</option>
-                                        <option value="CANCELLED" className="dark:bg-custom-dark dark:text-white">CANCELLED</option>
-                                        <option value="EXPIRED" className="dark:bg-custom-dark dark:text-white">EXPIRED</option>
-                                        <option value="PENDING" className="dark:bg-custom-dark dark:text-white">PENDING</option>
-                                    </select>
+                                        <SelectOption value="ACTIVE" >ACTIVE</SelectOption>
+                                        <SelectOption value="CANCELLED" >CANCELLED</SelectOption>
+                                        <SelectOption value="EXPIRED" >EXPIRED</SelectOption>
+                                        <SelectOption value="PENDING" >PENDING</SelectOption>
+                                    </Select>
                                 </div>
                             </div>
                             <div className="space-y-2">

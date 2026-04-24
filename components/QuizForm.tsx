@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from '@/lib/navigation';
 import {
     Plus,
@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
 import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { BaseModal, BaseModalBody } from '@/components/common/base-modal';
+import { Select, SelectOption } from '@/components/common/select';
 import { validateForm, buildQuizSchema } from '@/lib/validator';
 
 // --- CONFIGURATION CONSTANTS ---
@@ -250,31 +251,31 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
     return (
         <div className="mx-auto space-y-12 pb-24">
             {/* Header */}
-       <DashboardTabHeading 
-  title={mode === 'CREATE' ? t('createTitle') : t('editTitle')}
-  subtitle={t('configure')}
-  sticky={true} // mantiene il backdrop-blur e il bordo
->
-  {/* I children vengono posizionati automaticamente a destra in un flex gap-4 */}
-  <Button 
-    onClick={() => router.back()} 
-    variant="secondary" 
-    size="md" 
-    icon={<X size={16} />}
-  >
-    {t('cancel')}
-  </Button>
+            <DashboardTabHeading
+                title={mode === 'CREATE' ? t('createTitle') : t('editTitle')}
+                subtitle={t('configure')}
+                sticky={true} // mantiene il backdrop-blur e il bordo
+            >
+                {/* I children vengono posizionati automaticamente a destra in un flex gap-4 */}
+                <Button
+                    onClick={() => router.back()}
+                    variant="secondary"
+                    size="md"
+                    icon={<X size={16} />}
+                >
+                    {t('cancel')}
+                </Button>
 
-  <Button 
-    onClick={handleSave} 
-    disabled={loading} 
-    variant="primary" 
-    size="md" 
-    icon={<Save size={16} />}
-  >
-    {loading ? t('saving') : t('save')}
-  </Button>
-</DashboardTabHeading>
+                <Button
+                    onClick={handleSave}
+                    disabled={loading}
+                    variant="primary"
+                    size="md"
+                    icon={<Save size={16} />}
+                >
+                    {loading ? t('saving') : t('save')}
+                </Button>
+            </DashboardTabHeading>
 
             {/* Validation Errors */}
             {validationErrors.length > 0 && (
@@ -303,9 +304,6 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                             <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
                                 {t('quizTitle')} <span className="text-red-500 ml-1">*</span>
                             </label>
-                            <span className={cn("text-[10px] font-bold", title.length > 50 ? "text-red-500" : "text-custom-dark/20 dark:text-custom-cream/20")}>
-                                {title.length}/60
-                            </span>
                         </div>
                         <input
                             type="text"
@@ -333,16 +331,15 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                         <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40 ml-2">
                             {t('quizTheme') || 'Quiz Theme'} <span className="text-red-500 ml-1">*</span>
                         </label>
-                        <select
+                        <Select
                             value={themeId}
-                            onChange={(e) => setThemeId(e.target.value)}
-                            className="w-full bg-custom-cream dark:bg-custom-dark/50 border-none rounded-2xl px-6 py-4 font-bold text-custom-dark dark:text-custom-cream appearance-none cursor-pointer outline-none"
+                            onChange={(value) => setThemeId(value)}
                         >
-                            <option value="">{t('defaultTheme') || 'Default Theme'}</option>
+                            <SelectOption value="">{t('defaultTheme') || 'Default Theme'}</SelectOption>
                             {availableThemes?.map(theme => (
-                                <option key={theme.id} value={theme.id}>{theme.name}</option>
+                                <SelectOption key={theme.id} value={theme.id}>{theme.name}</SelectOption>
                             ))}
-                        </select>
+                        </Select>
                     </div>
                 </div>
             </section>
@@ -363,9 +360,8 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                         <button onClick={() => removeQuestion(q.id!)} className="absolute top-6 right-6 text-custom-dark/20 dark:text-custom-cream/20 hover:text-red-500 transition-colors">
                             <X size={20} />
                         </button>
-
                         <div className="flex items-center gap-4">
-                            <span className="w-10 h-10 rounded-lg bg-custom-dark dark:bg-custom-cream text-white dark:text-custom-dark flex items-center justify-center font-black">
+                            <span className="w-12 h-12 rounded-2xl bg-custom-dark dark:bg-custom-cream text-white dark:text-custom-dark flex items-center justify-center font-black text-lg shadow-lg">
                                 {questions.length - qIndex}
                             </span>
                             <div className="flex-1 space-y-2">
@@ -373,9 +369,6 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                                     <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
                                         {t('question')} {questions.length - qIndex} <span className="text-red-500 ml-1">*</span>
                                     </label>
-                                    <span className={cn("text-[10px] font-bold", q.text.length > 100 ? "text-red-500" : "text-custom-dark/20 dark:text-custom-cream/20")}>
-                                        {q.text.length}/120
-                                    </span>
                                 </div>
                                 <input
                                     type="text"
@@ -383,45 +376,57 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                                     maxLength={120}
                                     onChange={(e) => updateQuestion(q.id || '', { text: e.target.value })}
                                     placeholder={t('questionPlaceholder')}
-                                    className="w-full border-b-2 border-custom-dark/10 dark:border-custom-cream/10 focus:border-custom-purple dark:focus:border-custom-cyan text-xl font-bold p-2 transition-all outline-none text-custom-dark dark:text-custom-cream bg-transparent"
+                                    className="w-full border-b-2 border-custom-dark/10 dark:border-custom-cream/10 focus:border-custom-purple dark:focus:border-custom-cyan text-2xl font-bold p-2 transition-all outline-none text-custom-dark dark:text-custom-cream bg-transparent placeholder:opacity-20"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8"> {/* FIX: items-end aiuta a pareggiare le basi */}
                             <div className="space-y-4">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
                                     {t('questionType')} <span className="text-red-500 ml-1">*</span>
                                 </label>
-                                <div className="flex gap-2 p-1 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-lg w-fit transition-colors">
+                                {/* FIX: rimosso h-full dal container, aggiunto items-stretch */}
+                                <div className="flex items-stretch gap-2 p-1.5 bg-custom-dark/5 dark:bg-custom-cream/5 rounded-2xl w-full">
                                     {QUESTION_OPTIONS.map((opt) => (
                                         <button
                                             key={opt.type}
+                                            type="button"
                                             onClick={() => handleOptionSelect(q.id || '', opt, false)}
-                                            className={cn("px-4 py-2 rounded-lg text-xs font-black uppercase transition-all flex items-center gap-2",
-                                                q.type.type === opt.type ? "bg-white dark:bg-custom-dark shadow-sm text-custom-purple dark:text-custom-cyan" : "text-custom-dark/40 dark:text-custom-cream/40")}
+                                            className={cn(
+                                                "flex-1 px-4 py-4 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-custom-purple",
+                                                q.type.type === opt.type
+                                                    ? "bg-white dark:bg-custom-dark shadow-md text-custom-purple dark:text-custom-cyan"
+                                                    : "text-custom-dark/40 dark:text-custom-cream/40 hover:bg-custom-dark/5"
+                                            )}
                                         >
-                                            {opt.type === 'TEXT' && <Type size={14} />}
-                                            {opt.type === 'IMAGE' && <ImageIcon size={14} />}
-                                            {opt.type === 'PRESSURE' && <AlertCircle size={14} />}
-                                            {t(opt.type.toLowerCase() + 'Question')}
-                                            {opt.isPremium ? ' 👑' : ''}
+                                            {opt.type === 'TEXT' && <Type size={16} />}
+                                            {opt.type === 'IMAGE' && <ImageIcon size={16} />}
+                                            {opt.type === 'PRESSURE' && <AlertCircle size={16} />}
+                                            <span className="truncate">{t(opt.type.toLowerCase() + 'Question')}</span>
+                                            {opt.isPremium && <Crown className='text-yellow-500 shrink-0' size={14} />}
                                         </button>
                                     ))}
                                 </div>
+
+                                {/* Logica Immagine con altezza fissa per non rompere il layout */}
                                 {q.type.type === 'IMAGE' && (
-                                    <div className="flex flex-col gap-4">
+                                    <div className="animate-in fade-in slide-in-from-top-2 duration-300">
                                         {q.image ? (
-                                            <div className="relative w-full h-40 rounded-2xl overflow-hidden border-2 border-custom-dark/10 dark:border-custom-cream/10 group/img">
+                                            <div className="relative w-full h-44 rounded-2xl overflow-hidden border-2 border-custom-dark/10 dark:border-custom-cream/10 group/img shadow-inner">
                                                 <img src={q.image instanceof File ? URL.createObjectURL(q.image) : q.image as string} alt="Preview" className="w-full h-full object-cover" />
-                                                <button onClick={() => updateQuestion(q.id || '', { image: null })} className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-xl opacity-0 group-hover/img:opacity-100 transition-all shadow-lg">
-                                                    <Trash2 size={16} />
-                                                </button>
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+                                                    <button onClick={() => updateQuestion(q.id || '', { image: null })} className="bg-red-500 text-white p-3 rounded-2xl hover:scale-110 transition-transform shadow-xl">
+                                                        <Trash2 size={20} />
+                                                    </button>
+                                                </div>
                                             </div>
                                         ) : (
-                                            <label className="w-full h-40 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-custom-cyan transition-all group/upload">
-                                                <ImageIcon className="text-custom-dark/30 dark:text-custom-cream/30 group-hover/upload:text-custom-cyan" size={32} />
-                                                <span className="text-xs font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-widest">{t('uploadQuestionImage')}</span>
+                                            <label className="w-full h-44 rounded-2xl border-2 border-dashed border-custom-dark/10 dark:border-custom-cream/10 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-custom-purple/50 hover:bg-custom-purple/5 transition-all group/upload">
+                                                <div className="p-3 rounded-full bg-custom-dark/5 dark:bg-custom-cream/5 group-hover/upload:scale-110 transition-transform">
+                                                    <ImageIcon className="text-custom-dark/30 dark:text-custom-cream/30 group-hover/upload:text-custom-purple" size={28} />
+                                                </div>
+                                                <span className="text-[10px] font-black uppercase text-custom-dark/40 dark:text-custom-cream/40 tracking-tighter">{t('uploadQuestionImage')}</span>
                                                 <input type="file" accept="image/*" className="hidden" onChange={(e) => {
                                                     const file = e.target.files?.[0];
                                                     if (file) updateQuestion(q.id || '', { image: file });
@@ -436,22 +441,23 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                                 <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
                                     {t('scoringMode')} <span className="text-red-500 ml-1">*</span>
                                 </label>
-                                <div className="relative">
-                                    <select
-                                        value={q.scoringType.type}
-                                        onChange={(e) => {
-                                            const opt = SCORING_OPTIONS.find(o => o.type === e.target.value);
-                                            if (opt) handleOptionSelect(q.id || '', opt, true);
-                                        }}
-                                        className="w-full bg-custom-dark/5 dark:bg-custom-cream/5 border-none rounded-lg px-4 py-2 text-sm font-bold text-custom-dark dark:text-custom-cream appearance-none cursor-pointer outline-none"
-                                    >
-                                        {SCORING_OPTIONS.map(opt => (
-                                            <option key={opt.type} value={opt.type} className="dark:bg-custom-dark">
-                                                {t(`scoringTypes.${opt.type}`)} {opt.isPremium ? ' 👑' : ''}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+                                <Select
+                                    value={q.scoringType.type}
+                                    onChange={(value) => {
+                                        const opt = SCORING_OPTIONS.find(o => o.type === value);
+                                        if (opt) handleOptionSelect(q.id || '', opt, true);
+                                    }}
+                                >
+                                    {SCORING_OPTIONS.map(opt => (
+                                        <SelectOption
+                                            key={opt.type}
+                                            value={opt.type}
+                                            icon={opt.isPremium ? <Crown size={16} className="text-yellow-500" /> : null}
+                                        >
+                                            {t(`scoringTypes.${opt.type}`)}
+                                        </SelectOption>
+                                    ))}
+                                </Select>
                             </div>
                         </div>
 
@@ -477,9 +483,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                                                 <label className="text-[10px] font-black uppercase tracking-widest text-custom-dark/40 dark:text-custom-cream/40">
                                                     {t('answer')} {aIndex + 1} {aIndex === 0 && <span className="text-red-500 ml-1">*</span>}
                                                 </label>
-                                                <span className="text-[9px] font-bold text-custom-dark/20 dark:text-custom-cream/20">
-                                                    {a.text.length}/60
-                                                </span>
+                                             
                                             </div>
                                             <div className="flex items-center gap-3">
                                                 <input
@@ -492,13 +496,14 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                                                 />
                                                 <div className="flex items-center gap-2">
                                                     {q.scoringType.type === 'SEMI' ? (
-                                                        <select
-                                                            value={a.points}
-                                                            onChange={(e) => updateAnswer(q.id || '', a.id || '', { points: parseInt(e.target.value) })}
-                                                            className="bg-white dark:bg-custom-dark rounded-lg text-[10px] font-black px-2 py-1 border border-custom-dark/10 dark:border-custom-cream/10 dark:text-white"
+                                                        <Select
+                                                            value={a.points.toString()}
+                                                            onChange={(value) => updateAnswer(q.id || '', a.id || '', { points: parseInt(value) })}
+                                                            size='sm'
+                                                            fullWidth={false}
                                                         >
-                                                            {[0, 25, 50, 75, 100].map(p => <option key={p} value={p}>{p} pts</option>)}
-                                                        </select>
+                                                            {[0, 25, 50, 75, 100].map(p => <SelectOption key={p} value={p.toString()}>{p} pts</SelectOption>)}
+                                                        </Select>
                                                     ) : (
                                                         <span className={cn("text-[10px] font-black uppercase px-2 py-1 rounded-lg",
                                                             a.points === 100 ? "bg-emerald-500 text-white" : (a.points === 0 ? "bg-slate-200 text-slate-500" : "bg-red-500 text-white"))}>
@@ -538,7 +543,7 @@ export function QuizForm({ initialData, mode = 'CREATE', availableThemes, curren
                         <div className={cn(
                             "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 animate-bounce bg-custom-yellow/10 text-amber-500 ",
                         )}>
-                            <Crown className='fill-amber-500' size={32} />
+                            <Crown className='text-yellow-500' size={32} />
                         </div>
 
                         <h2 className="text-2xl font-black text-custom-dark dark:text-custom-cream uppercase mb-3 px-4">

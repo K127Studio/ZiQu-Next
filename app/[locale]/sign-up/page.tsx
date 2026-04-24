@@ -11,6 +11,7 @@ import {
     CheckCircle2, ArrowLeft, Eye, EyeOff, Loader2, AlertCircle
 } from 'lucide-react';
 import ActionButton from '@/components/guest/action-button';
+import { Select, SelectOption } from '@/components/common/select';
 import { AuraCard } from '@/components/special-effects/aura-card';
 import Navbar from '@/components/layout/Navbar';
 import { validateForm, buildRegisterSchema } from '@/lib/validator';
@@ -45,8 +46,8 @@ export default function SignUpPage() {
         emoji: getEmojiFlag(code as TCountryCode)
     })).sort((a, b) => a.name.localeCompare(b.name));
 
-    const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const countryCode = e.target.value;
+    const handleCountryChange = (val: string) => {
+        const countryCode = val;
         setFormData(prev => {
             const newData = { ...prev, country: countryCode };
             try {
@@ -213,18 +214,17 @@ export default function SignUpPage() {
                                         <FieldLabel label={t('country')} required />
                                         <div className="relative group">
                                             <Globe className="absolute left-4 top-1/2 -translate-y-1/2 text-custom-cream/40 group-focus-within:text-custom-pink transition-colors" size={16} />
-                                            <select
+                                            <Select
                                                 value={formData.country}
-                                                onChange={handleCountryChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-bold focus:outline-none text-custom-cream/80 focus:border-custom-pink/50 focus:ring-4 focus:ring-custom-pink/10 transition-all appearance-none"
+                                                onChange={(val)=> handleCountryChange(val)}
                                             >
-                                                <option value="" className="bg-slate-900">{t('selectCountry')}</option>
+                                                <SelectOption value="" >{t('selectCountry')}</SelectOption>
                                                 {countryList.map(c => (
-                                                    <option key={c.code} value={c.code} className="bg-slate-900">
+                                                    <SelectOption key={c.code} value={c.code} >
                                                         {c.emoji} {c.name}
-                                                    </option>
+                                                    </SelectOption>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         </div>
                                     </div>
 
