@@ -23,28 +23,7 @@ import { Button } from '@/components/common/button';
 import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { ControlBar } from '@/components/common/control-bar';
 import { Pagination } from '@/components/common/pagination';
-
-interface PromoCode {
-    id: string;
-    code: string;
-    stripePromotionCodeId: string;
-    active: boolean;
-    expiresAt?: string;
-    maxRedemptions?: number;
-    firstTimeTransaction: boolean;
-    createdAt: string;
-    promoter: {
-        name: string;
-        email: string;
-        type: string;
-    };
-    discountRule: {
-        name: string;
-        percentOff: number;
-        duration: string;
-        durationInMonths?: number;
-    };
-}
+import { PromoCode } from '@/types';
 
 function CopyButton({ value }: { value: string }) {
     const [copied, setCopied] = useState(false);
@@ -214,7 +193,6 @@ export function PromotionsClientWrapper({
                                         </div>
                                     )}
                                 </div>
-
                                 {/* Copy Button - TOP RIGHT */}
                                 <div className="absolute top-6 right-6 z-10">
                                     <CopyButton value={p.code} />
@@ -242,7 +220,9 @@ export function PromotionsClientWrapper({
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-custom-dark/30">{t('table.promoter')}</span>
-                                                <span className="font-bold text-sm text-custom-dark dark:text-custom-cream truncate max-w-[150px]">{p.promoter.name}</span>
+                                                <span className="text-xs font-black uppercase tracking-widest text-custom-dark dark:text-custom-cream truncate group-hover:text-custom-purple transition-colors">
+                                                    {p.promoter?.name || 'Unknown'}
+                                                </span>
                                             </div>
                                         </div>
 
@@ -254,7 +234,7 @@ export function PromotionsClientWrapper({
                                             <div className="flex flex-col">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-custom-dark/30">{t('table.rule')}</span>
                                                 <span className="font-bold text-sm text-custom-dark dark:text-custom-cream">
-                                                    {p.discountRule.percentOff}% {p.discountRule.duration === 'REPEATING' ? tRules('durations.REPEATING', { months: p.discountRule.durationInMonths || 0 }) : tRules(`durations.${p.discountRule.duration}`)}
+                                                    {p.discountRule?.percentOff || 0}% {p.discountRule?.duration === 'REPEATING' ? tRules('durations.REPEATING', { months: p.discountRule.durationInMonths || 0 }) : tRules(`durations.${p.discountRule?.duration || 'ONCE'}`)}
                                                 </span>
                                             </div>
                                         </div>
@@ -346,7 +326,7 @@ export function PromotionsClientWrapper({
                 onConfirm={handleDelete}
                 isLoading={isDeleting}
                 title={t('messages.deleteConfirm')}
-                message={promoToDelete ? `${promoToDelete.code} (${promoToDelete.promoter.name})` : ''}
+                message={promoToDelete ? `${promoToDelete.code} (${promoToDelete.promoter?.name || 'Unknown'})` : ''}
             />
         </div>
     );

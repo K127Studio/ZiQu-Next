@@ -442,6 +442,9 @@
     "passwordTooWeak": "La password deve contenere almeno 8 caratteri e includere maiuscole, minuscole, un numero e un simbolo"
   },
   "HostPublic": {
+    "sampleBadge": "Quiz Sample",
+    "previewBadge": "Anteprima",
+    "samplePreviewLimit": "Solo 1 giocatore ammesso",
     "hostedBy": "Ospitato da",
     "waitingPlayers": "In Attesa dei Giocatori",
     "join": "Partecipa",
@@ -682,7 +685,10 @@
     "deleteConfirm": "Sei sicuro di voler eliminare \"{title}\"? Questa azione non può essere annullata.",
     "cancel": "No, Annulla",
     "confirmDelete": "Sì, Elimina",
-    "quizNotFound": "Quiz non trovato"
+    "quizNotFound": "Quiz non trovato",
+    "sample": "Sample",
+    "questionDuration": "secondi per domanda",
+    "preview": "Anteprima"
   },
   "Discounts": {
     "title": "Sconti",
@@ -768,6 +774,12 @@
     "message": "Hai raggiunto le sessioni mensili massime per il tuo piano attuale ({count} di {max}). Per continuare a giocare senza limiti, passa a un piano superiore.",
     "upgradeBtn": "Esegui Upgrade Ora",
     "cancel": "Annulla"
+  },
+  "PlayerLimitModal": {
+    "title": "Limite Giocatori Raggiunto",
+    "subtitle": "Questa sessione è limitata",
+    "message": "I quiz in modalità Anteprima o i Quiz Sample possono essere giocati solo da un massimo di un giocatore alla volta.",
+    "close": "Ho capito"
   },
   "SuperAdmin": {
     "hostsTitle": "Gestione Hosts",

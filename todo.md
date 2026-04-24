@@ -45,7 +45,6 @@
 [TODO]
 
 
-
 -->webhook stripe renews
 
 -implement teams feature 
@@ -56,8 +55,21 @@
 
 -add info when quiz amount is reached (you can delete and create a new one to continue)
 
--consider superadmin stripe pk and sk credentials save/edit in admin dashboard and other superadmin settings
-
 -check all the chekout logic
 
 
+[NEW]
+
+-Refactoring del Data Access Layer: Introduci il generic-service.ts con unstable_cache per eliminare le chiamate /api interne. Questo renderà l'app istantanea.
+
+-Caching Strategico: Userai i profili HOST (24h) e PUBLIC (1 settimana) per alleggerire il carico, lasciando all'Admin la velocità del tempo reale.
+
+-Big Data in Background: Implementerai il salvataggio dei JSON su Cloudflare R2 tramite waitUntil. L'utente vede la classifica e tu, nel frattempo, stai costruendo il tuo "tesoro" di analytics senza che nessuno se ne accorga.
+
+-zod come validation 
+
+-playwright for e2e tests
+
+[Cancelled]
+
+-consider superadmin stripe pk and sk credentials save/edit in admin dashboard and other superadmin settings

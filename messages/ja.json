@@ -442,6 +442,9 @@
     "passwordTooWeak": "パスワードは8文字以上で、大文字、小文字、数字、記号を含める必要があります"
   },
   "HostPublic": {
+    "sampleBadge": "サンプルクイズ",
+    "previewBadge": "プレビューモード",
+    "samplePreviewLimit": "参加者は1名のみです",
     "hostedBy": "主催:",
     "waitingPlayers": "プレイヤーを待っています",
     "join": "参加する",
@@ -676,7 +679,10 @@
     "deleteConfirm": "本当に「{title}」を削除してもよろしいですか？この操作は元に戻せません。",
     "cancel": "キャンセル",
     "confirmDelete": "はい、削除します",
-    "quizNotFound": "クイズが見つかりません"
+    "quizNotFound": "クイズが見つかりません",
+    "sample": "サンプル",
+    "questionDuration": "1問あたりの秒数",
+    "preview": "プレビュー"
   },
   "Discounts": {
     "title": "割引",
@@ -762,6 +768,12 @@
     "message": "現在のプランの月間最大セッション数（{count} / {max}）に達しました。制限なしでプレイを続けるには、上位プランにアップグレードしてください。",
     "upgradeBtn": "今すぐアップグレード",
     "cancel": "キャンセル"
+  },
+  "PlayerLimitModal": {
+    "title": "参加人数制限に達しました",
+    "subtitle": "このセッションは制限されています",
+    "message": "プレビューモードまたはサンプルクイズは、一度に最大1名のプレイヤーのみがプレイできます。",
+    "close": "了解しました"
   },
   "SuperAdmin": {
     "hostsTitle": "ホスト管理",

@@ -110,8 +110,8 @@ export function PartnerDiscountFormModal({ isOpen, onClose, onSave, initialData 
 
             onSave();
             onClose();
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'An error occurred while saving');
         } finally {
             setIsSaving(false);
         }

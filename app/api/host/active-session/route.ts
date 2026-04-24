@@ -113,7 +113,11 @@ export async function POST(req: Request) {
                 
                 const monthsPassed = (now.getFullYear() - startDate.getFullYear()) * 12 + (now.getMonth() - startDate.getMonth());
                 
-                let updatePayload: any = {};
+                interface UpdatePayload {
+                    sessionsLeft?: number;
+                    startDate?: Date;
+                }
+                let updatePayload: UpdatePayload = {};
                 
                 if (monthsPassed >= 1) {
                     // Reset and decrement

@@ -16,12 +16,15 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
+import { QuizWithQuestions } from '@/types';
+import { Player } from '@/lib/types';
+import { QuizStatus } from '@/app/[locale]/[hostName]/[quizName]/join/page';
 
 
 interface RemoteControlProps {
-    quizData: any;
-    quizStatus: any;
-    sendCommand: (command: string, payload?: any) => Promise<void>;
+    quizData: QuizWithQuestions | null;
+    quizStatus: QuizStatus | null;
+    sendCommand: (command: string, payload?: number | boolean | string) => Promise<void>;
     commandStatus: { type: 'success' | 'error', message: string } | null;
     isPaused: boolean;
     remoteTab: 'GAME' | 'PLAYERS' | 'AUDIO' | 'TEAMS';
@@ -171,8 +174,8 @@ export function RemoteControl({
                             ) : (
                                 <div className="grid grid-cols-1 gap-3">
                                     {(quizStatus?.players || [])
-                                        .sort((a: any, b: any) => (b.score || 0) - (a.score || 0))
-                                        .map((player: any, idx: number) => (
+                                        .sort((a, b) => (b.score || 0) - (a.score || 0))
+                                        .map((player, idx) => (
                                         <div key={player.id} className="bg-white/5 border border-white/10 p-4 rounded-3xl flex items-center justify-between group hover:bg-white/10 transition-all">
                                             <div className="flex items-center gap-4">
                                                 <div className="w-10 h-10 rounded-full bg-custom-purple/20 flex items-center justify-center font-black text-xs text-custom-purple border border-custom-purple/30">

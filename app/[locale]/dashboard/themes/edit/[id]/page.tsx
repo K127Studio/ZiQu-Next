@@ -1,12 +1,11 @@
 import { ThemeForm } from '@/components/superadmin/themes/ThemeForm';
-import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
+import { fetchInternal } from "@/lib/api-utils";
+import { Theme } from "@/types";
 
 export default async function EditThemePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const theme = await prisma.theme.findUnique({
-        where: { id }
-    });
+    const theme = await fetchInternal<Theme>(`/api/superadmin/themes/${id}`);
 
     if (!theme) {
         notFound();

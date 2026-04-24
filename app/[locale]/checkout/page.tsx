@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { fetchInternal } from "@/lib/api-utils";
 import { getPriceDetails } from "@/lib/stripe";
 import { StripeWrapper } from "@/components/StripeWrapper";
 import { CheckoutForm } from "@/components/CheckoutForm";
@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from '@/lib/navigation';
 import { getTranslations } from "next-intl/server";
 import { getCurrencyForHost } from "@/lib/currencies";
+import { AuthenticatedUser, QuizHost } from "@/types";
 
 export default async function CheckoutPage({
     params,
@@ -30,18 +31,8 @@ export default async function CheckoutPage({
         redirect(`/plans`);
     }
 
-    // Fetch user profile
-    const hostProfile = await (prisma.quizHost as any).findUnique({
-        where: { userId: (session.user as any).id },
-        include: {
-            user: {
-                select: {
-                    name: true,
-                    email: true
-                }
-            }
-        }
-    });
+    // Fetch user profile via API
+    const hostProfile = await fetchInternal<QuizHost & { user: { name: string; email: string } }>('/api/checkout/profile');
 
     if (!hostProfile) {
         // This shouldn't happen for a logged in user in this app, but handle it

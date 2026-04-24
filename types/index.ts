@@ -170,6 +170,7 @@ export interface Theme {
   soundtrackName?: string | null;
   quizzes?: Quiz[];
   subscriptions?: Subscription[];
+  hasSoundtrack?: boolean; // UI helper
 }
 
 export interface SubscriptionPlan {

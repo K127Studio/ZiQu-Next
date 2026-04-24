@@ -442,6 +442,9 @@
     "passwordTooWeak": "Password must be at least 8 characters long and include uppercase, lowercase, a number, and a symbol"
   },
   "HostPublic": {
+    "sampleBadge": "Sample Quiz",
+    "previewBadge": "Preview Mode",
+    "samplePreviewLimit": "Only 1 player allowed",
     "hostedBy": "Hosted by",
     "waitingPlayers": "Waiting Players",
     "join": "Join",
@@ -681,7 +684,10 @@
     "deleteConfirm": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
     "cancel": "No, Cancel",
     "confirmDelete": "Yes, Delete",
-    "quizNotFound": "Quiz not found"
+    "quizNotFound": "Quiz not found",
+    "sample": "Sample",
+    "questionDuration": "seconds per question",
+    "preview": "Preview"
   },
   "Discounts": {
     "title": "Discounts",
@@ -1756,5 +1762,11 @@
     "title": "404 - Page Not Found",
     "subtitle": "The page you are looking for does not exist or has been moved.",
     "backHome": "Back to Home"
+  },
+  "PlayerLimitModal": {
+    "title": "Player Limit Reached",
+    "subtitle": "This session is limited",
+    "message": "Preview mode or Sample Quizzes can only be played by a maximum of one player at a time.",
+    "close": "I understand"
   }
 }

@@ -8,6 +8,8 @@ import { Button } from '@/components/common/button';
 import DashboardTabHeading from '@/components/common/dashboard-tab-heading';
 import { validateForm } from '@/lib/validator';
 
+import { Theme } from '@/types';
+
 interface SubscriptionFormProps {
     initialData?: {
         id?: string;
@@ -21,12 +23,7 @@ interface SubscriptionFormProps {
         themeIds?: string[];
     };
     mode?: 'CREATE' | 'EDIT';
-    themes?: {
-        id: string;
-        name: string;
-        primaryColor: string | null;
-        secondaryColor: string | null;
-    }[];
+    themes?: Theme[];
 }
 
 export function SubscriptionForm({ initialData, mode = 'CREATE', themes = [] }: SubscriptionFormProps) {

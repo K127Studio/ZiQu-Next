@@ -1,59 +1,57 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { fetchInternal } from "@/lib/api-utils";
 import { getTranslations } from "next-intl/server";
 import { PromotersClientWrapper } from "@/components/superadmin/promoters/PromotersClientWrapper";
-import { prisma } from "@/lib/prisma";
-
+import { AuthenticatedUser, UserRole, Promoter } from "@/types";
 
 export const dynamic = "force-dynamic";
 
-interface PromotersPageProps {
-    params: Promise<{ locale: string }>;
-    searchParams: Promise<{ q?: string; page?: string; limit?: string }>;
+interface PromotersResponse {
+    promoters: Promoter[];
+    totalItems: number;
+    totalPages: number;
 }
 
 export default async function PromotersPage({
     params,
     searchParams
-}: PromotersPageProps) {
+}: {
+    params: Promise<{ locale: string }>;
+    searchParams: Promise<{ q?: string; page?: string; limit?: string }>;
+}) {
     const { locale } = await params;
     const { q = "", page = "1", limit = "12" } = await searchParams;
 
     const session = await getServerSession(authOptions);
     const t = await getTranslations('Promoters');
 
-    if (!session || (session.user as any).role !== "SUPERUSER") {
+    if (!session || (session.user as AuthenticatedUser).role !== UserRole.SUPERUSER) {
         redirect('/dashboard');
     }
 
     const currentPage = parseInt(page);
     const currentLimit = parseInt(limit);
-    const skip = (currentPage - 1) * currentLimit;
 
-    const where = {
-        OR: [
-            { name: { contains: q, mode: "insensitive" as const } },
-            { email: { contains: q, mode: "insensitive" as const } }
-        ]
-    };
+    const query = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: currentLimit.toString(),
+        ...(q && { q })
+    });
 
-    const [promoters, totalItems] = await Promise.all([
-        (prisma as any).promoter.findMany({
-            where,
-            skip,
-            take: currentLimit,
-            orderBy: { createdAt: "desc" }
-        }),
-        (prisma as any).promoter.count({ where })
-    ]);
+    const data = await fetchInternal<PromotersResponse>(`/api/superadmin/promoters?${query.toString()}`, 86400);
+
+    if (!data) {
+        return <div className="p-10 text-center">Error loading promoters...</div>;
+    }
 
     return (
         <div className="animate-in fade-in duration-700">
             <PromotersClientWrapper
-                initialPromoters={JSON.parse(JSON.stringify(promoters))}
-                totalItems={totalItems}
-                totalPages={Math.ceil(totalItems / currentLimit)}
+                initialPromoters={data.promoters}
+                totalItems={data.totalItems}
+                totalPages={data.totalPages}
                 currentPage={currentPage}
                 currentLimit={currentLimit}
                 currentSearch={q}

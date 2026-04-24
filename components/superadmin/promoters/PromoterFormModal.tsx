@@ -7,14 +7,7 @@ import { Button } from '@/components/common/button';
 import { Select, SelectOption } from '@/components/common/select';
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
 
-interface Promoter {
-    id?: string;
-    name: string;
-    type: string;
-    email?: string;
-    commissionRate?: number;
-    active: boolean;
-}
+import { Promoter } from '@/types';
 
 interface PromoterFormModalProps {
     isOpen: boolean;

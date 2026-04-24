@@ -442,6 +442,9 @@
     "passwordTooWeak": "Das Passwort muss mindestens 8 Zeichen lang sein und Groß-, Kleinbuchstaben, eine Zahl und ein Symbol enthalten"
   },
   "HostPublic": {
+    "sampleBadge": "Beispiel-Quiz",
+    "previewBadge": "Vorschau-Modus",
+    "samplePreviewLimit": "Nur 1 Spieler erlaubt",
     "hostedBy": "Präsentiert von",
     "waitingPlayers": "Warten auf Spieler",
     "join": "Beitreten",
@@ -676,7 +679,10 @@
     "deleteConfirm": "Möchten Sie \"{title}\" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     "cancel": "Nein, Abbrechen",
     "confirmDelete": "Ja, Löschen",
-    "quizNotFound": "Quiz nicht gefunden"
+    "quizNotFound": "Quiz nicht gefunden",
+    "sample": "Sample",
+    "questionDuration": "Sekunden pro Frage",
+    "preview": "Vorschau"
   },
   "Discounts": {
     "title": "Rabatte",
@@ -762,6 +768,12 @@
     "message": "Sie haben die maximalen monatlichen Sessions für Ihren aktuellen Plan erreicht ({count} von {max}). Upgraden Sie für unbegrenztes Spielen.",
     "upgradeBtn": "Jetzt upgraden",
     "cancel": "Abbrechen"
+  },
+  "PlayerLimitModal": {
+    "title": "Spielerlimit erreicht",
+    "subtitle": "Diese Sitzung ist begrenzt",
+    "message": "Der Vorschau-Modus oder Beispiel-Quizzes können nur von maximal einem Spieler gleichzeitig gespielt werden.",
+    "close": "Verstanden"
   },
   "SuperAdmin": {
     "hostsTitle": "Host-Verwaltung",

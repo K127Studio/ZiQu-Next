@@ -441,6 +441,9 @@
     "passwordTooWeak": "密码必须至少 8 个字符长，并包含大小写字母、数字和符号"
   },
   "HostPublic": {
+    "sampleBadge": "示例测验",
+    "previewBadge": "预览模式",
+    "samplePreviewLimit": "仅限 1 名玩家",
     "hostedBy": "主持人：",
     "waitingPlayers": "等待玩家",
     "join": "加入",
@@ -675,7 +678,10 @@
     "deleteConfirm": "您确定要删除 \"{title}\" 吗？此操作无法撤销。",
     "cancel": "不，取消",
     "confirmDelete": "是，删除",
-    "quizNotFound": "未找到问答"
+    "quizNotFound": "未找到问答",
+    "sample": "示例",
+    "questionDuration": "每题秒数",
+    "preview": "预览"
   },
   "Discounts": {
     "title": "折扣",
@@ -761,6 +767,12 @@
     "message": "您已达到当前方案的最大每月场次（{count} / {max}）。要继续无限制玩游戏，请升级到更高级别的方案。",
     "upgradeBtn": "立即升级",
     "cancel": "取消"
+  },
+  "PlayerLimitModal": {
+    "title": "玩家人数已达上限",
+    "subtitle": "此会话受限",
+    "message": "预览模式或示例测验一次最多只能由一名玩家进行。",
+    "close": "我知道了"
   },
   "SuperAdmin": {
     "hostsTitle": "主持人管理",

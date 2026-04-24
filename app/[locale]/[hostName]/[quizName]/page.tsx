@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use, useRef, useMemo } from 'react';
 import { Player } from '@/lib/types';
+import { QuizWithQuestions, Theme } from '@/types';
 import { PlayerList } from '@/components/PlayerList';
 import Pusher from 'pusher-js';
 import { Howl, Howler } from 'howler';
@@ -15,9 +16,10 @@ import {
     Copy
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { SessionLimitModal } from '@/components/SessionLimitModal';
+import { PlayerLimitModal } from '@/components/PlayerLimitModal';
 
 interface HostPageProps {
     params: Promise<{
@@ -29,7 +31,7 @@ interface HostPageProps {
 
 type QuizState = 'LOBBY' | 'QUESTION' | 'REVEAL' | 'FINAL_RESULTS';
 
-function deterministicShuffle<T>(array: T[], seed: string): T[] {
+function deterministicShuffle<T extends { id: string }>(array: T[], seed: string): T[] {
     const hash = (str: string) => {
         let h = 0;
         for (let i = 0; i < str.length; i++) {
@@ -40,21 +42,23 @@ function deterministicShuffle<T>(array: T[], seed: string): T[] {
     };
 
     return [...array].sort((a, b) => {
-        const hashA = hash(seed + (a as any).id);
-        const hashB = hash(seed + (b as any).id);
+        const hashA = hash(seed + a.id);
+        const hashB = hash(seed + b.id);
         return hashA - hashB;
     });
 }
 
 export default function HostPage({ params }: HostPageProps) {
     const { locale, hostName, quizName } = use(params);
+    const searchParams = useSearchParams();
+    const isPreview = searchParams?.get('preview') === 'true';
     const t = useTranslations('HostPublic');
     const tCommon = useTranslations('Common');
     const tQuizForm = useTranslations('QuizForm');
     const tRoot = useTranslations();
 
     // Quiz Data & State
-    const [quizData, setQuizData] = useState<any>(null);
+    const [quizData, setQuizData] = useState<QuizWithQuestions | null>(null);
     const [gameState, setGameState] = useState<QuizState>('LOBBY');
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -69,6 +73,7 @@ export default function HostPage({ params }: HostPageProps) {
     const [gameSessionId, setGameSessionId] = useState<number | null>(null);
     const [hasRehydrated, setHasRehydrated] = useState(false);
     const [isSessionLimitModalOpen, setIsSessionLimitModalOpen] = useState(false);
+    const [isPlayerLimitModalOpen, setIsPlayerLimitModalOpen] = useState(false);
     const [hasCopiedUrl, setHasCopiedUrl] = useState(false);
     const [isMuted, setIsMuted] = useState(false);
 
@@ -99,11 +104,12 @@ export default function HostPage({ params }: HostPageProps) {
         isPaused: boolean;
         isMuted: boolean;
         timeLeft: number;
-        quizData: any;
+        quizData: QuizWithQuestions | null;
         gameSessionId: number | null;
         players: Player[];
         volume: number;
         fxVolume: number;
+        isPreview: boolean;
     }>({
         state: 'LOBBY',
         index: 0,
@@ -114,7 +120,8 @@ export default function HostPage({ params }: HostPageProps) {
         gameSessionId: null,
         players: [],
         volume: 100,
-        fxVolume: 100
+        fxVolume: 100,
+        isPreview: false
     });
 
     // Keep ref updated for sync responses
@@ -129,7 +136,8 @@ export default function HostPage({ params }: HostPageProps) {
             gameSessionId,
             players,
             volume,
-            fxVolume
+            fxVolume,
+            isPreview: stateRef.current.isPreview // Preserve preview state
         };
     }, [gameState, currentQuestionIndex, isPaused, isMuted, timeLeft, quizData, gameSessionId, players, volume, fxVolume]);
 
@@ -267,11 +275,17 @@ export default function HostPage({ params }: HostPageProps) {
         // 2. Rehydrate from localStorage
         const urlParams = new URLSearchParams(window.location.search);
         const isFresh = urlParams.get('fresh') === 'true';
+        const isPreviewMode = urlParams.get('preview') === 'true';
+        
+        stateRef.current.isPreview = isPreviewMode;
 
         if (isFresh) {
             localStorage.removeItem(`host-session-${channelName}`);
-            // Scrub the fresh=true param so future refreshes rehydrate
-            const newUrl = window.location.pathname;
+            // Scrub ONLY the fresh=true param so future refreshes rehydrate, but keep preview
+            const newUrlParams = new URLSearchParams(window.location.search);
+            newUrlParams.delete('fresh');
+            const queryString = newUrlParams.toString();
+            const newUrl = window.location.pathname + (queryString ? `?${queryString}` : '');
             window.history.replaceState({}, '', newUrl);
         }
 
@@ -310,7 +324,9 @@ export default function HostPage({ params }: HostPageProps) {
         const channel = pusher.subscribe(channelName);
 
         channel.bind('player-joined', (newPlayer: Player) => {
-            setPlayers((prev) => prev.find(p => p.id === newPlayer.id) ? prev : [...prev, newPlayer]);
+            setPlayers((prev) => {
+                return prev.find(p => p.id === newPlayer.id) ? prev : [...prev, newPlayer];
+            });
         });
 
         channel.bind('answer-submitted', (data: { playerId: string, answerId: string, points: number }) => {
@@ -344,7 +360,7 @@ export default function HostPage({ params }: HostPageProps) {
             }
         });
 
-        channel.bind('remote-command', (data: { command: string, payload?: any }) => {
+        channel.bind('remote-command', (data: { command: string, payload?: number | boolean }) => {
             console.log("[REMOTE] Received command:", data.command);
             switch (data.command) {
                 case 'PAUSE':
@@ -360,18 +376,20 @@ export default function HostPage({ params }: HostPageProps) {
                     }
                     break;
                 case 'VOLUME':
-                    if (data.payload !== undefined) {
-                      setVolume(data.payload);
+                    if (typeof data.payload === 'number') {
+                      const vol = data.payload as number;
+                      setVolume(vol);
                       if (soundtrackRef.current) {
-                        soundtrackRef.current.volume(stateRef.current.isMuted ? 0 : data.payload / 100);
+                        soundtrackRef.current.volume(stateRef.current.isMuted ? 0 : vol / 100);
                       }
                     }
                     break;
                 case 'FX_VOLUME':
-                    if (data.payload !== undefined) {
-                        setFxVolume(data.payload);
+                    if (typeof data.payload === 'number') {
+                        const volVal = data.payload as number;
+                        setFxVolume(volVal);
                         // Update all FX volumes
-                        const vol = stateRef.current.isMuted ? 0 : data.payload / 100;
+                        const vol = stateRef.current.isMuted ? 0 : volVal / 100;
                         tickSnd.current?.volume(vol);
                         questionSnd.current?.volume(vol);
                         endSnd.current?.volume(vol);
@@ -435,12 +453,19 @@ export default function HostPage({ params }: HostPageProps) {
             return;
         }
 
-        // 0. Check session limit (Bypass for sample quizzes)
+        // 0. Check session limit (Bypass for sample quizzes or preview)
         const activePlan = currentData?.host?.subscriptionPlans?.[0];
         const isSampleQuiz = currentData?.isSample;
+        const isPreview = stateRef.current.isPreview;
         
-        if (!isSampleQuiz && (!activePlan || activePlan.sessionsLeft <= 0)) {
+        if (!isSampleQuiz && !isPreview && (!activePlan || activePlan.sessionsLeft <= 0)) {
             setIsSessionLimitModalOpen(true);
+            return;
+        }
+
+        // 0.1 Check player limit for Sample/Preview
+        if ((isSampleQuiz || isPreview) && players.length > 1) {
+            setIsPlayerLimitModalOpen(true);
             return;
         }
 
@@ -466,14 +491,14 @@ export default function HostPage({ params }: HostPageProps) {
             gameSessionId: newSessionId
         });
 
-        // Track the last time this host started a session (Only for non-samples)
-        if (!isSampleQuiz) {
+        // Track the last time this host started a session (Only for non-samples and non-previews)
+        if (!isSampleQuiz && !stateRef.current.isPreview) {
             fetch('/api/host/active-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     hostName,
-                    hostId: currentData.host.id
+                    hostId: currentData.host?.id || ''
                 })
             }).catch(err => console.error("Failed to track session", err));
         }
@@ -576,7 +601,7 @@ export default function HostPage({ params }: HostPageProps) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         hostName,
-                        hostId: currentData.host.id,
+                        hostId: currentData.host?.id || '',
                         score: winner.score,
                         playerId: winner.id
                     })
@@ -662,11 +687,11 @@ useEffect(() => {
         await finishQuiz();
     };
 
-    const broadcastState = async (state: QuizState, questionIndex: number, extraData: any = {}) => {
+    const broadcastState = async (state: QuizState, questionIndex: number, extraData: Partial<Parameters<typeof broadcastStatusUpdate>[2]> = {}) => {
         broadcastStatusUpdate(state, questionIndex, extraData);
     };
 
-    const broadcastStatusUpdate = async (state: QuizState, questionIndex: number, extraData: any = {}) => {
+    const broadcastStatusUpdate = async (state: QuizState, questionIndex: number, extraData: Record<string, unknown> = {}) => {
         const { quizData: currentData, isPaused: currentPaused, isMuted: currentMuted, timeLeft: currentTime, gameSessionId: currentSessionId, players: currentPlayers } = stateRef.current;
         if (!currentData) return;
         
@@ -763,11 +788,11 @@ useEffect(() => {
             {theme && (
                 <style dangerouslySetInnerHTML={{
                     __html: `
-                    ${getCustomFontFace(theme.fontFamily)}
+                    ${getCustomFontFace(theme.fontFamily || 'Inter')}
                     :root {
                         --theme-primary: ${theme.primaryColor || '#fb64b6'};
                         --theme-secondary: ${theme.secondaryColor || '#2dd4bf'};
-                        --theme-font: ${getFontFamily(theme.fontFamily)};
+                        --theme-font: ${getFontFamily(theme.fontFamily || 'Inter')};
                     }
                     .theme-font-family { font-family: var(--theme-font); }
                     .theme-text-primary { color: var(--theme-primary); }
@@ -845,7 +870,7 @@ useEffect(() => {
                             {/* CENTER: Dynamic Title */}
                             <div className="flex-1 flex flex-col items-center text-center overflow-hidden h-full pt-8">
                                 {(() => {
-                                    const actualTitle = quizData?.isSample ? tRoot(quizData.title) : quizData?.title || '';
+                                    const actualTitle = quizData?.isSample ? tRoot(quizData?.title || '') : quizData?.title || '';
                                     const length = actualTitle.length || 1;
                                     // Costante leggermente ridotta per il nuovo spazio orizzontale
                                     const magicConstant = 110; 
@@ -1008,14 +1033,14 @@ useEffect(() => {
                         <div className="w-full max-w-[95vw] flex items-center justify-between gap-[3vw] mb-[4vh] h-[10vh] shrink-0">
                             {/* Sinistra: Info Domanda (Larghezza Fissa per Centratura) */}
                             <div className="w-[20%] flex flex-col justify-center animate-in slide-in-from-left duration-700">
-                                <span className="text-white/90 font-black text-[3.5rem] tracking-tighter leading-none mb-1">
-                                    {`${currentQuestionIndex + 1} / ${quizData.questions.length}`}
+                                <span className="text-white/90 font-black text-5xl tracking-tighter leading-none mb-1">
+                                    {`${currentQuestionIndex + 1} / ${quizData?.questions?.length || 0}`}
                                 </span>
                                 <span className={cn(
                                     "font-black text-[0.7rem] uppercase tracking-[0.2em] w-fit",
                                     theme ? "theme-bg-primary/20 theme-text-primary theme-border-primary/30" : "bg-custom-pink/20 text-custom-pink border-custom-pink/30"
                                 )}>
-                                    {tQuizForm(`scoringTypes.${currentQuestion.scoringType}`)}
+                                    {currentQuestion ? tQuizForm(`scoringTypes.${currentQuestion.scoringType}`) : ''}
                                 </span>
                             </div>
 
@@ -1042,9 +1067,20 @@ useEffect(() => {
                             {/* Destra: Timer Numerico (Stessa Larghezza della Sinistra) */}
                             <div className="w-[20%] flex justify-end items-center shrink-0">
                                 {!isReveal ? (
-                                    <div className="text-[6.5rem] font-black tabular-nums transition-all drop-shadow-glow leading-none"
-                                        style={{ color: timeLeft <= 10 ? "rgb(239, 68, 68)" : "white", transform: timeLeft <= 10 ? "scale(1.1)" : "scale(1)" }}>
-                                        {timeLeft}
+                                    <div className="flex flex-col items-end gap-2">
+                                        <div className={cn("text-5xl font-black tabular-nums transition-all drop-shadow-glow leading-none", timeLeft <= 10 ? "text-red-600" : "text-white")}>
+                                            {timeLeft}
+                                        </div>
+                                        {(quizData?.isSample || isPreview) && (
+                                            <div className="flex flex-col items-center gap-1">
+                                                <div className={cn(
+                                                    "text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg",
+                                                    quizData?.isSample ? "bg-custom-cyan" : "bg-custom-pink"
+                                                )}>
+                                                    {quizData?.isSample ? t('sampleBadge') : t('previewBadge')}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 ) : (
                                     <Trophy className={cn("animate-bounce", theme ? "theme-text-primary" : "text-amber-500")} size={80} />
@@ -1057,20 +1093,20 @@ useEffect(() => {
                             {/* La Domanda */}
                             <h2 className={cn(
                                 "font-black text-center leading-none uppercase tracking-tight drop-shadow-2xl px-[2vw] animate-in slide-in-from-bottom duration-700 shrink-0",
-                                currentQuestion.image ? "text-[3rem] mb-2" : "text-[4.5rem] mb-[2vh]",
+                                currentQuestion?.image ? "text-[3rem] mb-2" : "text-[4.5rem] mb-[2vh]",
                                 isPressure ? "text-red-600 animate-pressure" : (theme ? "theme-text-primary" : "text-white")
                             )}>
-                                {quizData.isSample ? tRoot(currentQuestion.text) : currentQuestion.text}
+                                {currentQuestion?.text ? (quizData?.isSample ? tRoot(currentQuestion.text) : currentQuestion.text) : ''}
                             </h2>
 
                             {/* Immagine Domanda (se presente) */}
-                            {currentQuestion.image && (
+                            {currentQuestion?.image && (
                                 <div className={cn(
                                     "w-full overflow-hidden shrink min-h-0 relative group",
                                     isReveal ? "flex-1 max-h-[35vh]" : "flex-1 max-h-[60vh] max-w-[70vw]"
                                 )}>
                                     <img
-                                        src={`/api/quiz/image?questionId=${currentQuestion.id}&t=${Date.now()}`}
+                                        src={`/api/quiz/image?questionId=${currentQuestion?.id || ''}&t=${Date.now()}`}
                                         className="w-full h-full object-contain drop-shadow-2xl"
                                         alt="Question Image"
                                     />
@@ -1079,7 +1115,7 @@ useEffect(() => {
                             )}
 
                             {/* Griglia Risposte */}
-                            {(showAnswers && (!currentQuestion.image || isReveal)) && (
+                            {(showAnswers && (!currentQuestion?.image || isReveal)) && (
                                 <div className={cn(
                                     "grid gap-[2.5vh] w-full pb-[3vh] animate-in slide-in-from-bottom-10 fade-in duration-1000 px-[2vw] min-h-0 place-content-center",
                                     shuffledAnswers.length === 2 || shuffledAnswers.length === 4 ? "md:grid-cols-2 max-w-[70vw]" : "md:grid-cols-3 w-full"
@@ -1088,7 +1124,7 @@ useEffect(() => {
                                         .filter((ans: any) => ans.text && ans.text.trim() !== "")
                                         .map((ans: any, idx: number) => {
                                             const pts = ans.points;
-                                            const type = currentQuestion.scoringType;
+                                            const type = currentQuestion?.scoringType;
                                             
                                             const getRevealColor = () => {
                                                 if (type === 'SINGLE') {
@@ -1143,9 +1179,9 @@ useEffect(() => {
                                                         </span>
                                                         <span className={cn(
                                                             "font-bold uppercase tracking-tight leading-tight px-2 min-w-0 truncate md:whitespace-normal",
-                                                            currentQuestion.image ? "text-[1.2rem]" : "text-[1.6rem]"
+                                                            currentQuestion?.image ? "text-[1.2rem]" : "text-[1.6rem]"
                                                         )}>
-                                                            {quizData.isSample ? tRoot(ans.text) : ans.text}
+                                                            {quizData?.isSample ? tRoot(ans.text) : ans.text}
                                                         </span>
                                                     </div>
                                                     {isReveal && pts > 0 && <CheckCircle2 className="shrink-0 text-emerald-500 ml-2" size={32} />}
@@ -1272,6 +1308,10 @@ useEffect(() => {
                 onClose={() => setIsSessionLimitModalOpen(false)}
                 currentCount={(quizData?.host?.subscriptionPlans?.[0]?.subscription?.maxSessionsPerMonth || 0) - (quizData?.host?.subscriptionPlans?.[0]?.sessionsLeft || 0)}
                 maxCount={quizData?.host?.subscriptionPlans?.[0]?.subscription?.maxSessionsPerMonth || 0}
+            />
+            <PlayerLimitModal
+                isOpen={isPlayerLimitModalOpen}
+                onClose={() => setIsPlayerLimitModalOpen(false)}
             />
         </div>
     );

@@ -1,31 +1,25 @@
 import { SubscriptionForm } from '@/components/superadmin/subscriptions/SubscriptionForm';
-import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
+import { fetchInternal } from '@/lib/api-utils';
+import { Theme, Subscription } from '@/types';
 
 export default async function EditSubscriptionPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const subscription = await prisma.subscription.findUnique({
-        where: { id },
-        include: {
-            themes: true
-        }
-    });
+    
+    const [subscription, themesData] = await Promise.all([
+        fetchInternal<Subscription & { themes: Theme[] }>(`/api/superadmin/subscriptions/${id}`),
+        fetchInternal<{ themes: Theme[] }>('/api/superadmin/themes?limit=all')
+    ]);
 
     if (!subscription) {
         notFound();
     }
 
-    const allThemes = await prisma.theme.findMany({
-        select: {
-            id: true,
-            name: true,
-            primaryColor: true,
-            secondaryColor: true
-        },
-        orderBy: {
-            createdAt: 'desc'
-        }
-    });
+    const allThemes = (themesData?.themes || []).map(t => ({
+        ...t,
+        primaryColor: t.primaryColor ?? null,
+        secondaryColor: t.secondaryColor ?? null
+    }));
 
     return (
         <SubscriptionForm
@@ -34,9 +28,9 @@ export default async function EditSubscriptionPage({ params }: { params: Promise
             initialData={{
                 id: subscription.id,
                 name: subscription.name,
-                stripePriceIdMonthly: subscription.stripePriceIdMonthly,
-                stripePriceIdSemestral: subscription.stripePriceIdSemestral,
-                stripePriceIdAnnual: subscription.stripePriceIdAnnual,
+                stripePriceIdMonthly: subscription.stripePriceIdMonthly ?? null,
+                stripePriceIdSemestral: subscription.stripePriceIdSemestral ?? null,
+                stripePriceIdAnnual: subscription.stripePriceIdAnnual ?? null,
                 maxQuizzes: subscription.maxQuizzes,
                 maxSessionsPerMonth: subscription.maxSessionsPerMonth,
                 hasAiAssistant: subscription.hasAiAssistant,

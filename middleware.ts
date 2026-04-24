@@ -11,6 +11,11 @@ const intlMiddleware = createMiddleware({
 export default function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
+    // --- BYPASS API ROUTES ---
+    if (pathname.startsWith('/api')) {
+        return NextResponse.next();
+    }
+
     // --- LOGICA DI DETEZIONE FORZATA SOLO PER LA ROOT "/" ---
     if (pathname === '/') {
         const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;

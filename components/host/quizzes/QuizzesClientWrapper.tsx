@@ -4,6 +4,8 @@ import { useState } from 'react';
 import {
     Gamepad2,
     Calendar,
+    Clock,
+    Eye,
     Pencil,
     Trash2,
     Play,
@@ -31,7 +33,7 @@ export function QuizzesClientWrapper({ initialQuizzes, hostProfile, hostName }: 
     });
     const [isDeleting, setIsDeleting] = useState(false);
     const [sessionLimitModalOpen, setSessionLimitModalOpen] = useState(false);
-    
+
     const router = useRouter();
     const t = useTranslations('Quizzes');
     const tCommon = useTranslations('Common');
@@ -60,9 +62,14 @@ export function QuizzesClientWrapper({ initialQuizzes, hostProfile, hostName }: 
         }
     };
 
-    const handleLaunch = (e: React.MouseEvent, launchUrl: string) => {
+    const handleLaunch = (e: React.MouseEvent, launchUrl: string, isPreview: boolean = false) => {
         e.preventDefault();
         e.stopPropagation();
+
+        if (isPreview) {
+            router.push(launchUrl as any);
+            return;
+        }
 
         const activePlan = hostProfile?.subscriptionPlans?.[0];
         if (activePlan && activePlan.sessionsLeft <= 0) {
@@ -86,71 +93,95 @@ export function QuizzesClientWrapper({ initialQuizzes, hostProfile, hostName }: 
 
                 const hostForUrl = quiz.isSample ? 'ziqu-quiz-sample' : hostName;
                 const launchUrl = `/${hostForUrl}/${quizSlug}?fresh=true`;
+                const previewUrl = `/${hostForUrl}/${quizSlug}?fresh=true&preview=true`;
                 const displayedTitle = isSample ? tRoot(quiz.title) : quiz.title;
 
                 return (
                     <Card
                         key={quiz.id}
                         hoverable
-                        className="group flex flex-col h-full border-b-4 border-b-transparent hover:border-b-custom-purple"
+                        className="group flex flex-col overflow-hidden relative"
                     >
-                        {/* HERO GRADIENT */}
-                        <div className="h-32 relative overflow-hidden flex items-center justify-center text-custom-dark/20 dark:text-custom-cream/20 bg-linear-to-br from-custom-cyan/80 via-custom-purple/80 to-custom-pink/80 after:content-[''] after:absolute after:inset-0 after:bg-custom-yellow/20 after:mix-blend-lighten dark:bg-linear-to-br dark:from-custom-cyan/60 dark:via-custom-purple/60 dark:to-custom-pink/60 dark:after:bg-custom-yellow/30 dark:after:mix-blend-soft-light">
-                            <Gamepad2 size={40} />
-
-                            <div className="absolute top-4 left-4">
-                                {isSample && (
-                                    <div className="bg-custom-yellow text-custom-dark text-[10px] font-black px-2 py-1 rounded-md shadow-lg uppercase tracking-widest">
-                                        Sample
-                                    </div>
-                                )}
+                        {/* OVERLAY GRADIENT PER SAMPLE */}
+                        {isSample && (
+                            <div className="absolute inset-0 pointer-events-none z-0 select-none">
+                                {/* Sfumatura che parte da destra e chiude in basso a destra */}
+                                <div className="absolute inset-0 bg-linear-to-br from-transparent from-20% via-custom-cyan/20 to-custom-pink/25" />
+                                {/* Rinforzo sul bordo inferiore per l'effetto "chiusura" */}
+                                <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-custom-purple/20 to-transparent" />
                             </div>
-                            <div className="absolute top-4 right-4 flex gap-2">
-                                {!isSample && (
-                                    <Button
-                                        variant="ghost"
-                                        size="xs"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            setDeleteModal({ isOpen: true, quizId: quiz.id, quizTitle: quiz.title });
-                                        }}
-                                        icon={<Trash2 size={16} />}
-                                        className="bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-custom-dark"
-                                    />
-                                )}
-                            </div>
-                        </div>
+                        )}
 
-                        {/* MAIN CONTENT */}
-                        <CardBody className="flex-1 flex flex-col gap-4 -me-2">
-                            <div className="flex items-center justify-between gap-4">
-                                <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase truncate transition-colors">
+                        <CardBody className="p-5 flex flex-col gap-5 relative z-10">
+                            {/* HEADER: Titolo a sx, Badge/Azioni a dx */}
+                            <div className="flex items-start justify-between gap-4">
+                                <h3 className="text-xl font-black text-custom-dark dark:text-custom-cream uppercase truncate transition-colors flex-1">
                                     {displayedTitle}
                                 </h3>
-                                {!isSample && (
-                                    <Button
-                                        href={`/dashboard/quizzes/${quiz.id}` as any}
-                                        variant="ghost"
-                                        size="xs"
-                                        icon={<Pencil size={16} />}
-                                        className="shrink-0 bg-custom-cream/90 dark:bg-custom-dark/90 backdrop-blur shadow-sm text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow"
-                                    />
-                                )}
+
+                                <div className="flex flex-col items-end gap-2 shrink-0">
+                                    {isSample && (
+                                        <div className="bg-custom-yellow text-custom-dark text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest shadow-sm">
+                                            {t('sample')}
+                                        </div>
+                                    )}
+
+                                    {!isSample && (
+                                        <div className="flex gap-1">
+                                            <Button
+                                                href={`/dashboard/quizzes/${quiz.id}` as any}
+                                                variant="ghost"
+                                                size="xs"
+                                                icon={<Pencil size={16} />}
+                                                className="bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/40 dark:text-custom-cream/40 hover:text-custom-yellow"
+                                            />
+                                            <Button
+                                                variant="ghost"
+                                                size="xs"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    setDeleteModal({ isOpen: true, quizId: quiz.id, quizTitle: quiz.title });
+                                                }}
+                                                icon={<Trash2 size={16} />}
+                                                className="bg-custom-dark/5 dark:bg-custom-cream/5 text-custom-dark/40 dark:text-custom-cream/40 hover:text-red-600"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="flex items-center gap-4 text-[10px] font-bold text-custom-dark/40 dark:text-custom-cream/40 uppercase tracking-widest transition-colors">
-                                <span className="flex items-center gap-1">
-                                    <Gamepad2 size={12} /> {quiz._count?.questions || 0} {t('questions')}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                    <Calendar size={12} /> {new Date(quiz.createdAt).toLocaleDateString()}
-                                </span>
+                            {/* INFO VERTICALI */}
+                            <div className="flex flex-col gap-2 text-sm text-custom-dark/80 dark:text-custom-cream/80">
+                                <div className="flex items-center gap-2">
+                                    <Gamepad2 size={14} className="text-custom-purple" />
+                                    <span>{quiz._count?.questions || 0} {t('questions')}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Clock size={14} className='text-custom-pink' />
+                                    <span>{quiz.questionDuration} {t('questionDuration')}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Calendar size={14} className='text-custom-cyan' />
+                                    <span>{new Date(quiz.createdAt).toLocaleDateString()}</span>
+                                </div>
                             </div>
                         </CardBody>
 
-                        {/* LAUNCH ACTION */}
-                        <CardFooter>
+                        {/* ACTION */}
+                        <CardFooter className="px-5 py-4 mt-auto w-full flex flex-col gap-2 relative z-10">
+                            {!isSample && (
+                                <Button
+                                    href={previewUrl as any}
+                                    onClick={(e) => handleLaunch(e, previewUrl, true)}
+                                    variant="outline"
+                                    size="md"
+                                    fullWidth
+                                    icon={<Eye size={16} />}
+                                >
+                                    {t('preview')}
+                                </Button>
+                            )}
                             <Button
                                 href={launchUrl as any}
                                 onClick={(e) => handleLaunch(e, launchUrl)}

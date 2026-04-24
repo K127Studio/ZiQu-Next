@@ -14,6 +14,9 @@ import {
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
 import { AvatarSelector } from '@/components/AvatarSelector';
+import { QuizWithQuestions, Answer } from '@/types';
+import { Player } from '@/lib/types';
+import { QuizStatus } from '@/app/[locale]/[hostName]/[quizName]/join/page';
 
 // ── Font utilities (same as host page) ──────────────────────────
 const GOOGLE_FONT_NAMES = ['Inter', 'Roboto', 'Outfit', 'Playfair Display', 'Montserrat', 'Fira Code', 'Comic Neue'];
@@ -32,8 +35,8 @@ const getCustomFontFace = (fontName: string) => {
 
 // ── Props ───────────────────────────────────────────────────────
 interface QuizTemplateProps {
-    quizData: any;
-    quizStatus: any;
+    quizData: QuizWithQuestions | null;
+    quizStatus: QuizStatus | null;
     currentView: 'JOIN' | 'WAITING' | 'PLAYING' | 'RESULTS';
     isPaused: boolean;
     name: string;
@@ -45,7 +48,7 @@ interface QuizTemplateProps {
     timeLeft: number;
     selectedAnswer: string | null;
     submitAnswer: (id: string, pts: number) => Promise<void>;
-    shuffledAnswers: any[];
+    shuffledAnswers: Answer[];
     playerId: string | null;
     tRoot: (key: string) => string;
     signIn: () => void;
@@ -90,11 +93,11 @@ export function QuizTemplate({
             {theme && (
                 <style dangerouslySetInnerHTML={{
                     __html: `
-                    ${getCustomFontFace(theme.fontFamily)}
+                    ${getCustomFontFace(theme.fontFamily || 'Inter')}
                     :root {
                         --theme-primary: ${theme.primaryColor || '#9333ea'};
                         --theme-secondary: ${theme.secondaryColor || '#ffffff'};
-                        --theme-font: ${getFontFamily(theme.fontFamily)};
+                        --theme-font: ${getFontFamily(theme.fontFamily || 'Inter')};
                     }
                     .theme-font-family { font-family: var(--theme-font); }
                     .theme-text-primary { color: var(--theme-primary); }
@@ -146,7 +149,7 @@ export function QuizTemplate({
                                 </div>
                                 <div className="space-y-1">
                                     <h1 className="text-2xl font-black text-custom-dark uppercase tracking-tighter theme-font-family">
-                                        {quizData?.isSample ? tRoot(quizData.title) : quizData?.title}
+                                        {quizData?.isSample ? tRoot(quizData.title || '') : quizData?.title}
                                     </h1>
                                     <p className="text-[10px] font-black text-custom-dark/40 uppercase tracking-widest">{t('readyToPlay')}</p>
                                 </div>
@@ -219,10 +222,10 @@ export function QuizTemplate({
 
                         <div className="flex-1 flex flex-col justify-center gap-6 min-h-0">
                             <h2 className="text-[1.8rem] font-black text-white uppercase text-center leading-[1.1] tracking-tighter italic balance drop-shadow-xl mb-4 theme-font-family">
-                                {quizData?.isSample ? tRoot(currentQuestion?.text) : currentQuestion?.text}
+                                {quizData?.isSample ? tRoot(currentQuestion?.text || '') : currentQuestion?.text}
                             </h2>
                             <div className="grid grid-cols-1 gap-3 overflow-y-auto pr-1">
-                                {shuffledAnswers.map((ans: any, idx: number) => (
+                                {shuffledAnswers.map((ans: Answer, idx: number) => (
                                     <button
                                         key={ans.id}
                                         onClick={() => submitAnswer(ans.id, ans.points)}
@@ -235,7 +238,7 @@ export function QuizTemplate({
                                         )}
                                     >
                                         <span className="text-[10px] font-black opacity-30 shrink-0">0{idx + 1}</span>
-                                        <span className="font-black uppercase tracking-tight text-base leading-tight">{quizData?.isSample ? tRoot(ans.text) : ans.text}</span>
+                                        <span className="font-black uppercase tracking-tight text-base leading-tight">{quizData?.isSample ? tRoot(ans.text || '') : ans.text}</span>
                                         {selectedAnswer === ans.id && (
                                             <div className="absolute top-2 right-3">
                                                 <CheckCircle2 size={16} className="text-white animate-in zoom-in" />
@@ -254,7 +257,7 @@ export function QuizTemplate({
                         "flex-1 p-6 flex flex-col items-center justify-center text-center space-y-6 relative z-10",
                         quizStatus?.state === 'FINAL_RESULTS'
                             ? "bg-custom-purple"
-                            : (quizStatus?.question?.answers?.find((a: any) => a.id === selectedAnswer)?.points || 0) > 0
+                            : (quizStatus?.question?.answers?.find((a: Answer) => a.id === selectedAnswer)?.points || 0) > 0
                                 ? "bg-emerald-600"
                                 : "bg-red-600"
                     )}>
@@ -269,9 +272,9 @@ export function QuizTemplate({
 
                                 <div className="bg-black/20 rounded-3xl p-6 border border-white/10 space-y-3">
                                     {(quizStatus?.players || [])
-                                        .sort((a: any, b: any) => (b.score || 0) - (a.score || 0))
+                                        .sort((a: Player, b: Player) => (b.score || 0) - (a.score || 0))
                                         .slice(0, 5)
-                                        .map((player: any, idx: number) => (
+                                        .map((player: Player, idx: number) => (
                                             <div
                                                 key={player.id}
                                                 className={cn(
@@ -301,13 +304,13 @@ export function QuizTemplate({
                         ) : (
                             <div className="flex flex-col items-center justify-center space-y-8 animate-in zoom-in duration-300">
                                 <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center shadow-2xl animate-bounce">
-                                    {(quizStatus?.question?.answers?.find((a: any) => a.id === selectedAnswer)?.points || 0) > 0
+                                    {(quizStatus?.question?.answers?.find((a: Answer) => a.id === selectedAnswer)?.points || 0) > 0
                                         ? <CheckCircle2 size={48} className="text-white" />
                                         : <AlertCircle size={48} className="text-white" />}
                                 </div>
                                 <div className="space-y-2">
                                     <h1 className="text-4xl font-black text-white uppercase italic tracking-tighter theme-font-family">
-                                        {(quizStatus?.question?.answers?.find((a: any) => a.id === selectedAnswer)?.points || 0) > 0 ? t('correct') : t('wrong')}
+                                        {(quizStatus?.question?.answers?.find((a: Answer) => a.id === selectedAnswer)?.points || 0) > 0 ? t('correct') : t('wrong')}
                                     </h1>
                                     <p className="text-white/60 font-black uppercase text-[10px] tracking-[0.3em]">{t('totalScore')}</p>
                                     <p className="text-6xl font-black text-white tabular-nums drop-shadow-2xl">{score}</p>

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
             const { searchParams } = new URL(req.url);
             const query = searchParams.get("q")?.trim() || "";
 
-            // 1. Leggiamo pagina e limite dall'URL (default: pagina 1, limite 20)
+            // 1. Leggiamo pagina e limite dall'URL (default: pagina 1, limite 12)
             const page = Number(searchParams.get("page")) || 1;
             const limit = Number(searchParams.get("limit")) || 12;
             const skip = (page - 1) * limit;
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
                     where: whereClause,
                     orderBy: { createdAt: 'desc' },
                     skip, // <-- Salta i record precedenti
-                    take: limit // <-- Prende solo i 20 richiesti
+                    take: limit // <-- Prende solo il limite richiesto
                 }),
                 prisma.partnerDiscount.count({ where: whereClause })
             ]);
@@ -74,9 +74,9 @@ export async function GET(req: Request) {
         const discountsResult = await getHostPartnerDiscounts(user.id);
         return NextResponse.json(discountsResult);
 
-    } catch (error: any) {
+    } catch (error) {
         console.error("[PartnerDiscounts GET Error]:", error);
-        return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: error instanceof Error ? error.message : "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -136,8 +136,8 @@ export async function POST(req: Request) {
 
         return NextResponse.json(responseData);
 
-    } catch (error: any) {
+    } catch (error) {
         console.error("[PartnerDiscounts POST Error]:", error);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error instanceof Error ? error.message : "Internal Server Error" }, { status: 500 });
     }
 }

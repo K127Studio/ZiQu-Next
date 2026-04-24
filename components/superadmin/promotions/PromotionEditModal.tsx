@@ -14,20 +14,13 @@ import {
 import { BaseModal, BaseModalHeader, BaseModalBody } from '@/components/common/base-modal';
 import { Button } from '@/components/common/button';
 
-interface Promotion {
-    id: string;
-    code: string;
-    active: boolean;
-    expiresAt?: string;
-    maxRedemptions?: number;
-    firstTimeTransaction: boolean;
-}
+import { PromoCode } from '@/types';
 
 interface PromotionEditModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSave: () => void;
-    promo: Promotion | null;
+    promo: PromoCode | null;
 }
 
 export function PromotionEditModal({ isOpen, onClose, onSave, promo }: PromotionEditModalProps) {

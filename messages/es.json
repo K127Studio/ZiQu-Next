@@ -442,6 +442,9 @@
     "passwordTooWeak": "La contraseña debe tener al menos 8 caracteres, mayúscula, minúscula, número y un símbolo"
   },
   "HostPublic": {
+    "sampleBadge": "Quiz de muestra",
+    "previewBadge": "Modo de vista previa",
+    "samplePreviewLimit": "Solo 1 jugador permitido",
     "hostedBy": "Presentado por",
     "waitingPlayers": "Esperando a los jugadores",
     "join": "Unirse",
@@ -677,7 +680,10 @@
     "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{title}\"? Esta acción no se puede deshacer.",
     "cancel": "No, Cancelar",
     "confirmDelete": "Sí, Eliminar",
-    "quizNotFound": "Quiz no encontrado"
+    "quizNotFound": "Quiz no encontrado",
+    "sample": "Sample",
+    "questionDuration": "segundos por pregunta",
+    "preview": "Vista previa"
   },
   "Discounts": {
     "title": "Descuentos",
@@ -763,6 +769,12 @@
     "message": "Has alcanzado el máximo de sesiones mensuales para tu plan actual ({count} de {max}). Para seguir jugando sin límites, pásate a un plan superior.",
     "upgradeBtn": "Mejorar Ahora",
     "cancel": "Cancelar"
+  },
+  "PlayerLimitModal": {
+    "title": "Límite de jugadores alcanzado",
+    "subtitle": "Esta sesión está limitada",
+    "message": "El modo de vista previa o los Quiz de muestra solo pueden ser jugados por un máximo de un jugador a la vez.",
+    "close": "Entendido"
   },
   "SuperAdmin": {
     "hostsTitle": "Gestión de Hosts",

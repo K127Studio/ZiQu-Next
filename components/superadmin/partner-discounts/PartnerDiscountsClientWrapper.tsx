@@ -4,6 +4,7 @@ import { useState, useEffect, useTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Search, Plus, Edit2, Trash2, Loader2, ExternalLink, Calendar, Lock } from 'lucide-react';
+import { PartnerDiscount } from '@/types/templates/dashboard/partner-discounts';
 import { ControlBar } from '@/components/common/control-bar';
 import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/accordion';
 import { Button } from '@/components/common/button';
@@ -13,7 +14,7 @@ import { PartnerDiscountFormModal } from '@/components/superadmin/partner-discou
 import { Pagination } from '@/components/common/pagination';
 
 export interface PartnerDiscountsClientWrapperProps {
-    initialDiscounts: any[];
+    initialDiscounts: PartnerDiscount[];
     currentPage: number;
     totalPages: number;
     totalItems: number;
@@ -42,8 +43,8 @@ export function PartnerDiscountsClientWrapper({
 
     // Modal States
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingDiscount, setEditingDiscount] = useState<any | null>(null);
-    const [discountToDelete, setDiscountToDelete] = useState<any | null>(null);
+    const [editingDiscount, setEditingDiscount] = useState<PartnerDiscount | null>(null);
+    const [discountToDelete, setDiscountToDelete] = useState<PartnerDiscount | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
     // Debounce search input to avoid hitting the server on every keystroke
@@ -76,7 +77,7 @@ export function PartnerDiscountsClientWrapper({
         if (!discountToDelete) return;
         setIsDeleting(true);
         try {
-            const res = await fetch(`/api/partner-discounts/${discountToDelete.id}`, {
+            const res = await fetch(`/api/superadmin/partner-discounts/${discountToDelete.id}`, {
                 method: 'DELETE'
             });
             if (res.ok) {

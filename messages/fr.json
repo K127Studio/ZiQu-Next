@@ -442,6 +442,9 @@
     "passwordTooWeak": "Le mot de passe doit comporter au moins 8 caractères et inclure une majuscule, une minuscule, un chiffre et un symbole"
   },
   "HostPublic": {
+    "sampleBadge": "Quiz échantillon",
+    "previewBadge": "Mode aperçu",
+    "samplePreviewLimit": "Seul 1 joueur autorisé",
     "hostedBy": "Animé par",
     "waitingPlayers": "En attente des joueurs",
     "join": "Rejoindre",
@@ -674,7 +677,10 @@
     "deleteConfirm": "Êtes-vous sûr de vouloir supprimer \"{title}\" ? Cette action est irréversible.",
     "cancel": "Non, Annuler",
     "confirmDelete": "Oui, Supprimer",
-    "quizNotFound": "Quiz introuvable"
+    "quizNotFound": "Quiz introuvable",
+    "sample": "Sample",
+    "questionDuration": "secondes par question",
+    "preview": "Aperçu"
   },
   "Discounts": {
     "title": "Réductions",
@@ -760,6 +766,12 @@
     "message": "Vous avez atteint le nombre maximum de sessions mensuelles pour votre forfait actuel ({count} sur {max}). Pour continuer à jouer sans limites, veuillez passer à un forfait supérieur.",
     "upgradeBtn": "Mettre à Niveau Maintenant",
     "cancel": "Annuler"
+  },
+  "PlayerLimitModal": {
+    "title": "Limite de joueurs atteinte",
+    "subtitle": "Cette session est limitée",
+    "message": "Le mode aperçu ou les Quiz échantillon ne peuvent être joués que par un maximum d'un joueur à la fois.",
+    "close": "Compris"
   },
   "SuperAdmin": {
     "hostsTitle": "Gestion des Hôtes",

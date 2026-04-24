@@ -20,6 +20,7 @@ import { PromoterFormModal } from '@/components/superadmin/promoters/PromoterFor
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/common/button';
+import { Promoter } from '@/types';
 
 // Nuovi import dei componenti riutilizzabili
 import  DashboardTabHeading  from '@/components/common/dashboard-tab-heading';
@@ -28,18 +29,15 @@ import { Accordion, AccordionToggle, AccordionBody } from '@/components/common/a
 import { Pagination } from '@/components/common/pagination';
 import { formatPrice, cleanAmount } from '@/lib/currencies';
 
-interface Promoter {
-    id: string;
-    name: string;
-    type: string;
-    email?: string;
-    commissionRate?: number;
-    active: boolean;
-    createdAt: string;
-}
-
 interface PromoterDetails {
-    promoCodes: any[];
+    promoCodes: {
+        id: string;
+        code: string;
+        active: boolean;
+        discountRule: {
+            percentOff: number;
+        };
+    }[];
     totalOwed: number;
     plansCount: number;
     createdAt: string;
@@ -358,6 +356,9 @@ export function PromotersClientWrapper({
                 onClose={() => setIsFormOpen(false)}
                 onSave={() => {
                     startTransition(() => {
+                        if (selectedPromoter) {
+                            setSelectedPromoter(prev => prev ? { ...prev, active: !prev.active } : null);
+                        }
                         router.refresh();
                     });
                 }}

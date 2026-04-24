@@ -9,6 +9,8 @@ import { useSession, signIn } from 'next-auth/react';
 import { RemoteControl } from '@/components/host/quiz/RemoteControl';
 import { QuizTemplate } from '@/components/player/QuizTemplate';
 import { Gamepad2 } from 'lucide-react';
+import { Player } from '@/lib/types';
+import { QuizWithQuestions, Answer } from '@/types';
 
 interface JoinPageProps {
     params: Promise<{
@@ -20,7 +22,21 @@ interface JoinPageProps {
 
 type LocalState = 'JOIN' | 'WAITING' | 'PLAYING' | 'RESULTS';
 
-function deterministicShuffle<T>(array: T[], seed: string): T[] {
+export interface QuizStatus {
+    state: 'LOBBY' | 'QUESTION' | 'REVEAL' | 'FINAL_RESULTS';
+    index: number;
+    questionIndex?: number;
+    timeLeft: number;
+    gameSessionId: number | null;
+    players: Player[];
+    volume?: number;
+    fxVolume?: number;
+    isPaused?: boolean;
+    isMuted?: boolean;
+    question?: any; // Can be refined later if needed
+}
+
+function deterministicShuffle<T extends { id: string }>(array: T[], seed: string): T[] {
     const hash = (str: string) => {
         let h = 0;
         for (let i = 0; i < str.length; i++) {
@@ -30,8 +46,8 @@ function deterministicShuffle<T>(array: T[], seed: string): T[] {
         return Math.abs(h);
     };
     return [...array].sort((a, b) => {
-        const hashA = hash(seed + (a as any).id);
-        const hashB = hash(seed + (b as any).id);
+        const hashA = hash(seed + a.id);
+        const hashB = hash(seed + b.id);
         return hashA - hashB;
     });
 }
@@ -53,8 +69,8 @@ export default function JoinPage({ params }: JoinPageProps) {
 
     // States
     const [loading, setLoading] = useState(true);
-    const [quizData, setQuizData] = useState<any>(null);
-    const [quizStatus, setQuizStatus] = useState<any>(null);
+    const [quizData, setQuizData] = useState<QuizWithQuestions | null>(null);
+    const [quizStatus, setQuizStatus] = useState<QuizStatus | null>(null);
     const [commandStatus, setCommandStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
     const [localState, setLocalState] = useState<LocalState>('JOIN');
     const localStateRef = useRef<LocalState>(localState);
@@ -158,9 +174,16 @@ export default function JoinPage({ params }: JoinPageProps) {
 
         const channel = pusher.subscribe(channelName);
 
-        channel.bind('status-update', (data: any) => {
+        // Request initial sync
+        fetch('/api/quiz/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ channelName }),
+        }).catch(err => console.error("Sync request failed", err));
+
+        channel.bind('status-update', (data: QuizStatus) => {
             console.log('[DEBUG] Status Update Received', data.state);
-            setQuizStatus((prev: any) => ({
+            setQuizStatus((prev: QuizStatus | null) => ({
                 ...data,
                 players: data.players || prev?.players || []
             }));
@@ -176,11 +199,14 @@ export default function JoinPage({ params }: JoinPageProps) {
         });
 
         if (isHost) {
-            channel.bind('player-joined', (newPlayer: any) => {
-                setQuizStatus((prev: any) => ({
-                    ...prev,
-                    players: [...(prev?.players || []), newPlayer]
-                }));
+            channel.bind('player-joined', (newPlayer: Player) => {
+                setQuizStatus((prev: QuizStatus | null) => {
+                    if (!prev) return null;
+                    return {
+                        ...prev,
+                        players: [...(prev.players || []), newPlayer]
+                    };
+                });
             });
         }
 
@@ -191,7 +217,7 @@ export default function JoinPage({ params }: JoinPageProps) {
     }, [playerId, isHost, channelName]);
 
     // Command sender
-    const sendCommand = async (command: string, payload?: any) => {
+    const sendCommand = async (command: string, payload?: number | boolean | string) => {
         try {
             const res = await fetch('/api/quiz/command', {
                 method: 'POST',
@@ -234,9 +260,9 @@ export default function JoinPage({ params }: JoinPageProps) {
         setScore(prev => prev + earnedPoints);
     };
 
-    const shuffledAnswers = useMemo(() => {
+    const shuffledAnswers = useMemo((): Answer[] => {
         if (!quizStatus?.question?.answers) return [];
-        return deterministicShuffle(quizStatus.question.answers, quizStatus.question.id);
+        return deterministicShuffle(quizStatus.question.answers as Answer[], quizStatus.question.id);
     }, [quizStatus?.question?.id]);
 
     useEffect(() => {

@@ -31,7 +31,7 @@ export default async function PartnerDiscountsAdminPage({
     }
 
     const page = Number(resolvedSearchParams.page) || 1;
-    const limit = Number(resolvedSearchParams.limit) || 20;
+    const limit = Number(resolvedSearchParams.limit) || 12;
     const searchString = typeof resolvedSearchParams.q === 'string' ? resolvedSearchParams.q.trim() : '';
 
     const query = new URLSearchParams({
@@ -40,7 +40,7 @@ export default async function PartnerDiscountsAdminPage({
         ...(searchString && { q: searchString })
     });
 
-    const data = await fetchInternal<PartnerDiscountsResponse>(`/api/partner-discounts?${query.toString()}`, 86400);
+    const data = await fetchInternal<PartnerDiscountsResponse>(`/api/superadmin/partner-discounts?${query.toString()}`, 86400);
 
     if (!data) {
         return <div className="p-10 text-center">Error loading partner discounts...</div>;
